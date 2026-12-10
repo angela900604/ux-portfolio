@@ -485,7 +485,8 @@ export default function EInvoiceCaseStudy() {
             Design journey
           </h2>
           <p className="max-w-2xl cs-body">
-            Functional map, page flows, and moderated testing
+            Functional map, wireframes, wireflow, page flow, and moderated
+            testing
           </p>
           <Link
             href="/case-studies/e-invoice-app/design-journey"

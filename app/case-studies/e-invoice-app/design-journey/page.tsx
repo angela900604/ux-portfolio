@@ -6,7 +6,8 @@ import { CASE_STUDY_SECTION_TITLE_CLASS } from "@/lib/site-shell";
 
 export const metadata = {
   title: "Design journey — MOF Uniform Invoice Award Redemption app | Angela Yang",
-  description: "Functional map, page flows, and moderated testing",
+  description:
+    "Functional map, wireframes, wireflow, page flow, and moderated testing",
 };
 
 export default function EInvoiceDesignJourneyPage() {
@@ -30,7 +31,8 @@ export default function EInvoiceDesignJourneyPage() {
         <CaseStudyInViewSection className="space-y-4">
           <h1 className={CASE_STUDY_SECTION_TITLE_CLASS}>Design journey</h1>
           <p className="max-w-2xl cs-body">
-            Functional map, page flows, and moderated testing
+            Functional map, wireframes, wireflow, page flow, and moderated
+            testing
           </p>
         </CaseStudyInViewSection>
         <EInvoiceDesignJourneyBody />
