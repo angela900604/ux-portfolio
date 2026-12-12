@@ -84,9 +84,10 @@ export const ASSETS = [
   {
     id: "vintage-blue-gold-hardcover-book",
     title: "Vintage blue and gold hardcover book",
-    referenceFile: "07-vintage-blue-gold-hardcover-book.png",
+    referenceFile: "07-vintage-blue-book.png",
+    spec: { target_polycount: 10000 },
     texturePrompt:
-      "One closed vintage hardcover, dusty navy cloth, fine gold filigree border, and a small gold rabbit medallion in the center. No readable title. No glow. " +
+      "One closed hardcover. Deep slate-blue cloth with an antique gold-foil lop-eared rabbit, ornate gold borders, gold botanical corners, and a small gold bow. Thick aged ivory page edges. Subtle wear on the corners and spine. Realistic cloth and paper. No readable text. No glowing outline. " +
       STYLE,
   },
   {
