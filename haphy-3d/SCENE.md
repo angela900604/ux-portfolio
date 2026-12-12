@@ -21,6 +21,7 @@ Fixed elevated view, the same framing as the plate: bookshelf at the left, tree 
 - Click the blue hardcover book: Haphy hops to the wooden table, the camera eases in, and My Work content opens.
 - Fireplace flames, glowing embers, and a soft crackle are added in the scene while the fire plays. They are not part of the fireplace GLB.
 - The cream armchair sits to the right of the fireplace, as in the approved plate. The knit blanket, red plaid cushion, and cream bunny plush stay on the mesh. The scene gives it contact shadows and warm fire light. It has a collision boundary so Haphy cannot walk through it, and it is not a click target.
+- The Christmas tree stands between the bookshelf and the window. Velvet bows, gold and red ornaments, and the gold star stay on the mesh. Each fairy light twinkles on its own in the scene rather than as one baked glow.
 - Sound toggle and an information button sit in the top-right corner.
 
 ## Still blocked

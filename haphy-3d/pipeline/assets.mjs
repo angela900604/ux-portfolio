@@ -57,10 +57,11 @@ export const ASSETS = [
   },
   {
     id: "decorated-christmas-tree",
-    title: "Decorated Christmas tree",
-    referenceFile: "04-decorated-christmas-tree.png",
+    title: "Vintage Christmas tree",
+    referenceFile: "05-christmas-tree.png",
+    spec: { target_polycount: 30000 },
     texturePrompt:
-      "Full natural fir with warm-white string lights, red ribbon bows, and gold and deep-red glass baubles. No gifts at the base. No text. " +
+      "Dense realistic fir with fine pine needles. Deep red velvet bows, vintage gold and red glass ornaments, and a gold star topper. Warm-white fairy-light bulbs are small points without a painted glow halo, so each light can twinkle on its own in the scene. No gifts at the base. No text. " +
       STYLE,
   },
   {
