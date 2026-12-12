@@ -4,7 +4,9 @@ This folder is a local Meshy pipeline for the Christmas living-room portfolio. I
 
 The rigged Haphy model is reused. It is not sent to Meshy. A local copy lives at `character/haphy-rigged.glb` and is gitignored. Source file: `Meshy_AI_Flopsy_Gray_Bunny_20261212_animate.glb`.
 
-The living-room art direction plate is `references/christmas-living-room-concept.jpg` (the cinematic intro poster). Each furniture task still needs its own isolated reference image under `references/assets/`. Sending the whole room photo would model the room, not one piece of furniture.
+The approved room is `references/christmas-living-room-concept.png`. That file is the visual acceptance plate for the interactive scene, described in `SCENE.md`. It replaces the earlier illustrated postcard. It is not a webpage background, and it is not a Meshy input. Each furniture task still needs its own isolated reference image under `references/assets/`. Sending the whole room photo would model the room, not one piece of furniture.
+
+Paid generation stays off until those isolated images exist and the spend is approved.
 
 ## Commands
 

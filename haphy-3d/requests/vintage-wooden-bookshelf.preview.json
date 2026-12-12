@@ -22,11 +22,12 @@
     "image_enhancement": false,
     "add_low_poly": false,
     "moderation": false,
-    "texture_prompt": "Vintage wooden bookshelf in warm honeyed oak, visible grain, slightly worn edges, four shelves of old clothbound books in cream, dusty blue, and faded red. Single isolated object, centered, full object in frame, plain neutral background, no character, no text, no logo. Realistic materials, vintage cottage living room, warm honey wood, cream and terracotta, cinematic warmth in the lighting but highlights and shadows not baked into the color. Consistent real-world furniture scale."
+    "texture_prompt": "Tall vintage bookshelf in dark honey oak, visible grain, worn edges. Open shelves packed with clothbound books in cream, brown, dusty blue, faded red, and olive. A small globe on an upper shelf. Trailing ivy down the left side. One drawer with a round knob at the base. No picture frame. Single isolated object, centered, full object in frame, plain neutral background. No room, no character, no interface, no text, no logo. Match the approved Christmas living room: realistic materials, warm honey wood, cream fabric, brick and terracotta. Keep highlights and shadows out of the color. Real furniture scale."
   },
   "notes": [
     "Not submitted. Creating this task spends credits.",
     "Meshy 7.5 only honors target_polycount when should_remesh is true.",
-    "geometry_resolution is standard. 2K here is the texture, not Ultra geometry."
+    "geometry_resolution is standard. 2K here is the texture, not Ultra geometry.",
+    "The room plate is references/christmas-living-room-concept.png. Do not send that file as image_url."
   ]
 }

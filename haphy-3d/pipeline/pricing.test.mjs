@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { estimateImageTo3dCredits } from "./pricing.mjs";
-import { SHARED_SPEC, buildImageTo3dBody, getAsset } from "./assets.mjs";
+import { ASSETS, SHARED_SPEC, buildImageTo3dBody, getAsset } from "./assets.mjs";
 
 test("bookshelf spec is 30 credits and stays inside the furniture brief", () => {
   const asset = getAsset("vintage-wooden-bookshelf");
@@ -30,4 +30,14 @@ test("ultra geometry and 8k textures change the official price", () => {
   );
   assert.equal(estimateImageTo3dCredits({ ...SHARED_SPEC, add_low_poly: true }), 40);
   assert.equal(estimateImageTo3dCredits({ ...SHARED_SPEC, should_texture: false }), 20);
+});
+
+test("every furniture prompt fits the Meshy 800 character limit", () => {
+  for (const asset of ASSETS) {
+    const body = buildImageTo3dBody(asset, "data:image/png;base64,aaaa");
+    assert.ok(
+      body.texture_prompt.length <= 800,
+      `${asset.id} prompt is ${body.texture_prompt.length} characters`,
+    );
+  }
 });

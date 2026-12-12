@@ -1,5 +1,7 @@
 /**
  * Furniture roadmap for the Haphy Christmas living room.
+ * Visual source of truth: references/christmas-living-room-concept.png.
+ * That plate is never the image_url. Each asset still needs its own isolated photo.
  * Haphy herself is not in this list. Use the existing rigged GLB.
  *
  * target_polycount is the midpoint of the 20,000–30,000 brief.
@@ -25,7 +27,7 @@ export const SHARED_SPEC = {
 };
 
 const STYLE =
-  "Single isolated object, centered, full object in frame, plain neutral background, no character, no text, no logo. Realistic materials, vintage cottage living room, warm honey wood, cream and terracotta, cinematic warmth in the lighting but highlights and shadows not baked into the color. Consistent real-world furniture scale.";
+  "Single isolated object, centered, full object in frame, plain neutral background. No room, no character, no interface, no text, no logo. Match the approved Christmas living room: realistic materials, warm honey wood, cream fabric, brick and terracotta. Keep highlights and shadows out of the color. Real furniture scale.";
 
 export const ASSETS = [
   {
@@ -33,7 +35,7 @@ export const ASSETS = [
     title: "Vintage wooden bookshelf",
     referenceFile: "01-vintage-wooden-bookshelf.png",
     texturePrompt:
-      "Vintage wooden bookshelf in warm honeyed oak, visible grain, slightly worn edges, four shelves of old clothbound books in cream, dusty blue, and faded red. " +
+      "Tall vintage bookshelf in dark honey oak, visible grain, worn edges. Open shelves packed with clothbound books in cream, brown, dusty blue, faded red, and olive. A small globe on an upper shelf. Trailing ivy down the left side. One drawer with a round knob at the base. No picture frame. " +
       STYLE,
   },
   {
@@ -41,7 +43,7 @@ export const ASSETS = [
     title: "Ornate golden picture frame",
     referenceFile: "02-ornate-golden-picture-frame.png",
     texturePrompt:
-      "Ornate vintage picture frame, aged gold leaf over carved wood, empty or with a soft cottage painting, realistic metal and wood. " +
+      "Ornate carved picture frame in aged gold leaf. Inside, a painted portrait of a grey lop-eared rabbit, soft and warm. No words, no button, no label. " +
       STYLE,
   },
   {
@@ -49,7 +51,7 @@ export const ASSETS = [
     title: "Red brick fireplace",
     referenceFile: "03-red-brick-fireplace.png",
     texturePrompt:
-      "Red brick fireplace with a thick timber mantel, dark firebox, iron grate, and a small warm fire. Rough brick, soot, and worn stone hearth. " +
+      "Red brick fireplace with a thick timber mantel, dark firebox, iron grate, and logs. Rough brick, soot, and a worn hearth. Leave the fire dark so flames can be animated in the scene. No stockings, no garland. " +
       STYLE,
   },
   {
@@ -57,7 +59,7 @@ export const ASSETS = [
     title: "Decorated Christmas tree",
     referenceFile: "04-decorated-christmas-tree.png",
     texturePrompt:
-      "Full Christmas fir, warm white lights, cream and dusty-blue baubles, a few red ornaments, natural needles, no text. " +
+      "Full natural fir with warm-white string lights, red ribbon bows, and gold and deep-red glass baubles. No gifts at the base. No text. " +
       STYLE,
   },
   {
@@ -65,7 +67,7 @@ export const ASSETS = [
     title: "Cream fabric armchair",
     referenceFile: "05-cream-fabric-armchair.png",
     texturePrompt:
-      "Vintage cream upholstered armchair, soft woven fabric, rounded arms, dark wooden legs, cottage proportions. " +
+      "Cream bouclé armchair, rounded back and arms, dark wooden legs. A red plaid cushion, a cream knit throw over one arm, and a small white rabbit plush on the seat. " +
       STYLE,
   },
   {
@@ -73,7 +75,7 @@ export const ASSETS = [
     title: "Round wooden coffee table",
     referenceFile: "06-round-wooden-coffee-table.png",
     texturePrompt:
-      "Low round coffee table in the same warm oak as the bookshelf, visible grain, simple turned legs. " +
+      "Low round coffee table in warm oak, visible grain, turned legs. Empty top, so the book, mug, and lantern stay separate. " +
       STYLE,
   },
   {
@@ -81,7 +83,7 @@ export const ASSETS = [
     title: "Vintage blue and gold hardcover book",
     referenceFile: "07-vintage-blue-gold-hardcover-book.png",
     texturePrompt:
-      "One closed vintage hardcover book, dusty blue cloth, thin gold tooling on the cover and spine, no readable title. " +
+      "One closed vintage hardcover, dusty navy cloth, fine gold filigree border, and a small gold rabbit medallion in the center. No readable title. No glow. " +
       STYLE,
   },
   {
@@ -89,7 +91,7 @@ export const ASSETS = [
     title: "Wooden window and curtains",
     referenceFile: "08-wooden-window-and-curtains.png",
     texturePrompt:
-      "Wooden cottage window with divided panes, cream linen curtains tied back, soft daylight through the glass. " +
+      "Wooden cottage window with divided panes and cream linen curtains tied back with red ribbon. Clear glass. No snow particles. " +
       STYLE,
   },
   {
@@ -97,7 +99,7 @@ export const ASSETS = [
     title: "Ivory fluffy rug",
     referenceFile: "09-ivory-fluffy-rug.png",
     texturePrompt:
-      "Ivory high-pile rug, soft uneven fibers, slightly warm white, oval or rectangle, no pattern text. " +
+      "Large circular ivory high-pile rug, soft uneven fibers, slightly warm white, no pattern. " +
       STYLE,
   },
   {
@@ -105,7 +107,7 @@ export const ASSETS = [
     title: "Christmas decorations and accessories",
     referenceFile: "10-christmas-decorations.png",
     texturePrompt:
-      "A small grouped set of cottage Christmas decorations: pinecones, a cream candle, a red ribbon, and a few glass baubles. " +
+      "Loose Christmas accessories from the room, kept separate from the furniture: mantel garland with red berries and warm lights, one solid red stocking with a white cuff, one cream fair-isle stocking, red and green gifts with gold ribbon, a brass lantern, cream candles, a snow globe with a tiny tree, a terracotta mug with a white rabbit face, and trailing ivy. No furniture, no character. " +
       STYLE,
   },
 ];

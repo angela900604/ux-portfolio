@@ -45,6 +45,7 @@ function previewBody(asset) {
       "Not submitted. Creating this task spends credits.",
       "Meshy 7.5 only honors target_polycount when should_remesh is true.",
       "geometry_resolution is standard. 2K here is the texture, not Ultra geometry.",
+      "The room plate is references/christmas-living-room-concept.png. Do not send that file as image_url.",
     ],
   };
 }
