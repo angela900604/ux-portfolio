@@ -101,10 +101,11 @@ export const ASSETS = [
   },
   {
     id: "ivory-fluffy-rug",
-    title: "Ivory fluffy rug",
-    referenceFile: "09-ivory-fluffy-rug.png",
+    title: "Cream shaggy round rug",
+    referenceFile: "09-cream-round-rug.png",
+    spec: { target_polycount: 10000 },
     texturePrompt:
-      "Large circular ivory high-pile rug, soft uneven fibers, slightly warm white, no pattern. " +
+      "Large circular ivory and warm-cream shag rug. Thick soft pile with natural fibre variation in cream and beige, shown as texture rather than separate strands. Soft rounded edge and a flat underside. No embroidery, no bow, no berries, no stripes, no furniture, no character, and no baked lighting. " +
       STYLE,
   },
   {
