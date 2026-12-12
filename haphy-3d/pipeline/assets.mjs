@@ -110,10 +110,11 @@ export const ASSETS = [
   },
   {
     id: "christmas-decorations",
-    title: "Christmas decorations and accessories",
-    referenceFile: "10-christmas-decorations.png",
+    title: "Vintage Christmas gifts and decorations",
+    referenceFile: "10-christmas-gifts.png",
+    spec: { target_polycount: 15000 },
     texturePrompt:
-      "Loose Christmas accessories that are not already on the fireplace: red and green gifts with gold ribbon, a brass lantern, a terracotta mug with a white rabbit face, and trailing ivy. No mantel, no stockings, no garland, no furniture, no character. " +
+      "Vintage gift boxes in several sizes, wrapped in kraft, muted forest green, and deep burgundy paper, with antique gold ribbon and deep red velvet bows. Realistic folds and detailed paper and cloth. No text, no logo, no furniture, and no baked flame or glow. Keep the lantern, rocking horse, pine, pinecones, candle, and snow globe from the reference, with the flames left dark. " +
       STYLE,
   },
 ];
