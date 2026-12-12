@@ -1,0 +1,33 @@
+{
+  "assetId": "wooden-window-and-curtains",
+  "title": "Vintage wooden window and curtains",
+  "ready": true,
+  "referenceImage": "haphy-3d/references/assets/08-vintage-window-curtains.png",
+  "credits": 30,
+  "endpoint": "POST https://api.meshy.ai/openapi/v2/image-to-3d",
+  "body": {
+    "image_url": "<data-uri of references/assets/08-vintage-window-curtains.png>",
+    "ai_model": "meshy-7.5",
+    "geometry_resolution": "standard",
+    "should_texture": true,
+    "texture_model": "meshy-7",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 20000,
+    "image_enhancement": false,
+    "add_low_poly": false,
+    "moderation": false,
+    "texture_prompt": "Dark warm-brown wooden window with four empty rectangular panes, aged grain, a rustic sill, and a brass curtain rod. Thick cream woven curtains with natural folds, tied back with deep red velvet bows. The openings stay empty. No glass, no outdoor scene, no snow, no light, and no extra furniture. Single isolated object, centered, full object in frame, plain neutral background. No room, no character, no interface, no text, no logo. Match the approved Christmas living room: realistic materials, warm honey wood, cream fabric, brick and terracotta. Keep highlights and shadows out of the color. Real furniture scale."
+  },
+  "notes": [
+    "Not submitted. Creating this task spends credits.",
+    "Meshy 7.5 only honors target_polycount when should_remesh is true.",
+    "geometry_resolution is standard. 2K here is the texture, not Ultra geometry.",
+    "The room plate is references/christmas-living-room-concept.png. Do not send that file as image_url."
+  ]
+}

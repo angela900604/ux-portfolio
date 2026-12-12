@@ -23,6 +23,7 @@ Fixed elevated view, the same framing as the plate: bookshelf at the left, tree 
 - Fireplace flames, glowing embers, and a soft crackle are added in the scene while the fire plays. They are not part of the fireplace GLB.
 - The cream armchair sits to the right of the fireplace, as in the approved plate. The knit blanket, red plaid cushion, and cream bunny plush stay on the mesh. The scene gives it contact shadows and warm fire light. It has a collision boundary so Haphy cannot walk through it, and it is not a click target.
 - The Christmas tree stands between the bookshelf and the window. Velvet bows, gold and red ornaments, and the gold star stay on the mesh. Each fairy light twinkles on its own in the scene rather than as one baked glow.
+- The window sits on the back wall between the tree and the fireplace. The mesh is the frame, sill, rod, and tied-back curtains, and it is not a click target. The four openings stay clear. Glass is a separate transparent layer with a light reflection. Behind it is a winter night. Snow is a particle field outside only, with varied size, speed, depth, and drift, fewer flakes on small screens, and none when reduced motion is on. Cool moonlight comes through the glass and stays balanced with the warm fire and candles. The curtains can shift slightly with a light vertex animation. If the generated mesh fills an opening, that face is removed or the frame is rebuilt in the scene.
 - Sound toggle and an information button sit in the top-right corner.
 
 ## Still blocked

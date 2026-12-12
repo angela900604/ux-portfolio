@@ -92,10 +92,11 @@ export const ASSETS = [
   },
   {
     id: "wooden-window-and-curtains",
-    title: "Wooden window and curtains",
-    referenceFile: "08-wooden-window-and-curtains.png",
+    title: "Vintage wooden window and curtains",
+    referenceFile: "08-vintage-window-curtains.png",
+    spec: { target_polycount: 20000 },
     texturePrompt:
-      "Wooden cottage window with divided panes and cream linen curtains tied back with red ribbon. Clear glass. No snow particles. " +
+      "Dark warm-brown wooden window with four empty rectangular panes, aged grain, a rustic sill, and a brass curtain rod. Thick cream woven curtains with natural folds, tied back with deep red velvet bows. The openings stay empty. No glass, no outdoor scene, no snow, no light, and no extra furniture. " +
       STYLE,
   },
   {
