@@ -17,7 +17,7 @@ Fixed elevated view, the same framing as the plate: bookshelf at the left, tree 
 ## Interaction
 
 - Idle: Haphy breathes, shifts naturally, turns her head, and wiggles her ears.
-- Click the golden picture frame: Haphy hops to the bookshelf, the camera eases in, and About Me content opens.
+- Click the golden picture frame: Haphy hops to the bookshelf, the camera eases in, and About Me content opens. The frame is its own mesh, placed on the bookshelf’s middle shelf. It is not part of the bookshelf GLB.
 - Click the blue hardcover book: Haphy hops to the wooden table, the camera eases in, and My Work content opens.
 - Fireplace audio is a soft crackle while flames are playing.
 - Sound toggle and an information button sit in the top-right corner.

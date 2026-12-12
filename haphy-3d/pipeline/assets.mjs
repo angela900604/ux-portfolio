@@ -35,7 +35,7 @@ export const ASSETS = [
     title: "Vintage wooden bookshelf",
     referenceFile: "01-vintage-wooden-bookshelf.png",
     texturePrompt:
-      "Tall vintage bookshelf in dark honey oak, visible grain, worn edges. Open shelves packed with clothbound books in cream, brown, dusty blue, faded red, and olive. A small globe on an upper shelf. Trailing ivy down the left side. One drawer with a round knob at the base. No picture frame. " +
+      "Tall honey-oak bookshelf matching the isolated reference: trailing ivy over the top left, stacked books on top, a globe on the upper shelf, clothbound books in cream, red, blue, and olive, a lantern and a tiny rabbit figurine on the lower shelf, and two drawers with brass knobs. Leave the middle shelf free of a picture frame so a separate gold frame can be placed there. Do not model a frame. " +
       STYLE,
   },
   {

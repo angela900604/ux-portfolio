@@ -1,7 +1,7 @@
 {
   "assetId": "vintage-wooden-bookshelf",
   "title": "Vintage wooden bookshelf",
-  "ready": false,
+  "ready": true,
   "referenceImage": "haphy-3d/references/assets/01-vintage-wooden-bookshelf.png",
   "credits": 30,
   "endpoint": "POST https://api.meshy.ai/openapi/v2/image-to-3d",
@@ -22,7 +22,7 @@
     "image_enhancement": false,
     "add_low_poly": false,
     "moderation": false,
-    "texture_prompt": "Tall vintage bookshelf in dark honey oak, visible grain, worn edges. Open shelves packed with clothbound books in cream, brown, dusty blue, faded red, and olive. A small globe on an upper shelf. Trailing ivy down the left side. One drawer with a round knob at the base. No picture frame. Single isolated object, centered, full object in frame, plain neutral background. No room, no character, no interface, no text, no logo. Match the approved Christmas living room: realistic materials, warm honey wood, cream fabric, brick and terracotta. Keep highlights and shadows out of the color. Real furniture scale."
+    "texture_prompt": "Tall honey-oak bookshelf matching the isolated reference: trailing ivy over the top left, stacked books on top, a globe on the upper shelf, clothbound books in cream, red, blue, and olive, a lantern and a tiny rabbit figurine on the lower shelf, and two drawers with brass knobs. Leave the middle shelf free of a picture frame so a separate gold frame can be placed there. Do not model a frame. Single isolated object, centered, full object in frame, plain neutral background. No room, no character, no interface, no text, no logo. Match the approved Christmas living room: realistic materials, warm honey wood, cream fabric, brick and terracotta. Keep highlights and shadows out of the color. Real furniture scale."
   },
   "notes": [
     "Not submitted. Creating this task spends credits.",
