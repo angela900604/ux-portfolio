@@ -74,10 +74,11 @@ export const ASSETS = [
   },
   {
     id: "round-wooden-coffee-table",
-    title: "Round wooden coffee table",
-    referenceFile: "06-round-wooden-coffee-table.png",
+    title: "Vintage round wooden coffee table",
+    referenceFile: "06-round-coffee-table.png",
+    spec: { target_polycount: 15000 },
     texturePrompt:
-      "Low round coffee table in warm oak, visible grain, turned legs. Empty top, so the book, mug, and lantern stay separate. " +
+      "Low round coffee table in rich warm brown wood. Thick circular top with a softly rounded edge, visible grain, subtle age marks, and a natural satin finish. Four vintage turned wooden legs. The tabletop is completely empty: no book, mug, lantern, or decoration. " +
       STYLE,
   },
   {

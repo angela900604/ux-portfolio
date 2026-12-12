@@ -85,6 +85,19 @@ test("the christmas tree is a 30k mesh at the same 30 credit texture price", () 
   assert.match(body.texture_prompt, /gold star/);
 });
 
+test("the coffee table is an empty 15k mesh at the same 30 credit texture price", () => {
+  const body = buildImageTo3dBody(getAsset("round-wooden-coffee-table"), "data:image/png;base64,aaaa");
+  assert.equal(body.target_polycount, 15000);
+  assert.equal(body.should_remesh, true);
+  assert.equal(body.topology, "triangle");
+  assert.equal(body.enable_pbr, true);
+  assert.equal(body.texture_resolution, "2k");
+  assert.equal(body.ai_model, "meshy-7.5");
+  assert.deepEqual(body.target_formats, ["glb"]);
+  assert.equal(estimateImageTo3dCredits(body), 30);
+  assert.match(body.texture_prompt, /completely empty/);
+});
+
 test("every furniture prompt fits the Meshy 800 character limit", () => {
   for (const asset of ASSETS) {
     const body = buildImageTo3dBody(asset, "data:image/png;base64,aaaa");
