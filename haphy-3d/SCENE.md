@@ -12,14 +12,14 @@ Fixed elevated view, the same framing as the plate: bookshelf at the left, tree 
 
 - Meshy GLB furniture from the pipeline, at the spec in `pipeline/assets.mjs`.
 - The existing rigged Haphy GLB at `character/haphy-rigged.glb`. Do not regenerate the character.
-- Runtime effects, not baked textures: fireplace flames and embers, falling snow outside the window, twinkling tree and garland lights, flickering candles, steam from the mug.
+- Runtime effects, not baked textures: fireplace flames and embers inside the hollow opening, falling snow outside the window, twinkling tree and garland lights, flickering candles, steam from the mug. The fireplace mesh keeps unlit logs and no orange fire glow.
 
 ## Interaction
 
 - Idle: Haphy breathes, shifts naturally, turns her head, and wiggles her ears.
 - The golden frame is its own mesh on the bookshelf’s middle shelf, and it is the About Me entry. Its picture opening stays a blank panel so Haphy’s portrait is a separate texture, not part of the Meshy bake. During scene integration: a subtle gold outline at rest, a stronger glow on hover, and a floating About Me label. On click, Haphy hops to the bookshelf, the camera eases in on the frame, and About Me content opens.
 - Click the blue hardcover book: Haphy hops to the wooden table, the camera eases in, and My Work content opens.
-- Fireplace audio is a soft crackle while flames are playing.
+- Fireplace flames, glowing embers, and a soft crackle are added in the scene while the fire plays. They are not part of the fireplace GLB.
 - Sound toggle and an information button sit in the top-right corner.
 
 ## Still blocked

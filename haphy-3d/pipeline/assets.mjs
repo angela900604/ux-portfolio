@@ -49,10 +49,10 @@ export const ASSETS = [
   },
   {
     id: "red-brick-fireplace",
-    title: "Red brick fireplace",
-    referenceFile: "03-red-brick-fireplace.png",
+    title: "Vintage Christmas brick fireplace",
+    referenceFile: "03-vintage-brick-fireplace.png",
     texturePrompt:
-      "Red brick fireplace with a thick timber mantel, dark firebox, iron grate, and logs. Rough brick, soot, and a worn hearth. Leave the fire dark so flames can be animated in the scene. No stockings, no garland. " +
+      "Vintage red-brick fireplace with an arched opening, rustic timber mantel, and a stone hearth. Iron grate and unlit logs inside a hollow dark firebox. No flame mesh, no embers, and no orange fire glow. Evergreen garland with red berries, a red knitted stocking with a cream cuff, a cream fair-isle stocking, unlit pillar candles, a snow globe, and a small gold-framed winter painting. Warm nostalgic cottage materials. " +
       STYLE,
   },
   {
@@ -108,7 +108,7 @@ export const ASSETS = [
     title: "Christmas decorations and accessories",
     referenceFile: "10-christmas-decorations.png",
     texturePrompt:
-      "Loose Christmas accessories from the room, kept separate from the furniture: mantel garland with red berries and warm lights, one solid red stocking with a white cuff, one cream fair-isle stocking, red and green gifts with gold ribbon, a brass lantern, cream candles, a snow globe with a tiny tree, a terracotta mug with a white rabbit face, and trailing ivy. No furniture, no character. " +
+      "Loose Christmas accessories that are not already on the fireplace: red and green gifts with gold ribbon, a brass lantern, a terracotta mug with a white rabbit face, and trailing ivy. No mantel, no stockings, no garland, no furniture, no character. " +
       STYLE,
   },
 ];
