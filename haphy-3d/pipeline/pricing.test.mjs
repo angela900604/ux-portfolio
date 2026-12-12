@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { estimateImageTo3dCredits } from "./pricing.mjs";
+import { SHARED_SPEC, buildImageTo3dBody, getAsset } from "./assets.mjs";
+
+test("bookshelf spec is 30 credits and stays inside the furniture brief", () => {
+  const asset = getAsset("vintage-wooden-bookshelf");
+  const body = buildImageTo3dBody(asset, "data:image/png;base64,aaaa");
+  assert.equal(body.ai_model, "meshy-7.5");
+  assert.equal(body.enable_pbr, true);
+  assert.equal(body.texture_resolution, "2k");
+  assert.equal(body.texture_model, "meshy-7");
+  assert.equal(body.topology, "triangle");
+  assert.equal(body.should_remesh, true);
+  assert.equal(body.target_polycount, 25000);
+  assert.deepEqual(body.target_formats, ["glb"]);
+  assert.equal(body.geometry_resolution, "standard");
+  assert.equal(estimateImageTo3dCredits(body), 30);
+  assert.equal(estimateImageTo3dCredits(SHARED_SPEC), 30);
+});
+
+test("ultra geometry and 8k textures change the official price", () => {
+  assert.equal(
+    estimateImageTo3dCredits({ ...SHARED_SPEC, geometry_resolution: "2k" }),
+    35,
+  );
+  assert.equal(
+    estimateImageTo3dCredits({ ...SHARED_SPEC, texture_resolution: "8k" }),
+    35,
+  );
+  assert.equal(estimateImageTo3dCredits({ ...SHARED_SPEC, add_low_poly: true }), 40);
+  assert.equal(estimateImageTo3dCredits({ ...SHARED_SPEC, should_texture: false }), 20);
+});

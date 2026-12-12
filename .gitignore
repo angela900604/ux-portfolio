@@ -53,3 +53,10 @@ dist
 # Embedded case study demos in public/ (default *.mp4 / *.mov rules above would skip them)
 !public/case-studies/**/*.mp4
 !public/case-studies/**/*.mov
+
+# Haphy 3D lab — not part of the production site
+haphy-3d/output/**
+!haphy-3d/output/.gitkeep
+haphy-3d/cache/**
+!haphy-3d/cache/.gitkeep
+haphy-3d/character/*.glb

@@ -1,0 +1,32 @@
+{
+  "assetId": "vintage-wooden-bookshelf",
+  "title": "Vintage wooden bookshelf",
+  "ready": false,
+  "referenceImage": "haphy-3d/references/assets/01-vintage-wooden-bookshelf.png",
+  "credits": 30,
+  "endpoint": "POST https://api.meshy.ai/openapi/v2/image-to-3d",
+  "body": {
+    "image_url": "<data-uri of references/assets/01-vintage-wooden-bookshelf.png>",
+    "ai_model": "meshy-7.5",
+    "geometry_resolution": "standard",
+    "should_texture": true,
+    "texture_model": "meshy-7",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 25000,
+    "image_enhancement": false,
+    "add_low_poly": false,
+    "moderation": false,
+    "texture_prompt": "Vintage wooden bookshelf in warm honeyed oak, visible grain, slightly worn edges, four shelves of old clothbound books in cream, dusty blue, and faded red. Single isolated object, centered, full object in frame, plain neutral background, no character, no text, no logo. Realistic materials, vintage cottage living room, warm honey wood, cream and terracotta, cinematic warmth in the lighting but highlights and shadows not baked into the color. Consistent real-world furniture scale."
+  },
+  "notes": [
+    "Not submitted. Creating this task spends credits.",
+    "Meshy 7.5 only honors target_polycount when should_remesh is true.",
+    "geometry_resolution is standard. 2K here is the texture, not Ultra geometry."
+  ]
+}

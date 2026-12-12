@@ -1,0 +1,136 @@
+/**
+ * Furniture roadmap for the Haphy Christmas living room.
+ * Haphy herself is not in this list. Use the existing rigged GLB.
+ *
+ * target_polycount is the midpoint of the 20,000–30,000 brief.
+ * Meshy 7.5 ignores target_polycount unless should_remesh is true,
+ * and then the mesh is triangles when topology is "triangle".
+ * geometry_resolution stays "standard" so Ultra geometry (+5 credits) is not added.
+ * "2K" in the brief is texture_resolution, not geometry_resolution.
+ */
+export const SHARED_SPEC = {
+  ai_model: "meshy-7.5",
+  geometry_resolution: "standard",
+  should_texture: true,
+  texture_model: "meshy-7",
+  enable_pbr: true,
+  texture_resolution: "2k",
+  target_formats: ["glb"],
+  should_remesh: true,
+  topology: "triangle",
+  target_polycount: 25000,
+  image_enhancement: false,
+  add_low_poly: false,
+  moderation: false,
+};
+
+const STYLE =
+  "Single isolated object, centered, full object in frame, plain neutral background, no character, no text, no logo. Realistic materials, vintage cottage living room, warm honey wood, cream and terracotta, cinematic warmth in the lighting but highlights and shadows not baked into the color. Consistent real-world furniture scale.";
+
+export const ASSETS = [
+  {
+    id: "vintage-wooden-bookshelf",
+    title: "Vintage wooden bookshelf",
+    referenceFile: "01-vintage-wooden-bookshelf.png",
+    texturePrompt:
+      "Vintage wooden bookshelf in warm honeyed oak, visible grain, slightly worn edges, four shelves of old clothbound books in cream, dusty blue, and faded red. " +
+      STYLE,
+  },
+  {
+    id: "ornate-golden-picture-frame",
+    title: "Ornate golden picture frame",
+    referenceFile: "02-ornate-golden-picture-frame.png",
+    texturePrompt:
+      "Ornate vintage picture frame, aged gold leaf over carved wood, empty or with a soft cottage painting, realistic metal and wood. " +
+      STYLE,
+  },
+  {
+    id: "red-brick-fireplace",
+    title: "Red brick fireplace",
+    referenceFile: "03-red-brick-fireplace.png",
+    texturePrompt:
+      "Red brick fireplace with a thick timber mantel, dark firebox, iron grate, and a small warm fire. Rough brick, soot, and worn stone hearth. " +
+      STYLE,
+  },
+  {
+    id: "decorated-christmas-tree",
+    title: "Decorated Christmas tree",
+    referenceFile: "04-decorated-christmas-tree.png",
+    texturePrompt:
+      "Full Christmas fir, warm white lights, cream and dusty-blue baubles, a few red ornaments, natural needles, no text. " +
+      STYLE,
+  },
+  {
+    id: "cream-fabric-armchair",
+    title: "Cream fabric armchair",
+    referenceFile: "05-cream-fabric-armchair.png",
+    texturePrompt:
+      "Vintage cream upholstered armchair, soft woven fabric, rounded arms, dark wooden legs, cottage proportions. " +
+      STYLE,
+  },
+  {
+    id: "round-wooden-coffee-table",
+    title: "Round wooden coffee table",
+    referenceFile: "06-round-wooden-coffee-table.png",
+    texturePrompt:
+      "Low round coffee table in the same warm oak as the bookshelf, visible grain, simple turned legs. " +
+      STYLE,
+  },
+  {
+    id: "vintage-blue-gold-hardcover-book",
+    title: "Vintage blue and gold hardcover book",
+    referenceFile: "07-vintage-blue-gold-hardcover-book.png",
+    texturePrompt:
+      "One closed vintage hardcover book, dusty blue cloth, thin gold tooling on the cover and spine, no readable title. " +
+      STYLE,
+  },
+  {
+    id: "wooden-window-and-curtains",
+    title: "Wooden window and curtains",
+    referenceFile: "08-wooden-window-and-curtains.png",
+    texturePrompt:
+      "Wooden cottage window with divided panes, cream linen curtains tied back, soft daylight through the glass. " +
+      STYLE,
+  },
+  {
+    id: "ivory-fluffy-rug",
+    title: "Ivory fluffy rug",
+    referenceFile: "09-ivory-fluffy-rug.png",
+    texturePrompt:
+      "Ivory high-pile rug, soft uneven fibers, slightly warm white, oval or rectangle, no pattern text. " +
+      STYLE,
+  },
+  {
+    id: "christmas-decorations",
+    title: "Christmas decorations and accessories",
+    referenceFile: "10-christmas-decorations.png",
+    texturePrompt:
+      "A small grouped set of cottage Christmas decorations: pinecones, a cream candle, a red ribbon, and a few glass baubles. " +
+      STYLE,
+  },
+];
+
+export function getAsset(idOrSlug) {
+  const key = String(idOrSlug || "").toLowerCase();
+  const asset = ASSETS.find(
+    (item) => item.id === key || item.id.startsWith(key) || item.title.toLowerCase() === key,
+  );
+  if (!asset) {
+    throw new Error(
+      `Unknown asset "${idOrSlug}". Known ids: ${ASSETS.map((item) => item.id).join(", ")}`,
+    );
+  }
+  return asset;
+}
+
+export function buildImageTo3dBody(asset, imageUrl) {
+  const prompt = asset.texturePrompt;
+  if (prompt.length > 800) {
+    throw new Error(`texture_prompt for ${asset.id} is ${prompt.length} characters. Meshy rejects prompts over 800.`);
+  }
+  return {
+    image_url: imageUrl,
+    ...SHARED_SPEC,
+    texture_prompt: prompt,
+  };
+}
