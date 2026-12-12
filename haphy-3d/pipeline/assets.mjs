@@ -65,10 +65,10 @@ export const ASSETS = [
   },
   {
     id: "cream-fabric-armchair",
-    title: "Cream fabric armchair",
-    referenceFile: "05-cream-fabric-armchair.png",
+    title: "Cream vintage armchair",
+    referenceFile: "04-cream-armchair.png",
     texturePrompt:
-      "Cream bouclé armchair, rounded back and arms, dark wooden legs. A red plaid cushion, a cream knit throw over one arm, and a small white rabbit plush on the seat. " +
+      "Cream bouclé armchair with rounded arms, plush seat and back cushions, and visible stitched seams. A chunky ivory knit blanket with natural folds over the back and one arm. A vintage red plaid cushion. A small cream bunny plush on the seat, a stuffed toy rather than the character. Turned rustic wooden legs. Keep the original proportions and cozy colours. " +
       STYLE,
   },
   {

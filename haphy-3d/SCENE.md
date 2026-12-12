@@ -20,6 +20,7 @@ Fixed elevated view, the same framing as the plate: bookshelf at the left, tree 
 - The golden frame is its own mesh on the bookshelf’s middle shelf, and it is the About Me entry. Its picture opening stays a blank panel so Haphy’s portrait is a separate texture, not part of the Meshy bake. During scene integration: a subtle gold outline at rest, a stronger glow on hover, and a floating About Me label. On click, Haphy hops to the bookshelf, the camera eases in on the frame, and About Me content opens.
 - Click the blue hardcover book: Haphy hops to the wooden table, the camera eases in, and My Work content opens.
 - Fireplace flames, glowing embers, and a soft crackle are added in the scene while the fire plays. They are not part of the fireplace GLB.
+- The cream armchair sits to the right of the fireplace, as in the approved plate. The knit blanket, red plaid cushion, and cream bunny plush stay on the mesh. The scene gives it contact shadows and warm fire light. It has a collision boundary so Haphy cannot walk through it, and it is not a click target.
 - Sound toggle and an information button sit in the top-right corner.
 
 ## Still blocked
