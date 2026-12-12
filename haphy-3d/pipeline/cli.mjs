@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadMeshyApiKey } from "./env.mjs";
-import { ASSETS, SHARED_SPEC, buildImageTo3dBody, getAsset } from "./assets.mjs";
+import { ASSETS, buildImageTo3dBody, getAsset } from "./assets.mjs";
 import { estimateImageTo3dCredits } from "./pricing.mjs";
 import { findCachedTask, rememberTask, requestFingerprint } from "./cache.mjs";
 import { createClient, downloadGlb, pollUntilDone } from "./meshy-client.mjs";
@@ -38,7 +38,7 @@ function previewBody(asset) {
     title: asset.title,
     ready: fs.existsSync(imagePath),
     referenceImage: path.relative(path.resolve(LAB, ".."), imagePath),
-    credits: estimateImageTo3dCredits({ ...SHARED_SPEC, texture_prompt: asset.texturePrompt }),
+    credits: estimateImageTo3dCredits(body),
     endpoint: "POST https://api.meshy.ai/openapi/v2/image-to-3d",
     body,
     notes: [

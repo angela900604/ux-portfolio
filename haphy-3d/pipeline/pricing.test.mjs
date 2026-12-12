@@ -32,6 +32,19 @@ test("ultra geometry and 8k textures change the official price", () => {
   assert.equal(estimateImageTo3dCredits({ ...SHARED_SPEC, should_texture: false }), 20);
 });
 
+test("the picture frame is a 10k-face mesh at the same 30 credit texture price", () => {
+  const body = buildImageTo3dBody(getAsset("ornate-golden-picture-frame"), "data:image/png;base64,aaaa");
+  assert.equal(body.target_polycount, 10000);
+  assert.equal(body.should_remesh, true);
+  assert.equal(body.topology, "triangle");
+  assert.equal(body.enable_pbr, true);
+  assert.equal(body.texture_resolution, "2k");
+  assert.equal(body.ai_model, "meshy-7.5");
+  assert.deepEqual(body.target_formats, ["glb"]);
+  assert.equal(estimateImageTo3dCredits(body), 30);
+  assert.match(body.texture_prompt, /blank panel/);
+});
+
 test("every furniture prompt fits the Meshy 800 character limit", () => {
   for (const asset of ASSETS) {
     const body = buildImageTo3dBody(asset, "data:image/png;base64,aaaa");

@@ -1,0 +1,33 @@
+{
+  "assetId": "ornate-golden-picture-frame",
+  "title": "Ornate golden picture frame",
+  "ready": true,
+  "referenceImage": "haphy-3d/references/assets/02-ornate-golden-frame.png",
+  "credits": 30,
+  "endpoint": "POST https://api.meshy.ai/openapi/v2/image-to-3d",
+  "body": {
+    "image_url": "<data-uri of references/assets/02-ornate-golden-frame.png>",
+    "ai_model": "meshy-7.5",
+    "geometry_resolution": "standard",
+    "should_texture": true,
+    "texture_model": "meshy-7",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 10000,
+    "image_enhancement": false,
+    "add_low_poly": false,
+    "moderation": false,
+    "texture_prompt": "Ornate antique picture frame in aged gold, with deep carved scrolls, beading, and floral crest. Realistic metallic gold, worn highlights kept in the metal response rather than painted on. The inner picture opening is a plain flat blank panel, no portrait, no image, and no text, so a separate portrait texture can replace it. Single isolated object, centered, full object in frame, plain neutral background. No room, no character, no interface, no text, no logo. Match the approved Christmas living room: realistic materials, warm honey wood, cream fabric, brick and terracotta. Keep highlights and shadows out of the color. Real furniture scale."
+  },
+  "notes": [
+    "Not submitted. Creating this task spends credits.",
+    "Meshy 7.5 only honors target_polycount when should_remesh is true.",
+    "geometry_resolution is standard. 2K here is the texture, not Ultra geometry.",
+    "The room plate is references/christmas-living-room-concept.png. Do not send that file as image_url."
+  ]
+}

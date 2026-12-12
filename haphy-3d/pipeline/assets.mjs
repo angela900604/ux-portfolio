@@ -41,9 +41,10 @@ export const ASSETS = [
   {
     id: "ornate-golden-picture-frame",
     title: "Ornate golden picture frame",
-    referenceFile: "02-ornate-golden-picture-frame.png",
+    referenceFile: "02-ornate-golden-frame.png",
+    spec: { target_polycount: 10000 },
     texturePrompt:
-      "Ornate carved picture frame in aged gold leaf. Inside, a painted portrait of a grey lop-eared rabbit, soft and warm. No words, no button, no label. " +
+      "Ornate antique picture frame in aged gold, with deep carved scrolls, beading, and floral crest. Realistic metallic gold, worn highlights kept in the metal response rather than painted on. The inner picture opening is a plain flat blank panel, no portrait, no image, and no text, so a separate portrait texture can replace it. " +
       STYLE,
   },
   {
@@ -133,6 +134,7 @@ export function buildImageTo3dBody(asset, imageUrl) {
   return {
     image_url: imageUrl,
     ...SHARED_SPEC,
+    ...asset.spec,
     texture_prompt: prompt,
   };
 }
