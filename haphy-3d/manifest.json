@@ -1,0 +1,356 @@
+{
+  "generatedAt": "2026-12-12T22:11:11.212Z",
+  "budget": 240,
+  "submittedCredits": 240,
+  "balanceBefore": 1095,
+  "assets": [
+    {
+      "assetId": "vintage-wooden-bookshelf",
+      "title": "Vintage wooden bookshelf",
+      "taskId": "01a26c4a-1f5d-7205-809c-47466f40bd8f",
+      "status": "SUCCEEDED",
+      "credits": 30,
+      "targetPolycount": 25000,
+      "glb": "haphy-3d/output/vintage-wooden-bookshelf.glb",
+      "textures": [
+        {
+          "name": "base_color",
+          "bytes": 7460931,
+          "path": "haphy-3d/output/textures/vintage-wooden-bookshelf/base_color.png"
+        },
+        {
+          "name": "metallic",
+          "bytes": 98305,
+          "path": "haphy-3d/output/textures/vintage-wooden-bookshelf/metallic.png"
+        },
+        {
+          "name": "roughness",
+          "bytes": 1557776,
+          "path": "haphy-3d/output/textures/vintage-wooden-bookshelf/roughness.png"
+        },
+        {
+          "name": "normal",
+          "bytes": 6632191,
+          "path": "haphy-3d/output/textures/vintage-wooden-bookshelf/normal.png"
+        }
+      ],
+      "inspection": {
+        "ok": true,
+        "triangles": 25000,
+        "meshes": 1,
+        "materials": [
+          {
+            "name": "Material_0",
+            "pbr": true
+          }
+        ]
+      },
+      "bytes": 13683436
+    },
+    {
+      "assetId": "ornate-golden-picture-frame",
+      "title": "Ornate golden picture frame",
+      "taskId": "01a26c4a-3495-7597-96a1-4f78fe71ac95",
+      "status": "SUCCEEDED",
+      "credits": 30,
+      "targetPolycount": 10000,
+      "glb": "haphy-3d/output/ornate-golden-picture-frame.glb",
+      "textures": [
+        {
+          "name": "base_color",
+          "bytes": 7412847,
+          "path": "haphy-3d/output/textures/ornate-golden-picture-frame/base_color.png"
+        },
+        {
+          "name": "metallic",
+          "bytes": 1369675,
+          "path": "haphy-3d/output/textures/ornate-golden-picture-frame/metallic.png"
+        },
+        {
+          "name": "roughness",
+          "bytes": 1533913,
+          "path": "haphy-3d/output/textures/ornate-golden-picture-frame/roughness.png"
+        },
+        {
+          "name": "normal",
+          "bytes": 6240123,
+          "path": "haphy-3d/output/textures/ornate-golden-picture-frame/normal.png"
+        }
+      ],
+      "inspection": {
+        "ok": true,
+        "triangles": 10000,
+        "meshes": 1,
+        "materials": [
+          {
+            "name": "Material_0",
+            "pbr": true
+          }
+        ]
+      },
+      "bytes": 13516080
+    },
+    {
+      "assetId": "red-brick-fireplace",
+      "title": "Vintage Christmas brick fireplace",
+      "taskId": "01a26c4a-482f-72ab-97cd-0b68e1972fa1",
+      "status": "SUCCEEDED",
+      "credits": 30,
+      "targetPolycount": 25000,
+      "glb": "haphy-3d/output/red-brick-fireplace.glb",
+      "textures": [
+        {
+          "name": "base_color",
+          "bytes": 6754650,
+          "path": "haphy-3d/output/textures/red-brick-fireplace/base_color.png"
+        },
+        {
+          "name": "metallic",
+          "bytes": 122306,
+          "path": "haphy-3d/output/textures/red-brick-fireplace/metallic.png"
+        },
+        {
+          "name": "roughness",
+          "bytes": 1748762,
+          "path": "haphy-3d/output/textures/red-brick-fireplace/roughness.png"
+        },
+        {
+          "name": "normal",
+          "bytes": 7011792,
+          "path": "haphy-3d/output/textures/red-brick-fireplace/normal.png"
+        }
+      ],
+      "inspection": {
+        "ok": true,
+        "triangles": 23749,
+        "meshes": 1,
+        "materials": [
+          {
+            "name": "Material_0",
+            "pbr": true
+          }
+        ]
+      },
+      "bytes": 15066840
+    },
+    {
+      "assetId": "cream-fabric-armchair",
+      "title": "Cream vintage armchair",
+      "taskId": "01a26c4a-5d80-7530-9a00-bf6f7efddf4e",
+      "status": "SUCCEEDED",
+      "credits": 30,
+      "targetPolycount": 25000,
+      "glb": "haphy-3d/output/cream-fabric-armchair.glb",
+      "textures": [
+        {
+          "name": "base_color",
+          "bytes": 7979268,
+          "path": "haphy-3d/output/textures/cream-fabric-armchair/base_color.png"
+        },
+        {
+          "name": "metallic",
+          "bytes": 19805,
+          "path": "haphy-3d/output/textures/cream-fabric-armchair/metallic.png"
+        },
+        {
+          "name": "roughness",
+          "bytes": 1561567,
+          "path": "haphy-3d/output/textures/cream-fabric-armchair/roughness.png"
+        },
+        {
+          "name": "normal",
+          "bytes": 7502262,
+          "path": "haphy-3d/output/textures/cream-fabric-armchair/normal.png"
+        }
+      ],
+      "inspection": {
+        "ok": true,
+        "triangles": 25000,
+        "meshes": 1,
+        "materials": [
+          {
+            "name": "Material_0",
+            "pbr": true
+          }
+        ]
+      },
+      "bytes": 14408036
+    },
+    {
+      "assetId": "decorated-christmas-tree",
+      "title": "Vintage Christmas tree",
+      "taskId": "01a26c4a-73ee-7410-9360-8d4bda5e83c5",
+      "status": "SUCCEEDED",
+      "credits": 30,
+      "targetPolycount": 30000,
+      "glb": "haphy-3d/output/decorated-christmas-tree.glb",
+      "textures": [
+        {
+          "name": "base_color",
+          "bytes": 5804819,
+          "path": "haphy-3d/output/textures/decorated-christmas-tree/base_color.png"
+        },
+        {
+          "name": "metallic",
+          "bytes": 134287,
+          "path": "haphy-3d/output/textures/decorated-christmas-tree/metallic.png"
+        },
+        {
+          "name": "roughness",
+          "bytes": 1626849,
+          "path": "haphy-3d/output/textures/decorated-christmas-tree/roughness.png"
+        },
+        {
+          "name": "normal",
+          "bytes": 8973404,
+          "path": "haphy-3d/output/textures/decorated-christmas-tree/normal.png"
+        }
+      ],
+      "inspection": {
+        "ok": true,
+        "triangles": 26227,
+        "meshes": 1,
+        "materials": [
+          {
+            "name": "Material_0",
+            "pbr": true
+          }
+        ]
+      },
+      "bytes": 16359596
+    },
+    {
+      "assetId": "round-wooden-coffee-table",
+      "title": "Vintage round wooden coffee table",
+      "taskId": "01a26c4a-8713-7245-9540-62ad3a69da4f",
+      "status": "SUCCEEDED",
+      "credits": 30,
+      "targetPolycount": 15000,
+      "glb": "haphy-3d/output/round-wooden-coffee-table.glb",
+      "textures": [
+        {
+          "name": "base_color",
+          "bytes": 7848200,
+          "path": "haphy-3d/output/textures/round-wooden-coffee-table/base_color.png"
+        },
+        {
+          "name": "metallic",
+          "bytes": 32599,
+          "path": "haphy-3d/output/textures/round-wooden-coffee-table/metallic.png"
+        },
+        {
+          "name": "roughness",
+          "bytes": 1487330,
+          "path": "haphy-3d/output/textures/round-wooden-coffee-table/roughness.png"
+        },
+        {
+          "name": "normal",
+          "bytes": 5379797,
+          "path": "haphy-3d/output/textures/round-wooden-coffee-table/normal.png"
+        }
+      ],
+      "inspection": {
+        "ok": true,
+        "triangles": 15000,
+        "meshes": 1,
+        "materials": [
+          {
+            "name": "Material_0",
+            "pbr": true
+          }
+        ]
+      },
+      "bytes": 11511124
+    },
+    {
+      "assetId": "vintage-blue-gold-hardcover-book",
+      "title": "Vintage blue and gold hardcover book",
+      "taskId": "01a26c4a-9a1c-71ed-a159-949b81621ed7",
+      "status": "SUCCEEDED",
+      "credits": 30,
+      "targetPolycount": 10000,
+      "glb": "haphy-3d/output/vintage-blue-gold-hardcover-book.glb",
+      "textures": [
+        {
+          "name": "base_color",
+          "bytes": 6795173,
+          "path": "haphy-3d/output/textures/vintage-blue-gold-hardcover-book/base_color.png"
+        },
+        {
+          "name": "metallic",
+          "bytes": 34915,
+          "path": "haphy-3d/output/textures/vintage-blue-gold-hardcover-book/metallic.png"
+        },
+        {
+          "name": "roughness",
+          "bytes": 1202639,
+          "path": "haphy-3d/output/textures/vintage-blue-gold-hardcover-book/roughness.png"
+        },
+        {
+          "name": "normal",
+          "bytes": 5234371,
+          "path": "haphy-3d/output/textures/vintage-blue-gold-hardcover-book/normal.png"
+        }
+      ],
+      "inspection": {
+        "ok": true,
+        "triangles": 10000,
+        "meshes": 1,
+        "materials": [
+          {
+            "name": "Material_0",
+            "pbr": true
+          }
+        ]
+      },
+      "bytes": 10969408
+    },
+    {
+      "assetId": "wooden-window-and-curtains",
+      "title": "Vintage wooden window and curtains",
+      "taskId": "01a26c4a-ae97-72a6-af3e-2cc240544450",
+      "status": "SUCCEEDED",
+      "credits": 30,
+      "targetPolycount": 20000,
+      "glb": "haphy-3d/output/wooden-window-and-curtains.glb",
+      "textures": [
+        {
+          "name": "base_color",
+          "bytes": 6804076,
+          "path": "haphy-3d/output/textures/wooden-window-and-curtains/base_color.png"
+        },
+        {
+          "name": "metallic",
+          "bytes": 124526,
+          "path": "haphy-3d/output/textures/wooden-window-and-curtains/metallic.png"
+        },
+        {
+          "name": "roughness",
+          "bytes": 1374504,
+          "path": "haphy-3d/output/textures/wooden-window-and-curtains/roughness.png"
+        },
+        {
+          "name": "normal",
+          "bytes": 5871600,
+          "path": "haphy-3d/output/textures/wooden-window-and-curtains/normal.png"
+        }
+      ],
+      "inspection": {
+        "ok": true,
+        "triangles": 20000,
+        "meshes": 1,
+        "materials": [
+          {
+            "name": "Material_0",
+            "pbr": true
+          }
+        ]
+      },
+      "bytes": 11873916
+    }
+  ],
+  "held": [
+    "ivory-fluffy-rug",
+    "christmas-decorations"
+  ]
+}
