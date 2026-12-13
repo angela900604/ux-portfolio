@@ -23,9 +23,9 @@ export const HAPHY_YAW = 0.78;
 
 export const PLACED = {
   bookshelf: { position: [-1.68, 0, 0.16] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number], scale: 1.78 / 1.904 },
-  frame: { position: [-1.28, 1.06, 0.51] as [number, number, number], rotation: [0, 0.55, 0] as [number, number, number], scale: 0.34 / 1.906 },
-  tree: { position: [-0.83, 0, -0.62] as [number, number, number], rotation: [0, 0.15, 0] as [number, number, number], scale: 1.72 / 1.896 },
-  window: { position: [-0.56, 0.40, -1.87] as [number, number, number], rotation: [0, 0, 0] as [number, number, number], scale: 1.42 / 1.666 },
+  frame: { position: [-1.83, 0.88, 0.43] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number], scale: 0.24 / 1.906 },
+  tree: { position: [-0.78, 0, -1.12] as [number, number, number], rotation: [0, 0.15, 0] as [number, number, number], scale: 1.65 / 1.896 },
+  window: { position: [0.10, 0.44, -1.87] as [number, number, number], rotation: [0, 0, 0] as [number, number, number], scale: 1.35 / 1.666 },
   fireplace: { position: [1.40, 0, -1.42] as [number, number, number], rotation: [0, -0.18, 0] as [number, number, number], scale: 1.45 / 1.554 },
   chair: { position: [1.77, 0, 0.31] as [number, number, number], rotation: [0, -1.05, 0] as [number, number, number], scale: 1.10 / 1.656 },
   table: { position: [1.06, 0, 1.42] as [number, number, number], rotation: [0, 0.2, 0] as [number, number, number], scale: 0.44 / 0.882 },
@@ -33,15 +33,16 @@ export const PLACED = {
 };
 
 /** Glass opening. Snow lives behind this plane, outside the room. */
-export const WINDOW_VIEW = { x: -0.56, y: 1.23, z: -1.99, w: 0.71, h: 0.74 };
+export const WINDOW_VIEW = { x: 0.10, y: 1.10, z: -1.79, w: 0.67, h: 0.88 };
+export const ABOUT_BOOK = { position: [-1.45, 0.88, 0.37] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number] };
 
 export const OBSTACLES: { x: number; z: number; r: number }[] = [
   { x: -1.68, z: 0.16, r: 0.58 },
-  { x: -0.83, z: -0.62, r: 0.49 },
+  { x: -0.78, z: -1.12, r: 0.49 },
   { x: 1.40, z: -1.42, r: 0.72 },
   { x: 1.77, z: 0.31, r: 0.63 },
   { x: 1.06, z: 1.42, r: 0.55 },
-  { x: -0.93, z: -0.10, r: 0.28 },
+  { x: -0.82, z: -0.46, r: 0.28 },
 ];
 
 export function insideRug(x: number, z: number) {

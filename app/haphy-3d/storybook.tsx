@@ -289,7 +289,7 @@ export function AngelasStorybook({
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={chapter.id}
-                className="min-h-full"
+                className="min-h-full sm:flex sm:flex-col sm:justify-center"
                 initial={reduced ? { opacity: 0 } : { opacity: 0, rotateY: dir > 0 ? 24 : -24, x: dir * 28 }}
                 animate={{ opacity: 1, rotateY: 0, x: 0 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, rotateY: dir > 0 ? -20 : 20, x: dir * -20 }}
@@ -300,10 +300,11 @@ export function AngelasStorybook({
               </motion.div>
             </AnimatePresence>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#d9c4a4] pt-3">
+          <p className="mt-3 text-center text-xs text-[#795b3d]">Turn pages using the arrows, swipe, or use your keyboard&apos;s left and right arrow keys.</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#d9c4a4] pt-3">
             <div className="flex items-center gap-2">
-              <button type="button" className="story-nav" onClick={() => turn(-1)} disabled={index === 0}>
-                Previous page
+              <button type="button" className="story-page-turn" onClick={() => turn(-1)} disabled={index === 0}>
+                <span aria-hidden="true">←</span> Previous page
               </button>
               <div className="flex gap-1.5 px-1" aria-label={`Chapter ${chapter.numeral} of 04`}>
                 {CHAPTERS.map((item, itemIndex) => (
@@ -322,11 +323,11 @@ export function AngelasStorybook({
               </div>
               <button
                 type="button"
-                className="story-nav"
+                className="story-page-turn next"
                 onClick={() => turn(1)}
                 disabled={index === CHAPTERS.length - 1}
               >
-                Next page
+                Next page <span aria-hidden="true">→</span>
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">

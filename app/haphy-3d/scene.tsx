@@ -38,6 +38,8 @@ import {
   BunnyMug,
   CandleLantern,
   CreamRug,
+  AboutScrapbook,
+  ShelfDisplay,
   fiberNormal,
   PillarCandle,
   FramePortrait,
@@ -47,7 +49,7 @@ import {
   Steam,
 } from "./decor";
 import { HaphyActor } from "./haphy-actor";
-import { PLACED, RUG, WINDOW_VIEW } from "./layout-marks";
+import { ABOUT_BOOK, PLACED, RUG, WINDOW_VIEW } from "./layout-marks";
 
 export type CameraShot = {
   position: [number, number, number];
@@ -364,9 +366,9 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
     const positions = new Float32Array(count * 3);
     const speeds = new Float32Array(count);
     for (let i = 0; i < count; i += 1) {
-      positions[i * 3] = WINDOW_VIEW.x + (Math.random() - 0.5) * WINDOW_VIEW.w * 0.7;
-      positions[i * 3 + 1] = WINDOW_VIEW.y + (Math.random() - 0.5) * WINDOW_VIEW.h * 0.7;
-      positions[i * 3 + 2] = WINDOW_VIEW.z - 0.035 - Math.random() * 0.09;
+      positions[i * 3] = WINDOW_VIEW.x + (Math.random() - 0.5) * WINDOW_VIEW.w * 0.94;
+      positions[i * 3 + 1] = WINDOW_VIEW.y + (Math.random() - 0.5) * WINDOW_VIEW.h * 0.94;
+      positions[i * 3 + 2] = WINDOW_VIEW.z - 0.012 + Math.random() * 0.016;
       speeds[i] = 0.15 + Math.random() * 0.45;
     }
     geometry.setAttribute("position", new BufferAttribute(positions, 3));
@@ -380,11 +382,11 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
     const speeds = geo.userData.speeds as Float32Array;
     for (let i = 0; i < count; i += 1) {
       let y = attr.getY(i) - speeds[i] * delta;
-      const halfWidth = WINDOW_VIEW.w * 0.35;
+      const halfWidth = WINDOW_VIEW.w * 0.47;
       let x = Math.max(WINDOW_VIEW.x - halfWidth, Math.min(WINDOW_VIEW.x + halfWidth, attr.getX(i) + Math.sin(y * 3 + i) * delta * 0.045));
-      if (y < WINDOW_VIEW.y - WINDOW_VIEW.h * 0.38) {
-        y = WINDOW_VIEW.y + WINDOW_VIEW.h * 0.34;
-        x = WINDOW_VIEW.x + (Math.random() - 0.5) * WINDOW_VIEW.w * 0.7;
+      if (y < WINDOW_VIEW.y - WINDOW_VIEW.h * 0.47) {
+        y = WINDOW_VIEW.y + WINDOW_VIEW.h * 0.47;
+        x = WINDOW_VIEW.x + (Math.random() - 0.5) * WINDOW_VIEW.w * 0.94;
       }
       attr.setX(i, x);
       attr.setY(i, y);
@@ -404,7 +406,7 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
     gradient.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = gradient;
     ctx.beginPath();
-    ctx.ellipse(32, 34, 10, 14, 0.4, 0, Math.PI * 2);
+    ctx.ellipse(32, 32, 23, 23, 0, 0, Math.PI * 2);
     ctx.fill();
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
@@ -417,9 +419,10 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
       <pointsMaterial
         map={sprite}
         color="#f4f7ff"
-        size={0.017}
+        size={0.034}
         transparent
-        opacity={0.75}
+        opacity={0.95}
+        toneMapped={false}
         depthWrite={false}
         sizeAttenuation
       />
@@ -495,7 +498,8 @@ export function ChristmasRoom({
         castShadow
         shadow-mapSize={mobile ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
+        shadow-normalBias={0.018}
+        shadow-radius={3}
         shadow-camera-near={0.4}
         shadow-camera-far={9}
         shadow-camera-left={-4}
@@ -550,19 +554,17 @@ export function ChristmasRoom({
       {has("vintage-wooden-bookshelf.glb") && (
         <Fitted url="/haphy-3d/files/vintage-wooden-bookshelf.glb" {...PLACED.bookshelf} />
       )}
-      {has("ornate-golden-picture-frame.glb") && (
-        <Fitted
-          url="/haphy-3d/files/ornate-golden-picture-frame.glb"
-          {...PLACED.frame}
-          reduced={reduced}
-          onHover={setFrameHot}
-          onClick={(event) => {
-            event.stopPropagation();
-            onFrame();
-          }}
-        />
+      {has("vintage-wooden-bookshelf.glb") && <ShelfDisplay />}
+      {has("vintage-wooden-bookshelf.glb") && has("ornate-golden-picture-frame.glb") && (
+        <><Fitted url="/haphy-3d/files/ornate-golden-picture-frame.glb" {...PLACED.frame} /><FramePortrait /></>
       )}
-      {has("ornate-golden-picture-frame.glb") && <FramePortrait />}
+      {has("vintage-wooden-bookshelf.glb") && (
+        <group onClick={(event)=>{event.stopPropagation();onFrame();}}
+          onPointerOver={(event)=>{event.stopPropagation();setFrameHot(true);document.body.style.cursor="pointer";}}
+          onPointerOut={()=>{setFrameHot(false);document.body.style.cursor="auto";}}>
+          <AboutScrapbook hot={frameHot} reduced={reduced} />
+        </group>
+      )}
       {has("red-brick-fireplace.glb") && (
         <Fitted url="/haphy-3d/files/red-brick-fireplace.glb" {...PLACED.fireplace} />
       )}
@@ -574,7 +576,7 @@ export function ChristmasRoom({
         <Fitted url="/haphy-3d/files/decorated-christmas-tree.glb" {...PLACED.tree} />
       )}
       {/* Keep baked tree ornaments; unanchored procedural bulbs can float outside the branches. */}
-      <pointLight position={[-0.83, 0.95, -0.59]} color="#ffc58a" intensity={0.65} distance={1.7} decay={2} />
+      <pointLight position={[-0.78, 0.95, -1.08]} color="#ffc58a" intensity={0.65} distance={1.7} decay={2} />
       {has("round-wooden-coffee-table.glb") && (
         <Fitted url="/haphy-3d/files/round-wooden-coffee-table.glb" {...PLACED.table} />
       )}
@@ -594,7 +596,7 @@ export function ChristmasRoom({
         <Fitted url="/haphy-3d/files/wooden-window-and-curtains.glb" {...PLACED.window} />
       )}
       {has("wooden-window-and-curtains.glb") && <WindowNight />}
-      {has("wooden-window-and-curtains.glb") && <Snow count={reduced ? 0 : mobile ? 35 : 65} reduced={reduced} />}
+      {has("wooden-window-and-curtains.glb") && <Snow count={reduced ? 42 : mobile ? 70 : 120} reduced={reduced} />}
       {has("haphy-rigged.glb") && (
         <HaphyActor
           url="/haphy-3d/files/haphy-rigged.glb"
@@ -606,7 +608,7 @@ export function ChristmasRoom({
       <ContactShadows position={[0, 0.008, 0.15]} opacity={0.32} scale={8} blur={2.6} far={3.2} color="#1c120e" />
       {showLabels && (
         <>
-          <Html position={[-0.91, 1.30, 0.64]} center zIndexRange={[20, 0]}>
+          <Html position={[ABOUT_BOOK.position[0]+0.20,ABOUT_BOOK.position[1]+0.30,ABOUT_BOOK.position[2]+0.08]} center zIndexRange={[20, 0]}>
             <button type="button" className={frameHot ? "haphy-label" : "haphy-label haphy-label-quiet"} onClick={onFrame}>
               <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg> About Me
             </button>

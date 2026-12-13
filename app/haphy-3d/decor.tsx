@@ -17,7 +17,7 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
 } from "three";
-import { PLACED, RUG, WINDOW_VIEW } from "./layout-marks";
+import { ABOUT_BOOK, PLACED, RUG, WINDOW_VIEW } from "./layout-marks";
 
 function woodTexture() {
   const canvas = document.createElement("canvas");
@@ -413,9 +413,9 @@ function Gift({
 export function GiftCluster() {
   return (
     <group>
-      <Gift position={[-1.12, 0, -0.13]} size={[0.28, 0.22, 0.26]} color="#f0e2c8" ribbon="#8d1f2a" rotation={0.4} />
-      <Gift position={[-0.77, 0, -0.10]} size={[0.22, 0.16, 0.2]} color="#6e2a32" ribbon="#d7c39a" rotation={-0.5} />
-      <Gift position={[-0.52, 0, -0.48]} size={[0.24, 0.16, 0.2]} color="#2f4a34" ribbon="#c4a574" rotation={0.2} />
+      <Gift position={[-0.91, 0, -0.55]} size={[0.28, 0.22, 0.26]} color="#f0e2c8" ribbon="#8d1f2a" rotation={0.4} />
+      <Gift position={[-0.62, 0, -0.48]} size={[0.22, 0.16, 0.2]} color="#6e2a32" ribbon="#d7c39a" rotation={-0.5} />
+      <Gift position={[-0.38, 0, -0.75]} size={[0.24, 0.16, 0.2]} color="#2f4a34" ribbon="#c4a574" rotation={0.2} />
     </group>
   );
 }
@@ -569,24 +569,54 @@ export function SnowGlobe({ position }: { position: [number, number, number] }) 
 
 export function WindowNight() {
   const forest = useTexture("/haphy-3d/winter-forest.jpg");
-  return (
-    <mesh position={[WINDOW_VIEW.x, WINDOW_VIEW.y, WINDOW_VIEW.z - 0.14]}>
-      <planeGeometry args={[WINDOW_VIEW.w * 1.08, WINDOW_VIEW.h * 1.08]} />
-      <meshBasicMaterial map={forest} color="#b9c8da" />
-    </mesh>
-  );
+  return <group position={[WINDOW_VIEW.x, WINDOW_VIEW.y, WINDOW_VIEW.z]}>
+    <mesh position={[0,0,-0.025]}><planeGeometry args={[WINDOW_VIEW.w,WINDOW_VIEW.h]} /><meshBasicMaterial map={forest} color="#c4d7eb" toneMapped={false} /></mesh>
+    {[-1,1].map(side => <mesh key={side} position={[side*WINDOW_VIEW.w/2,0,0.028]}><boxGeometry args={[0.025,WINDOW_VIEW.h+0.025,0.035]} /><meshStandardMaterial color="#694529" roughness={0.75} /></mesh>)}
+    {[-1,1].map(side => <mesh key={side} position={[0,side*WINDOW_VIEW.h/2,0.028]}><boxGeometry args={[WINDOW_VIEW.w+0.025,0.025,0.035]} /><meshStandardMaterial color="#694529" roughness={0.75} /></mesh>)}
+    <mesh position={[0,0,0.03]}><boxGeometry args={[0.022,WINDOW_VIEW.h,0.035]} /><meshStandardMaterial color="#694529" roughness={0.72} /></mesh>
+    <mesh position={[0,0,0.03]}><boxGeometry args={[WINDOW_VIEW.w,0.026,0.035]} /><meshStandardMaterial color="#694529" roughness={0.72} /></mesh>
+  </group>;
 }
-
 export function FramePortrait() {
   const map = useMemo(() => portraitTexture(), []);
-  return (
-    <mesh position={[PLACED.frame.position[0] + 0.055, PLACED.frame.position[1] + 0.10, PLACED.frame.position[2] + 0.09]} rotation={PLACED.frame.rotation}>
-      <planeGeometry args={[0.16, 0.18]} />
-      <meshStandardMaterial map={map} roughness={0.6} />
-    </mesh>
-  );
+  const [x,y,z] = PLACED.frame.position;
+  const yaw = PLACED.frame.rotation[1];
+  return <mesh position={[x+Math.sin(yaw)*0.039,y+0.12,z+Math.cos(yaw)*0.039]} rotation={PLACED.frame.rotation}>
+    <planeGeometry args={[0.108,0.132]} /><meshStandardMaterial map={map} roughness={0.8} />
+  </mesh>;
 }
-
+function scrapbookCover() {
+  const canvas = document.createElement("canvas");
+  canvas.width=256; canvas.height=320;
+  const ctx=canvas.getContext("2d"); if(!ctx) return null;
+  ctx.fillStyle="#713f35";ctx.fillRect(0,0,256,320);
+  ctx.strokeStyle="#c8a56d";ctx.lineWidth=3;ctx.strokeRect(12,12,232,296);ctx.strokeRect(20,20,216,280);
+  ctx.fillStyle="#f3d4a3";ctx.textAlign="center";ctx.font="italic 31px Georgia";ctx.fillText("Angela's",128,126);
+  ctx.font="24px Georgia";ctx.fillText("STORYBOOK",128,161);ctx.font="17px Georgia";ctx.fillText("A little about me",128,203);
+  const texture=new CanvasTexture(canvas);texture.colorSpace=SRGBColorSpace;return texture;
+}
+export function ShelfDisplay() {
+  return <group position={[-1.65,0.85,0.36]} rotation={PLACED.bookshelf.rotation}>
+    <mesh castShadow receiveShadow><boxGeometry args={[0.65,0.055,0.31]} /><meshStandardMaterial color="#704324" roughness={0.68} /></mesh>
+    {[-0.22,0.22].map(x=><mesh key={x} position={[x,-0.078,-0.06]} castShadow><boxGeometry args={[0.035,0.12,0.13]} /><meshStandardMaterial color="#624022" roughness={0.8} /></mesh>)}
+  </group>;
+}
+export function AboutScrapbook({ hot, reduced }: {hot:boolean;reduced:boolean}) {
+  const cover=useMemo(()=>scrapbookCover(),[]);
+  const glow=useRef<Mesh>(null);
+  useFrame(({clock})=>{
+    const material=glow.current?.material as import("three").MeshStandardMaterial | undefined;
+    if(material) material.emissiveIntensity=hot?3:reduced?1:1.2+0.22*Math.sin(clock.elapsedTime*1.6);
+  });
+  return <group position={ABOUT_BOOK.position} rotation={ABOUT_BOOK.rotation}>
+    <mesh position={[0,0.12,0]} castShadow receiveShadow><boxGeometry args={[0.19,0.24,0.041]} /><meshStandardMaterial color="#ead6ae" roughness={0.95} /></mesh>
+    {[-1,1].map(side=><mesh key={side} position={[0,0.125,side*0.027]} castShadow><boxGeometry args={[0.204,0.25,0.012]} /><meshStandardMaterial color="#713f35" roughness={0.86} /></mesh>)}
+    <mesh position={[-0.095,0.125,0]} castShadow><boxGeometry args={[0.023,0.25,0.064]} /><meshStandardMaterial color="#502a23" roughness={0.8} /></mesh>
+    <mesh position={[0,0.125,0.034]}><planeGeometry args={[0.202,0.248]} /><meshStandardMaterial map={cover??undefined} roughness={0.86} /></mesh>
+    {[-1,1].map(side=><mesh key={side} position={[side*0.106,0.125,0.037]}><boxGeometry args={[0.004,0.254,0.005]} /><meshStandardMaterial color="#ffdb94" emissive="#ffb74e" emissiveIntensity={hot?3:1.1} toneMapped={false} /></mesh>)}
+    {[-1,1].map(side=><mesh key={side} position={[0,0.125+side*0.128,0.037]} ref={side===1?glow:undefined}><boxGeometry args={[0.214,0.004,0.005]} /><meshStandardMaterial color="#ffdb94" emissive="#ffb74e" emissiveIntensity={hot?3:1.1} toneMapped={false} /></mesh>)}
+  </group>;
+}
 function steamTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = 64;

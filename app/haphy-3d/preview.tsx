@@ -3,7 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACESFilmicToneMapping } from "three";
-import { ABOUT_SPOT, HAPHY_HOME, WORK_SPOT, insideRug } from "./layout-marks";
+import { ABOUT_BOOK, ABOUT_SPOT, HAPHY_HOME, WORK_SPOT, insideRug } from "./layout-marks";
 import { CameraShot, ChristmasRoom } from "./scene";
 import { AngelasStorybook } from "./storybook";
 
@@ -13,11 +13,11 @@ const PORTFOLIO_TAB = "ycnangela-portfolio";
 function wideShot(mobile: boolean): CameraShot {
   return mobile
     ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 46 }
-    : { position: [0.04, 1.82, 3.36], target: [-0.12, 0.80, 0.02], fov: 42 };
+    : { position: [0.04, 1.92, 3.64], target: [-0.04, 0.78, 0.02], fov: 43 };
 }
 const FRAME_SHOT: CameraShot = {
-  position: [-0.58, 1.28, 1.55],
-  target: [-1.28, 1.2, 0.51],
+  position: [-0.68, 1.13, 1.65],
+  target: [ABOUT_BOOK.position[0], ABOUT_BOOK.position[1]+0.12, ABOUT_BOOK.position[2]],
   fov: 32,
 };
 const BOOK_SHOT: CameraShot = {
@@ -297,6 +297,8 @@ export default function Preview() {
           border-radius: 999px;
           padding: 9px 16px;
           white-space: nowrap;
+          width: max-content;
+          flex-shrink: 0;
           font: 600 14px/1 Inter, sans-serif;
           text-decoration: none;
           box-shadow: 0 3px 0 #805631, 0 6px 22px #ffb85c40;
@@ -338,6 +340,12 @@ export default function Preview() {
             inset 0 0 0 1px rgba(196, 163, 106, 0.45);
           outline: none;
         }
+        .story-page-turn {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 15px;border:1px solid #a98450;border-radius:8px;background:#f8ecd6;color:#553820;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 2px 0 #d2b68b;}
+        .story-page-turn:hover:not(:disabled){background:#f0dcb9;}
+        .story-page-turn:focus-visible{outline:2px solid #90653b;outline-offset:3px;}
+        .story-page-turn:disabled{opacity:.36;cursor:default;}
+        .story-page-turn.next{background:#795234;color:#fff8e9;}
+        .story-page-turn.next:hover:not(:disabled){background:#654127;}
         .story-spine {
           width: 18px;
           flex: none;
@@ -532,7 +540,7 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The picture frame opens Angela&apos;s Storybook. The blue book walks Haphy to the table, closes to black, then opens ycnangelayang.com in a new tab. Page-turn sound plays only after you turn sound on.
+            The burgundy scrapbook on the bookshelf opens Angela&apos;s Storybook. The picture frame is a decoration. The blue book walks Haphy to the table, closes to black, then opens ycnangelayang.com in a new tab. Page-turn sound plays only after you turn sound on.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target={PORTFOLIO_TAB} rel="noreferrer">
             Open the portfolio in a new tab
