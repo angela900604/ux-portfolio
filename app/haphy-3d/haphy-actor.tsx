@@ -10,7 +10,6 @@ import { HAPHY_HOME, HAPHY_SCALE, HAPHY_YAW, clampToRug, insideRug, pushOutOfObs
 const AXIS_X = new Vector3(1, 0, 0);
 const AXIS_Y = new Vector3(0, 1, 0);
 const AXIS_Z = new Vector3(0, 0, 1);
-const TURN = new Quaternion();
 
 type Spot = { x: number; z: number };
 
@@ -33,6 +32,7 @@ export function HaphyActor({
   const rest = useRef<Record<string, Quaternion>>({});
   const pos = useRef({ ...HAPHY_HOME, yaw: HAPHY_YAW });
   const hop = useRef(0);
+  const travel = useRef(0);
   const time = useRef(0);
   const arrived = useRef<Spot | null>(null);
   const bendQ = useRef(new Quaternion());
@@ -122,10 +122,12 @@ export function HaphyActor({
         const aligned = Math.abs(deltaYaw) < 0.22;
         pos.current.yaw += deltaYaw * Math.min(1, dt * (aligned ? 5 : 3.2));
         if (aligned || hop.current > 0.08) {
-          hop.current += dt * 0.9;
-          const push = hop.current > 0.22 && hop.current < 0.72 ? 1 : 0.08;
-          const ease = Math.min(1, dist / 0.32);
-          const step = Math.min(dist, dt * 0.62 * push * (0.35 + 0.65 * ease));
+          hop.current = Math.min(1, hop.current + dt * 1.55);
+          // Progress is concentrated in the airborne phase rather than sliding at rest.
+          const stride = Math.max(0, Math.min(1, (hop.current - 0.16) / 0.66));
+          const progress = stride * stride * (3 - 2 * stride);
+          const step = Math.min(dist, Math.max(0, progress - travel.current) * 0.26);
+          travel.current = progress;
           let nextX = pos.current.x + (dx / dist) * step;
           let nextZ = pos.current.z + (dz / dist) * step;
           const pushed = pushOutOfObstacles(nextX, nextZ);
@@ -139,13 +141,18 @@ export function HaphyActor({
           pos.current.x = nextX;
           pos.current.z = nextZ;
         }
-        if (hop.current >= 1) hop.current = 0;
+        if (hop.current >= 1) {
+          hop.current = 0;
+          travel.current = 0;
+        }
       }
     } else {
       hop.current = 0;
+      travel.current = 0;
       arrived.current = null;
     }
 
+    if (!moving) travel.current = 0;
     const now = time.current;
     if (!moving && now > idle.current.until) {
       const roll = Math.random();
@@ -167,15 +174,15 @@ export function HaphyActor({
     const t = hop.current;
     const crouch = t > 0 && t < 0.24 ? Math.sin((t / 0.24) * Math.PI) : 0;
     const reach = t > 0.16 && t < 0.62 ? Math.sin(((t - 0.16) / 0.46) * Math.PI) : 0;
-    const lift = t > 0.28 && t < 0.78 ? Math.sin(((t - 0.28) / 0.5) * Math.PI) : 0;
+    const lift = t > 0.16 && t < 0.82 ? Math.sin(((t - 0.16) / 0.66) * Math.PI) : 0;
     const land = t > 0.68 ? Math.sin(((t - 0.68) / 0.32) * Math.PI) : 0;
     const breath = reduced || moving ? 0 : Math.sin(now * 1.7) * 0.035;
     const sniff = reduced ? 0 : mood.current.sniff * Math.sin(now * 9.5) * 0.07;
     const settle = reduced ? 0 : mood.current.settle;
 
-    actorGroup.position.set(pos.current.x, lift * 0.032, pos.current.z);
+    actorGroup.position.set(pos.current.x, 0.024 + lift * 0.065, pos.current.z);
     actorGroup.rotation.y = pos.current.yaw;
-    bodyGroup.position.y = 0;
+    bodyGroup.position.y = -crouch * 0.008 - land * 0.006;
     bodyGroup.scale.set(1, 1, 1);
 
     const pose = (name: string, rotX: number, rotY: number, rotZ: number) => {
@@ -197,17 +204,17 @@ export function HaphyActor({
       }
     };
 
-    const ear = reduced ? 0 : Math.sin(now * 1.6) * 0.04 + Math.sin(now * 3.1) * 0.015;
-    pose("Bone_002", breath + crouch * 0.42 + settle * 0.22 - lift * 0.12, 0, 0);
-    pose("Bone_008", crouch * 0.35 + settle * 0.18 - lift * 0.1, 0, 0);
+    const ear = reduced ? 0 : Math.sin(now * 0.7) * 0.018 + Math.sin(now * 2.7) * 0.012;
+    pose("Bone_002", breath + crouch * 0.24 + settle * 0.12 - lift * 0.08, 0, 0);
+    pose("Bone_008", crouch * 0.22 + settle * 0.10 - lift * 0.06, 0, 0);
     pose("Bone_007", crouch * 0.16, 0, 0);
     pose("Bone_004", -reach * 0.35 + land * 0.12, 0, 0);
     pose("Bone_006", -reach * 0.35 + land * 0.12, 0, 0);
     pose("Bone_003", reach * 0.2, 0, 0);
     pose("Bone_005", reach * 0.2, 0, 0);
     pose("Bone_001", sniff - crouch * 0.22 + lift * 0.06 + settle * 0.04, reduced ? 0 : mood.current.look, 0);
-    pose("Bone_010", crouch * 0.12, 0, ear + lift * 0.22);
-    pose("Bone_012", crouch * 0.12, 0, -ear - lift * 0.22);
+    pose("Bone_010", crouch * 0.12, 0, ear + lift * 0.12);
+    pose("Bone_012", crouch * 0.12, 0, -ear - lift * 0.12);
     pose("Bone_009", 0, 0, ear * 0.7 + lift * 0.16);
     pose("Bone_011", 0, 0, -ear * 0.7 - lift * 0.16);
   });
