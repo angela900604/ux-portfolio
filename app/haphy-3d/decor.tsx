@@ -2,7 +2,7 @@
 
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import {
   BackSide,
   CanvasTexture,
@@ -10,6 +10,9 @@ import {
   DoubleSide,
   LinearFilter,
   Mesh,
+  InstancedMesh,
+  Object3D,
+  Color,
   NoColorSpace,
   RepeatWrapping,
   SRGBColorSpace,
@@ -157,7 +160,7 @@ function fiberTexture() {
   return texture;
 }
 
-function fiberNormal() {
+export function fiberNormal() {
   const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -268,7 +271,47 @@ export function RoomShell() {
   );
 }
 
-export function CreamRug() {
+function RugPile({ mobile }: { mobile: boolean }) {
+  const count = mobile ? 4200 : 14500;
+  const tufts = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const mesh = tufts.current;
+    if (!mesh) return;
+    const dummy = new Object3D();
+    const color = new Color();
+    const dark = new Color("#c8aa87");
+    let seed = 9137;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+      const angle = i * golden + random() * 0.18;
+      const radius = RUG.radius * 0.986 * Math.sqrt((i + 0.5) / count);
+      const height = 0.012 + random() * 0.018;
+      const width = 0.003 + random() * 0.004;
+      dummy.position.set(Math.cos(angle) * radius, 0.022 + height * 0.43, Math.sin(angle) * radius);
+      dummy.rotation.set((random() - 0.5) * 0.95, random() * Math.PI * 2, (random() - 0.5) * 0.95);
+      dummy.scale.set(width, height, width);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      color.set("#f5e3c8").lerp(dark, random() * 0.42);
+      mesh.setColorAt(i, color);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [count]);
+  return (
+    <instancedMesh key={count} ref={tufts} args={[undefined, undefined, count]} position={[RUG.x, 0, RUG.z]} receiveShadow raycast={() => {}}>
+      <capsuleGeometry args={[0.5, 0.65, 2, 4]} />
+      <meshStandardMaterial color="#ffffff" roughness={1} />
+    </instancedMesh>
+  );
+}
+
+export function CreamRug({ mobile = false }: { mobile?: boolean }) {
   const geometry = useMemo(() => {
     const geo = new CircleGeometry(RUG.radius, 80);
     const pos = geo.attributes.position;
@@ -310,6 +353,7 @@ export function CreamRug() {
           metalness={0}
         />
       </mesh>
+      <RugPile mobile={mobile} />
     </group>
   );
 }
@@ -435,22 +479,22 @@ export function BunnyMug({ position }: { position: [number, number, number] }) {
   );
 }
 
-function LanternFlame() {
+function LanternFlame({ reduced = false }: { reduced?: boolean }) {
   const flame = useRef<Mesh>(null);
   useFrame(({ clock }) => {
-    if (!flame.current) return;
+    if (!flame.current || reduced) return;
     const flicker = 0.85 + Math.sin(clock.elapsedTime * 14) * 0.12;
-    flame.current.scale.set(flicker, 0.9 + flicker * 0.2, flicker);
+    flame.current.scale.set(flicker * 0.7, 1.35 + flicker * 0.35, flicker * 0.7);
   });
   return (
-    <mesh ref={flame} position={[0, 0.078, 0]}>
-      <coneGeometry args={[0.008, 0.022, 8]} />
+    <mesh ref={flame} position={[0, 0.078, 0]} scale={[0.7, 1.65, 0.7]}>
+      <sphereGeometry args={[0.009, 10, 12]} />
       <meshBasicMaterial color="#ffb35a" transparent opacity={0.92} />
     </mesh>
   );
 }
 
-export function CandleLantern({ position }: { position: [number, number, number] }) {
+export function CandleLantern({ position, reduced = false }: { position: [number, number, number]; reduced?: boolean }) {
   const posts: [number, number][] = [
     [-1, -1],
     [1, -1],
@@ -485,23 +529,20 @@ export function CandleLantern({ position }: { position: [number, number, number]
         <cylinderGeometry args={[0.012, 0.014, 0.04, 12]} />
         <meshStandardMaterial color="#f3ead6" roughness={0.72} />
       </mesh>
-      <LanternFlame />
+      <LanternFlame reduced={reduced} />
       <pointLight position={[0, 0.09, 0]} color="#ffc48a" intensity={0.45} distance={1.3} decay={2} />
     </group>
   );
 }
 
-export function PillarCandle({ position }: { position: [number, number, number] }) {
+export function PillarCandle({ position, reduced = false }: { position: [number, number, number]; reduced?: boolean }) {
   return (
     <group position={position}>
       <mesh position={[0, 0.06, 0]} castShadow>
         <cylinderGeometry args={[0.028, 0.03, 0.12, 16]} />
         <meshStandardMaterial color="#f3ead2" roughness={0.7} />
       </mesh>
-      <mesh position={[0, 0.13, 0]}>
-        <sphereGeometry args={[0.012, 8, 8]} />
-        <meshBasicMaterial color="#ffcc77" />
-      </mesh>
+      <group position={[0, 0.057, 0]}><LanternFlame reduced={reduced} /></group>
       <pointLight position={[0, 0.14, 0]} color="#ffd2a2" intensity={0.42} distance={1.3} decay={2} />
     </group>
   );

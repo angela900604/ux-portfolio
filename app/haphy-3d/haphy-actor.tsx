@@ -36,8 +36,8 @@ export function HaphyActor({
   const time = useRef(0);
   const arrived = useRef<Spot | null>(null);
   const bendQ = useRef(new Quaternion());
-  const idle = useRef({ mode: "sit" as "sit" | "look" | "sniff" | "settle", until: 1.4, look: 0.12 });
-  const mood = useRef({ look: 0, sniff: 0, settle: 0 });
+  const idle = useRef({ mode: "sit" as "sit" | "look" | "sniff" | "settle" | "groom", until: 1.4, look: 0.12, start: 0 });
+  const mood = useRef({ look: 0, sniff: 0, settle: 0, groom: 0 });
 
   useLayoutEffect(() => {
     const found: Record<string, Bone> = {};
@@ -156,17 +156,20 @@ export function HaphyActor({
     const now = time.current;
     if (!moving && now > idle.current.until) {
       const roll = Math.random();
-      const mode = roll < 0.34 ? "sit" : roll < 0.58 ? "look" : roll < 0.8 ? "sniff" : "settle";
+      const mode = roll < 0.22 ? "sit" : roll < 0.40 ? "look" : roll < 0.57 ? "sniff" : roll < 0.78 ? "groom" : "settle";
       idle.current = {
         mode,
-        until: now + (mode === "settle" ? 2.8 + Math.random() * 1.6 : 1.5 + Math.random() * 2.4),
+        until: now + (mode === "settle" ? 4.5 + Math.random() * 2 : mode === "groom" ? 3.1 : 1.5 + Math.random() * 2.4),
+        start: now,
         look: (Math.random() - 0.5) * 0.42,
       };
     }
     const goalLook = !moving && idle.current.mode === "look" ? idle.current.look : 0;
     const goalSniff = !moving && idle.current.mode === "sniff" ? 1 : 0;
     const goalSettle = !moving && idle.current.mode === "settle" ? 1 : 0;
-    const blend = Math.min(1, dt * 2.4);
+    const goalGroom = !moving && idle.current.mode === "groom" ? 1 : 0;
+    const blend = 1 - Math.exp(-dt * 3.5);
+    mood.current.groom += (goalGroom - mood.current.groom) * blend;
     mood.current.look += (goalLook - mood.current.look) * blend;
     mood.current.sniff += (goalSniff - mood.current.sniff) * blend;
     mood.current.settle += (goalSettle - mood.current.settle) * blend;
@@ -179,11 +182,13 @@ export function HaphyActor({
     const breath = reduced || moving ? 0 : Math.sin(now * 1.7) * 0.035;
     const sniff = reduced ? 0 : mood.current.sniff * Math.sin(now * 9.5) * 0.07;
     const settle = reduced ? 0 : mood.current.settle;
+    const groom = reduced ? 0 : mood.current.groom;
+    const wash = (0.5 + 0.5 * Math.sin((now - idle.current.start) * 9)) * groom;
 
-    actorGroup.position.set(pos.current.x, 0.024 + lift * 0.065, pos.current.z);
+    actorGroup.position.set(pos.current.x, 0.038 + lift * 0.092, pos.current.z);
     actorGroup.rotation.y = pos.current.yaw;
-    bodyGroup.position.y = -crouch * 0.008 - land * 0.006;
-    bodyGroup.scale.set(1, 1, 1);
+    bodyGroup.position.y = -crouch * 0.012 - land * 0.009 - settle * 0.025;
+    bodyGroup.scale.set(1 + settle * 0.035, 1 - settle * 0.12 - crouch * 0.035 + lift * 0.035, 1 + settle * 0.07);
 
     const pose = (name: string, rotX: number, rotY: number, rotZ: number) => {
       const bone = bones.current[name];
@@ -204,15 +209,15 @@ export function HaphyActor({
       }
     };
 
-    const ear = reduced ? 0 : Math.sin(now * 0.7) * 0.018 + Math.sin(now * 2.7) * 0.012;
+    const ear = reduced ? 0 : Math.sin(now * 0.7) * 0.025 + Math.sin(now * 2.7) * 0.016 + Math.pow(Math.max(0, Math.sin(now * 0.83)), 20) * 0.14;
     pose("Bone_002", breath + crouch * 0.24 + settle * 0.12 - lift * 0.08, 0, 0);
     pose("Bone_008", crouch * 0.22 + settle * 0.10 - lift * 0.06, 0, 0);
     pose("Bone_007", crouch * 0.16, 0, 0);
-    pose("Bone_004", -reach * 0.35 + land * 0.12, 0, 0);
-    pose("Bone_006", -reach * 0.35 + land * 0.12, 0, 0);
-    pose("Bone_003", reach * 0.2, 0, 0);
-    pose("Bone_005", reach * 0.2, 0, 0);
-    pose("Bone_001", sniff - crouch * 0.22 + lift * 0.06 + settle * 0.04, reduced ? 0 : mood.current.look, 0);
+    pose("Bone_004", -reach * 0.35 + land * 0.12 - groom * 0.45 - wash * 0.24 + settle * 0.14, 0, groom * 0.08);
+    pose("Bone_006", -reach * 0.35 + land * 0.12 - groom * 0.45 - (groom - wash) * 0.24 + settle * 0.14, 0, -groom * 0.08);
+    pose("Bone_003", reach * 0.2 - groom * 0.33 + settle * 0.12, 0, 0);
+    pose("Bone_005", reach * 0.2 - groom * 0.33 + settle * 0.12, 0, 0);
+    pose("Bone_001", sniff - crouch * 0.22 + lift * 0.06 + settle * 0.17 + groom * 0.19 + wash * 0.08, reduced ? 0 : mood.current.look, 0);
     pose("Bone_010", crouch * 0.12, 0, ear + lift * 0.12);
     pose("Bone_012", crouch * 0.12, 0, -ear - lift * 0.12);
     pose("Bone_009", 0, 0, ear * 0.7 + lift * 0.16);

@@ -23,6 +23,7 @@ import {
   LinearFilter,
   DoubleSide,
   Mesh,
+  CatmullRomCurve3,
   MeshStandardMaterial,
   NoColorSpace,
   PerspectiveCamera,
@@ -37,6 +38,8 @@ import {
   BunnyMug,
   CandleLantern,
   CreamRug,
+  fiberNormal,
+  PillarCandle,
   FramePortrait,
   GiftCluster,
   WindowNight,
@@ -173,6 +176,27 @@ function flameTexture() {
   return texture;
 }
 
+function GoldenContour({ book, hot, reduced }: { book: boolean; hot: boolean; reduced: boolean }) {
+  const glow = useRef<Mesh>(null);
+  const curve = useMemo(() => {
+    const w = book ? 0.157 : 0.163;
+    const h = book ? 0.137 : 0.173;
+    const r = 0.018;
+    const coords = [[-w+r,-h], [w-r,-h], [w,-h+r], [w,h-r], [w-r,h], [-w+r,h], [-w,h-r], [-w,-h+r]];
+    return new CatmullRomCurve3(coords.map(([x,y]) => new Vector3(x,y,0)), true, "centripetal", 0.15);
+  }, [book]);
+  useFrame(({ clock }) => {
+    const material = glow.current?.material as MeshStandardMaterial | undefined;
+    if (material) material.emissiveIntensity = hot ? 4 : reduced ? 1.35 : 1.45 + Math.sin(clock.elapsedTime * 1.8) * 0.28;
+  });
+  return (
+    <mesh ref={glow} position={book ? [0, 0.073, 0] : [0, 0.17, 0.068]} rotation={book ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} raycast={() => {}}>
+      <tubeGeometry args={[curve, 64, hot ? 0.0035 : 0.0022, 6, true]} />
+      <meshStandardMaterial color="#ffe0a0" emissive="#ffb846" emissiveIntensity={1.5} toneMapped={false} />
+    </mesh>
+  );
+}
+
 function Fitted({
   url,
   scale,
@@ -181,6 +205,7 @@ function Fitted({
   onClick,
   emphasize = false,
   onHover,
+  reduced = false,
 }: {
   url: string;
   /** Uniform scale from the measured raw bounding box onto the room plan. */
@@ -190,11 +215,13 @@ function Fitted({
   onClick?: (event: { stopPropagation: () => void }) => void;
   emphasize?: boolean;
   onHover?: (hot: boolean) => void;
+  reduced?: boolean;
 }) {
   const { scene } = useGLTF(url);
   const model = useMemo(() => cloneSkinned(scene), [scene]);
   const [hot, setHot] = useState(false);
-  const mats = useRef<MeshStandardMaterial[]>([]);
+  const chair = url.includes("armchair");
+  const textile = useMemo(() => chair ? fiberNormal() : null, [chair]);
   useLayoutEffect(() => {
     model.traverse((obj) => {
       const mesh = obj as Mesh;
@@ -206,7 +233,11 @@ function Fitted({
           material.envMapIntensity = material.metalness > 0.45 ? 0.8 : 0.35;
           if (material.metalness < 0.25 && material.roughness < 0.45) material.roughness = 0.58;
           if (material.normalMap) material.normalScale.set(0.65, 0.65);
-          mats.current.push(material);
+          if (chair) {
+            material.roughness = Math.max(material.roughness, 0.86);
+            if (material.normalMap) material.normalScale.set(0.95, 0.95);
+            else if (textile) { material.normalMap = textile; material.normalScale.set(0.35, 0.35); material.needsUpdate = true; }
+          }
         }
       }
     });
@@ -221,16 +252,10 @@ function Fitted({
     model.position.z -= (fitted.min.z + fitted.max.z) / 2;
     model.position.y -= fitted.min.y;
     parent?.add(model);
-  }, [model, scale]);
+  }, [model, scale, chair, textile]);
 
   const active = Boolean(onClick) && (hot || emphasize);
-  useFrame(() => {
-    if (!onClick) return;
-    for (const material of mats.current) {
-      material.emissive.set(active ? "#e7c27a" : "#000000");
-      material.emissiveIntensity = active ? (emphasize ? 0.7 : 0.32) : 0;
-    }
-  });
+  const book = url.includes("hardcover-book");
 
   return (
     <group
@@ -253,6 +278,7 @@ function Fitted({
       }}
     >
       <primitive object={model} />
+      {onClick && <GoldenContour book={book} hot={active} reduced={reduced} />}
       {active ? <pointLight color="#f0c56a" intensity={emphasize ? 0.55 : 0.22} distance={0.7} position={[0, 0.12, 0.12]} /> : null}
     </group>
   );
@@ -487,7 +513,7 @@ export function ChristmasRoom({
       </Environment>
       <CameraRig shot={shot} reduced={reduced} />
       <RoomShell />
-      <CreamRug />
+      <CreamRug mobile={mobile} />
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[RUG.x, 0.03, RUG.z]}
@@ -504,7 +530,7 @@ export function ChristmasRoom({
         <>
           <BunnyMug position={[1.24, 0.44, 1.56]} />
           {!reduced && <Steam position={[1.24, 0.52, 1.56]} />}
-          <CandleLantern position={[1.34, 0.436, 1.29]} />
+          <CandleLantern position={[1.34, 0.436, 1.29]} reduced={reduced} />
         </>
       )}
       <group position={[-0.2, 0.0, 2.42]} rotation={[0, 0.6, 0]}>
@@ -528,6 +554,7 @@ export function ChristmasRoom({
         <Fitted
           url="/haphy-3d/files/ornate-golden-picture-frame.glb"
           {...PLACED.frame}
+          reduced={reduced}
           onHover={setFrameHot}
           onClick={(event) => {
             event.stopPropagation();
@@ -539,7 +566,7 @@ export function ChristmasRoom({
       {has("red-brick-fireplace.glb") && (
         <Fitted url="/haphy-3d/files/red-brick-fireplace.glb" {...PLACED.fireplace} />
       )}
-      {has("red-brick-fireplace.glb") && <Fire reduced={reduced} />}
+      {has("red-brick-fireplace.glb") && <><Fire reduced={reduced} /><group position={PLACED.fireplace.position} rotation={PLACED.fireplace.rotation}><PillarCandle position={[-0.64, 1.39, 0.07]} reduced={reduced} /><PillarCandle position={[0.61, 1.39, 0.07]} reduced={reduced} /></group></>}
       {has("cream-fabric-armchair.glb") && (
         <Fitted url="/haphy-3d/files/cream-fabric-armchair.glb" {...PLACED.chair} />
       )}
@@ -555,6 +582,7 @@ export function ChristmasRoom({
         <Fitted
           url="/haphy-3d/files/vintage-blue-gold-hardcover-book.glb"
           {...PLACED.book}
+          reduced={reduced}
           emphasize={emphasizeBook}
           onClick={(event) => {
             event.stopPropagation();
@@ -580,12 +608,12 @@ export function ChristmasRoom({
         <>
           <Html position={[-0.91, 1.30, 0.64]} center zIndexRange={[20, 0]}>
             <button type="button" className={frameHot ? "haphy-label" : "haphy-label haphy-label-quiet"} onClick={onFrame}>
-              About Me
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg> About Me
             </button>
           </Html>
           <Html position={[0.93, 0.67, 1.40]} center zIndexRange={[20, 0]}>
             <button type="button" className="haphy-label" onClick={onBook} aria-label="My Work, opens the portfolio in a new tab">
-              My Work
+              <svg aria-hidden="true" width="20" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.5"><path d="M3 5h7l3 3h8v12H3z"/><path d="M3 20l3-10h16l-3 10z" fill="#f4d8a4"/></svg> My Work
             </button>
           </Html>
         </>

@@ -291,18 +291,21 @@ export default function Preview() {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          border: 1px solid rgba(255, 248, 236, 0.9);
+          border: 1px solid #8b5b35;
           background: rgba(255, 246, 232, 0.94);
           color: #5c4030;
           border-radius: 999px;
-          padding: 7px 14px;
-          font: 500 13px/1 Inter, sans-serif;
+          padding: 9px 16px;
+          white-space: nowrap;
+          font: 600 14px/1 Inter, sans-serif;
           text-decoration: none;
-          box-shadow: 0 8px 20px rgba(70, 36, 12, 0.18);
+          box-shadow: 0 3px 0 #805631, 0 6px 22px #ffb85c40;
+          transition: transform 160ms ease, box-shadow 160ms ease;
           cursor: pointer;
         }
         .haphy-label:hover, .haphy-label:focus-visible {
           outline: none;
+          transform: translateY(-2px);
           box-shadow: 0 0 0 2px #e8c47a, 0 0 22px rgba(232, 196, 122, 0.85);
         }
         .haphy-label-quiet {
@@ -327,6 +330,7 @@ export default function Preview() {
           background:
             radial-gradient(ellipse at 18% 0%, rgba(255, 252, 245, 0.7), transparent 42%),
             radial-gradient(ellipse at 90% 100%, rgba(150, 104, 58, 0.08), transparent 46%),
+            repeating-linear-gradient(0deg, #73522b04 0px, #73522b04 1px, transparent 1px, transparent 5px),
             #f3e6d0;
           color: #3c2a1e;
           box-shadow:
@@ -361,9 +365,14 @@ export default function Preview() {
           line-height: 1.55;
           color: #4a3426;
         }
+        .story-photo-wrap { position: relative; padding-top: 9px; }
+        .story-photo-wrap::before { content: ""; position: absolute; z-index: 1; top: 2px; left: 34%; width: 32%; height: 18px; background: #d2b485a6; transform: rotate(-6deg); box-shadow: 0 1px 3px #593a1720; pointer-events: none; }
+        .story-photo-wrap:nth-child(even)::before { transform: rotate(5deg); }
         .story-photo {
           overflow: hidden;
           border: 8px solid #f7f1e4;
+          border-bottom-width: 14px;
+          border-radius: 2px;
           background: #efe4d2;
           box-shadow: 0 8px 16px rgba(70, 42, 18, 0.16), 0 0 0 1px rgba(168, 124, 72, 0.35);
         }

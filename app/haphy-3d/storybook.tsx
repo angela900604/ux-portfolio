@@ -67,7 +67,7 @@ function Photo({
   compact?: boolean;
 }) {
   return (
-    <figure>
+    <figure className="story-photo-wrap">
       <div className="story-photo">
         <img src={src} alt={alt} className={contain ? "is-contain" : compact ? "is-compact" : undefined} />
       </div>
@@ -276,7 +276,7 @@ export function AngelasStorybook({
       >
         <div className="story-spine" aria-hidden="true" />
         <div className="flex min-h-0 flex-1 flex-col px-5 py-4 sm:px-8 sm:py-6">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-baseline justify-between gap-3 border-b border-[#b89a6e]/60 pb-3">
             <p id="storybook-title" className="font-serif text-[15px] italic text-[#8a6844]">
               Angela&apos;s Storybook
             </p>
@@ -285,14 +285,14 @@ export function AngelasStorybook({
             </p>
           </div>
           <p className="mt-1 text-[11px] tracking-[0.16em] text-[#8a6844]">{chapter.kicker.toUpperCase()}</p>
-          <div className="relative mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="relative mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden" style={{ perspective: 1200 }}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={chapter.id}
                 className="min-h-full"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, rotateY: dir > 0 ? 16 : -16, x: dir * 28 }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, rotateY: dir > 0 ? 24 : -24, x: dir * 28 }}
                 animate={{ opacity: 1, rotateY: 0, x: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, rotateY: dir > 0 ? -12 : 12, x: dir * -20 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, rotateY: dir > 0 ? -20 : 20, x: dir * -20 }}
                 transition={{ duration: reduced ? 0.01 : 0.45, ease: [0.22, 0.8, 0.2, 1] }}
                 style={{ transformOrigin: dir > 0 ? "left center" : "right center" }}
               >
