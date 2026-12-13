@@ -33,7 +33,7 @@ export const PLACED = {
 };
 
 /** Glass opening. Snow lives behind this plane, outside the room. */
-export const WINDOW_VIEW = { x: 0.10, y: 1.10, z: -1.79, w: 0.67, h: 0.88 };
+export const WINDOW_VIEW = { x: 0.10, y: 1.10, z: -1.79, w: 0.73, h: 0.92 };
 export const ABOUT_BOOK = { position: [-1.45, 0.88, 0.37] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number] };
 
 export const OBSTACLES: { x: number; z: number; r: number }[] = [

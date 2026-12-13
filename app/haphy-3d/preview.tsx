@@ -447,7 +447,7 @@ export default function Preview() {
         frameloop={panel === "about" ? "never" : "always"}
         shadows="soft"
         camera={{ position: [0.04, 1.82, 3.36], fov: 42, near: 0.08, far: 24 }}
-        gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
+        gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.16 }}
       >
         <ChristmasRoom
           ready={ready}
@@ -494,12 +494,12 @@ export default function Preview() {
       </div>
 
       {panel !== "about" && (
-      <div className="absolute bottom-4 left-4 flex gap-2">
-        <button type="button" className="haphy-label" onClick={beginAbout}>
-          Open About
+      <div className="absolute bottom-4 left-4 flex items-center gap-3">
+        <button type="button" className="rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
+          About
         </button>
-        <a className="haphy-label" href={PORTFOLIO_URL} target={PORTFOLIO_TAB} rel="noreferrer">
-          Portfolio site
+        <a className="rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL} target={PORTFOLIO_TAB} rel="noreferrer">
+          Skip to portfolio
         </a>
       </div>
       )}

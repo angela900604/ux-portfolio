@@ -179,13 +179,13 @@ export function HaphyActor({
     const reach = t > 0.16 && t < 0.62 ? Math.sin(((t - 0.16) / 0.46) * Math.PI) : 0;
     const lift = t > 0.16 && t < 0.82 ? Math.sin(((t - 0.16) / 0.66) * Math.PI) : 0;
     const land = t > 0.68 ? Math.sin(((t - 0.68) / 0.32) * Math.PI) : 0;
-    const breath = reduced || moving ? 0 : Math.sin(now * 1.7) * 0.035;
+    const breath = reduced || moving ? 0 : Math.sin(now * 1.7) * 0.026;
     const sniff = reduced ? 0 : mood.current.sniff * Math.sin(now * 9.5) * 0.07;
     const settle = reduced ? 0 : mood.current.settle;
     const groom = reduced ? 0 : mood.current.groom;
     const wash = (0.5 + 0.5 * Math.sin((now - idle.current.start) * 9)) * groom;
 
-    actorGroup.position.set(pos.current.x, 0.038 + lift * 0.092, pos.current.z);
+    actorGroup.position.set(pos.current.x, 0.032 + lift * 0.092, pos.current.z);
     actorGroup.rotation.y = pos.current.yaw;
     bodyGroup.position.y = -crouch * 0.012 - land * 0.009 - settle * 0.025;
     bodyGroup.scale.set(1 + settle * 0.035, 1 - settle * 0.12 - crouch * 0.035 + lift * 0.035, 1 + settle * 0.07);
