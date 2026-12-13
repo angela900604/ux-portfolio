@@ -229,7 +229,10 @@ export function AngelasStorybook({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      } else if (event.key === "ArrowRight") {
         event.preventDefault();
         turn(1);
       } else if (event.key === "ArrowLeft") {
@@ -256,14 +259,15 @@ export function AngelasStorybook({
   });
 
   return (
-    <div className="absolute inset-0 z-30 grid place-items-center bg-[#1a100c]/28 p-3 sm:p-6">
+    <div className="absolute inset-0 z-30 grid place-items-center bg-[#1a100c]/28 p-3 sm:p-6 cursor-pointer"
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div
         ref={book}
         role="dialog"
         aria-modal="true"
         aria-labelledby="storybook-title"
         tabIndex={-1}
-        className="story-book relative select-none"
+        className="story-book relative select-none cursor-auto"
         style={{touchAction:"pan-y"}}
         onPointerDown={(event) => {
           if(event.button !== 0 || (event.target as HTMLElement).closest("button,a")) return;
@@ -280,20 +284,23 @@ export function AngelasStorybook({
       >
         <div className="story-spine" aria-hidden="true" />
         <style>{`
-          .story-book .paper-corner {position:absolute;bottom:0;width:78px;height:78px;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:9px;color:#634326;filter:drop-shadow(0 2px 3px #56351e55);transition:transform .2s;}
-          .story-book .paper-corner:before {content:"";position:absolute;inset:0;background:linear-gradient(135deg,#d3b58a 0%,#fff4dc 48%,#e4cba3 50%,#b38a59 100%);clip-path:polygon(0 100%,100% 0,100% 100%);z-index:-1;}
-          .story-book .paper-corner.prev {left:0;transform:scaleX(-1);}
+          .story-book .paper-corner {position:absolute;top:0;width:76px;height:76px;z-index:5;display:flex;align-items:flex-start;justify-content:flex-end;padding:12px;color:#634326;filter:drop-shadow(-2px 3px 4px #56351e55);cursor:pointer;transition:transform .22s,filter .22s;transform-origin:top right;}
+          .story-book .paper-corner:before {content:"";position:absolute;inset:0;background:linear-gradient(225deg,#b39265 0%,#e2caa3 27%,#fff5de 49%,#d4b387 51%,#ead5af 100%);clip-path:polygon(0 0,100% 0,100% 100%);border-top-right-radius:12px;z-index:-1;}
+          .story-book .paper-corner.prev {left:18px;transform:scaleX(-1);transform-origin:center;}
           .story-book .paper-corner.prev span {transform:scaleX(-1);}
           .story-book .paper-corner.next {right:0;}
-          .story-book .paper-corner:hover:not(:disabled){translate:0 -5px;}
-          .story-book .paper-corner:disabled{opacity:.25;cursor:default;}
+          .story-book .paper-corner:hover:not(:disabled){filter:drop-shadow(-4px 5px 5px #56351e77);}
+          .story-book .paper-corner.next:hover:not(:disabled){transform:scale(1.10);}
+          .story-book .paper-corner.prev:hover:not(:disabled){transform:scale(-1.10,1.10);}
+          .story-book .paper-corner:disabled{visibility:hidden;}
           .story-book .paper-corner:focus-visible{outline:2px solid #79512e;}
-          @media(max-width:640px){.story-book .paper-corner{width:54px;height:54px;font-size:12px;padding:5px;}}
+          @media(max-width:640px){.story-book .paper-corner{width:52px;height:52px;font-size:12px;padding:7px;}.story-book .paper-corner.prev{left:10px;}}
+          @media(prefers-reduced-motion:reduce){.story-book .paper-corner{transition:none;}}
         `}</style>
         <button type="button" className="paper-corner prev" aria-label="Previous page" disabled={index===0} onClick={()=>turn(-1)}><span>←</span></button>
         <button type="button" className="paper-corner next" aria-label="Next page" disabled={index===CHAPTERS.length-1} onClick={()=>turn(1)}><span>→</span></button>
         <div className="flex min-h-0 flex-1 flex-col px-5 py-4 sm:px-8 sm:py-6">
-          <div className="flex items-baseline justify-between gap-3 border-b border-[#b89a6e]/60 pb-3">
+          <div className="flex items-baseline justify-between gap-3 border-b border-[#b89a6e]/60 pb-3 pl-8 pr-8 sm:pl-12 sm:pr-12">
             <p id="storybook-title" className="font-serif text-[15px] italic text-[#8a6844]">
               Angela&apos;s Storybook
             </p>
@@ -317,8 +324,8 @@ export function AngelasStorybook({
               </motion.div>
             </AnimatePresence>
           </div>
-          <p className="mt-3 text-center text-xs text-[#795b3d]">Turn pages using the arrows, swipe, or use your keyboard&apos;s left and right arrow keys.</p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#d9c4a4] px-8 pt-3">
+          <p className="mt-3 text-center text-xs text-[#795b3d]">Turn the top corners or swipe to flip pages. Click outside the book or press Esc to close.</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#d9c4a4] pt-3">
             <div className="flex items-center gap-2">
               <div className="flex gap-1.5 px-1" aria-label={`Chapter ${chapter.numeral} of 04`}>
                 {CHAPTERS.map((item, itemIndex) => (
@@ -337,9 +344,6 @@ export function AngelasStorybook({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
-              <button type="button" className="rounded-full bg-[#70482b] px-4 py-2.5 font-semibold text-[#fff5e3] shadow-md hover:bg-[#51321e]" onClick={onClose}>
-                ← Back to Room
-              </button>
               <a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noreferrer">
                 LinkedIn
               </a>
