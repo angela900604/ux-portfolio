@@ -26,6 +26,7 @@ import {
   MeshStandardMaterial,
   NoColorSpace,
   PerspectiveCamera,
+  Vector3,
   PointLight,
   RepeatWrapping,
   ShaderMaterial,
@@ -222,8 +223,9 @@ function Fitted({
     parent?.add(model);
   }, [model, scale]);
 
-  const active = hot || emphasize;
+  const active = Boolean(onClick) && (hot || emphasize);
   useFrame(() => {
+    if (!onClick) return;
     for (const material of mats.current) {
       material.emissive.set(active ? "#e7c27a" : "#000000");
       material.emissiveIntensity = active ? (emphasize ? 0.7 : 0.32) : 0;
@@ -237,12 +239,14 @@ function Fitted({
       rotation={rotation}
       onClick={onClick}
       onPointerOver={(event) => {
+        if (!onClick) return;
         event.stopPropagation();
         setHot(true);
         onHover?.(true);
         document.body.style.cursor = onClick ? "pointer" : "auto";
       }}
       onPointerOut={() => {
+        if (!onClick) return;
         setHot(false);
         onHover?.(false);
         document.body.style.cursor = "auto";
@@ -333,7 +337,7 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
     for (let i = 0; i < count; i += 1) {
       positions[i * 3] = WINDOW_VIEW.x + (Math.random() - 0.5) * WINDOW_VIEW.w * 0.7;
       positions[i * 3 + 1] = WINDOW_VIEW.y + (Math.random() - 0.5) * WINDOW_VIEW.h * 0.7;
-      positions[i * 3 + 2] = WINDOW_VIEW.z - 0.02 - Math.random() * 0.08;
+      positions[i * 3 + 2] = WINDOW_VIEW.z - 0.035 - Math.random() * 0.09;
       speeds[i] = 0.15 + Math.random() * 0.45;
     }
     geometry.setAttribute("position", new BufferAttribute(positions, 3));
@@ -347,7 +351,8 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
     const speeds = geo.userData.speeds as Float32Array;
     for (let i = 0; i < count; i += 1) {
       let y = attr.getY(i) - speeds[i] * delta;
-      let x = attr.getX(i) + Math.sin(y * 3 + i) * delta * 0.08;
+      const halfWidth = WINDOW_VIEW.w * 0.35;
+      let x = Math.max(WINDOW_VIEW.x - halfWidth, Math.min(WINDOW_VIEW.x + halfWidth, attr.getX(i) + Math.sin(y * 3 + i) * delta * 0.045));
       if (y < WINDOW_VIEW.y - WINDOW_VIEW.h * 0.38) {
         y = WINDOW_VIEW.y + WINDOW_VIEW.h * 0.34;
         x = WINDOW_VIEW.x + (Math.random() - 0.5) * WINDOW_VIEW.w * 0.7;
@@ -383,7 +388,7 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
       <pointsMaterial
         map={sprite}
         color="#f4f7ff"
-        size={0.045}
+        size={0.017}
         transparent
         opacity={0.75}
         depthWrite={false}
@@ -393,15 +398,20 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
   );
 }
 
-function CameraRig({ shot }: { shot: CameraShot }) {
+function CameraRig({ shot, reduced }: { shot: CameraShot; reduced: boolean }) {
   const { camera } = useThree();
-  useFrame(() => {
-    camera.position.set(...shot.position);
-    camera.lookAt(...shot.target);
+  const focus = useRef(new Vector3(...shot.target));
+  const destination = useMemo(() => new Vector3(...shot.position), [shot]);
+  const lookDestination = useMemo(() => new Vector3(...shot.target), [shot]);
+  useFrame((_, delta) => {
+    const ease = reduced ? 1 : 1 - Math.exp(-5.2 * Math.min(delta, 0.1));
+    camera.position.lerp(destination, ease);
+    focus.current.lerp(lookDestination, ease);
+    camera.lookAt(focus.current);
     if (camera instanceof PerspectiveCamera) {
       let changed = false;
       if (shot.fov && Math.abs(camera.fov - shot.fov) > 0.05) {
-        camera.fov = shot.fov;
+        camera.fov += (shot.fov - camera.fov) * ease;
         changed = true;
       }
       if (camera.far !== 24) {
@@ -413,51 +423,6 @@ function CameraRig({ shot }: { shot: CameraShot }) {
     }
   });
   return null;
-}
-
-function TreeLights({ reduced }: { reduced: boolean }) {
-  const lights = useMemo(
-    () =>
-      Array.from({ length: 10 }, (_, i) => ({
-        position: [
-          -0.95 + Math.cos(i * 2.4) * (0.36 * (1 - (i % 7) / 8)),
-          0.32 + (i % 7) * 0.2,
-          -0.15 + Math.sin(i * 2.4) * (0.32 * (1 - (i % 7) / 8)),
-        ] as [
-          number,
-          number,
-          number,
-        ],
-        phase: i,
-      })),
-    [],
-  );
-  const refs = useRef<(Mesh | null)[]>([]);
-  useFrame(({ clock }) => {
-    refs.current.forEach((mesh, i) => {
-      if (!mesh) return;
-      const twinkle = reduced ? 0.8 : 0.45 + Math.abs(Math.sin(clock.elapsedTime * 2.4 + i)) * 0.9;
-      const material = mesh.material as { opacity: number };
-      material.opacity = twinkle;
-    });
-  });
-  return (
-    <group>
-      {lights.map((light, i) => (
-        <mesh
-          key={i}
-          ref={(node) => {
-            refs.current[i] = node;
-          }}
-          position={light.position}
-        >
-          <sphereGeometry args={[0.018, 8, 8]} />
-          <meshBasicMaterial color="#ffe1b0" transparent opacity={0.8} />
-        </mesh>
-      ))}
-      <pointLight position={[-0.95, 0.95, -0.12]} color="#ffd7a4" intensity={0.85} distance={2.4} decay={2} />
-    </group>
-  );
 }
 
 export function ChristmasRoom({
@@ -493,11 +458,11 @@ export function ChristmasRoom({
       <fog attach="fog" args={["#1b1614", 10, 18]} />
       <hemisphereLight args={["#ffe6c8", "#6a4634", 0.58]} />
       <ambientLight intensity={0.16} color="#fff1e0" />
-      <directionalLight position={[-1.1, 2.4, -2.4]} intensity={0.55} color="#c5d6ee" />
+      <directionalLight position={[-1.1, 2.4, -2.4]} intensity={0.30} color="#c5d6ee" />
       <directionalLight
         position={[-1.2, 3.2, 2.2]}
-        intensity={0.82}
-        color="#fff1d8"
+        intensity={0.95}
+        color="#ffdfb0"
         castShadow
         shadow-mapSize={mobile ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
@@ -510,14 +475,14 @@ export function ChristmasRoom({
         shadow-camera-bottom={-4}
       />
       <directionalLight position={[2.4, 1.5, -0.8]} intensity={0.22} color="#ffc49a" />
-      <pointLight position={[0.05, 1.05, 1.35]} intensity={0.7} color="#fff6ec" distance={2.4} decay={2} />
+      <pointLight position={[0.05, 1.05, 1.35]} intensity={0.55} color="#ffe4c4" distance={2.4} decay={2} />
       <pointLight position={[-0.55, 1.25, -1.2]} intensity={0.38} color="#b7c8e4" distance={2.2} decay={2} />
       <Environment frames={1} resolution={256} environmentIntensity={0.42}>
         <Lightformer intensity={1.6} color="#ffd8b4" position={[1.8, 1.1, -1.2]} scale={[1.8, 1.1, 1]} />
         <Lightformer intensity={1.15} color="#a9c0de" position={[-0.8, 1.7, -2.2]} scale={[1.4, 1.2, 1]} />
         <Lightformer intensity={0.4} color="#fff4ea" position={[0, 2.5, 1.2]} scale={[3.2, 0.5, 1]} />
       </Environment>
-      <CameraRig shot={shot} />
+      <CameraRig shot={shot} reduced={reduced} />
       <RoomShell />
       <CreamRug />
       <mesh
@@ -532,9 +497,13 @@ export function ChristmasRoom({
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <GiftCluster />
-      <BunnyMug position={[0.62, 0.44, 1.42]} />
-      <Steam position={[0.62, 0.53, 1.42]} />
-      <CandleLantern position={[0.74, 0.44, 1.22]} />
+      {has("round-wooden-coffee-table.glb") && (
+        <>
+          <BunnyMug position={[0.88, 0.44, 1.55]} />
+          {!reduced && <Steam position={[0.88, 0.52, 1.55]} />}
+          <CandleLantern position={[1.25, 0.436, 1.20]} />
+        </>
+      )}
       <group position={[-0.2, 0.0, 2.42]} rotation={[0, 0.6, 0]}>
         <mesh position={[0, 0.025, 0]} castShadow>
           <boxGeometry args={[0.24, 0.045, 0.17]} />
@@ -567,14 +536,15 @@ export function ChristmasRoom({
       {has("red-brick-fireplace.glb") && (
         <Fitted url="/haphy-3d/files/red-brick-fireplace.glb" {...PLACED.fireplace} />
       )}
-      <Fire reduced={reduced} />
+      {has("red-brick-fireplace.glb") && <Fire reduced={reduced} />}
       {has("cream-fabric-armchair.glb") && (
         <Fitted url="/haphy-3d/files/cream-fabric-armchair.glb" {...PLACED.chair} />
       )}
       {has("decorated-christmas-tree.glb") && (
         <Fitted url="/haphy-3d/files/decorated-christmas-tree.glb" {...PLACED.tree} />
       )}
-      <TreeLights reduced={reduced} />
+      {/* Keep baked tree ornaments; unanchored procedural bulbs can float outside the branches. */}
+      <pointLight position={[-0.95, 0.95, -0.12]} color="#ffc58a" intensity={0.65} distance={1.7} decay={2} />
       {has("round-wooden-coffee-table.glb") && (
         <Fitted url="/haphy-3d/files/round-wooden-coffee-table.glb" {...PLACED.table} />
       )}
@@ -592,8 +562,8 @@ export function ChristmasRoom({
       {has("wooden-window-and-curtains.glb") && (
         <Fitted url="/haphy-3d/files/wooden-window-and-curtains.glb" {...PLACED.window} />
       )}
-      <WindowNight />
-      <Snow count={reduced ? 0 : mobile ? 40 : 90} reduced={reduced} />
+      {has("wooden-window-and-curtains.glb") && <WindowNight />}
+      {has("wooden-window-and-curtains.glb") && <Snow count={reduced ? 0 : mobile ? 35 : 65} reduced={reduced} />}
       {has("haphy-rigged.glb") && (
         <HaphyActor
           url="/haphy-3d/files/haphy-rigged.glb"
@@ -610,7 +580,7 @@ export function ChristmasRoom({
               About Me
             </button>
           </Html>
-          <Html position={[0.62, 0.62, 1.42]} center zIndexRange={[20, 0]}>
+          <Html position={[0.95, 0.67, 1.22]} center zIndexRange={[20, 0]}>
             <button type="button" className="haphy-label" onClick={onBook} aria-label="My Work, opens the portfolio in a new tab">
               My Work
             </button>
