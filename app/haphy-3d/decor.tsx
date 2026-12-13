@@ -14,7 +14,7 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
 } from "three";
-import { RUG, WINDOW_VIEW } from "./layout-marks";
+import { PLACED, RUG, WINDOW_VIEW } from "./layout-marks";
 
 function woodTexture() {
   const canvas = document.createElement("canvas");
@@ -243,7 +243,7 @@ export function RoomShell() {
           normalMap={woodNormal}
           normalScale={[0.45, 0.45]}
           color="#c4a06a"
-          roughness={0.8}
+          roughness={0.55}
           metalness={0.02}
           envMapIntensity={0.25}
         />
@@ -369,9 +369,9 @@ function Gift({
 export function GiftCluster() {
   return (
     <group>
-      <Gift position={[-1.18, 0, 0.12]} size={[0.28, 0.22, 0.26]} color="#f0e2c8" ribbon="#8d1f2a" rotation={0.4} />
-      <Gift position={[-0.82, 0, 0.22]} size={[0.22, 0.16, 0.2]} color="#6e2a32" ribbon="#d7c39a" rotation={-0.5} />
-      <Gift position={[-1.02, 0, -0.02]} size={[0.24, 0.16, 0.2]} color="#2f4a34" ribbon="#c4a574" rotation={0.2} />
+      <Gift position={[-1.12, 0, -0.13]} size={[0.28, 0.22, 0.26]} color="#f0e2c8" ribbon="#8d1f2a" rotation={0.4} />
+      <Gift position={[-0.77, 0, -0.10]} size={[0.22, 0.16, 0.2]} color="#6e2a32" ribbon="#d7c39a" rotation={-0.5} />
+      <Gift position={[-0.52, 0, -0.48]} size={[0.24, 0.16, 0.2]} color="#2f4a34" ribbon="#c4a574" rotation={0.2} />
     </group>
   );
 }
@@ -529,7 +529,7 @@ export function SnowGlobe({ position }: { position: [number, number, number] }) 
 export function WindowNight() {
   const forest = useTexture("/haphy-3d/winter-forest.jpg");
   return (
-    <mesh position={[WINDOW_VIEW.x, WINDOW_VIEW.y, WINDOW_VIEW.z - 0.18]}>
+    <mesh position={[WINDOW_VIEW.x, WINDOW_VIEW.y, WINDOW_VIEW.z - 0.14]}>
       <planeGeometry args={[WINDOW_VIEW.w * 1.08, WINDOW_VIEW.h * 1.08]} />
       <meshBasicMaterial map={forest} color="#b9c8da" />
     </mesh>
@@ -539,7 +539,7 @@ export function WindowNight() {
 export function FramePortrait() {
   const map = useMemo(() => portraitTexture(), []);
   return (
-    <mesh position={[-0.96, 1.16, 0.68]} rotation={[0, 0.55, 0]}>
+    <mesh position={[PLACED.frame.position[0] + 0.055, PLACED.frame.position[1] + 0.10, PLACED.frame.position[2] + 0.09]} rotation={PLACED.frame.rotation}>
       <planeGeometry args={[0.16, 0.18]} />
       <meshStandardMaterial map={map} roughness={0.6} />
     </mesh>

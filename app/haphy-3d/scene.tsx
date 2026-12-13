@@ -311,9 +311,11 @@ function Fire({ reduced }: { reduced: boolean }) {
   });
   if (!mat) return null;
   return (
-    <group position={[1.5, 0.22, -1.02]}>
+    <group position={PLACED.fireplace.position} rotation={PLACED.fireplace.rotation}>
+      {/* Fire lives inside the recessed central opening, behind the front grate. */}
+      <group position={[0, 0.34, -0.025]}>
       <mesh material={mat} position={[0, 0.04, 0]}>
-        <planeGeometry args={[0.16, 0.24]} />
+        <planeGeometry args={[0.26, 0.31]} />
       </mesh>
       <mesh material={mat} position={[0.025, 0.05, 0.01]} rotation={[0, 0.8, 0]} scale={[0.72, 0.86, 1]}>
         <planeGeometry args={[0.16, 0.24]} />
@@ -324,7 +326,8 @@ function Fire({ reduced }: { reduced: boolean }) {
       <points geometry={embers}>
         <pointsMaterial color="#ffb15a" size={0.012} transparent opacity={0.7} depthWrite={false} sizeAttenuation />
       </points>
-      <pointLight ref={light} color="#ffc48a" intensity={reduced ? 0.9 : 1.35} distance={2.4} decay={2} position={[0, 0.06, 0.08]} />
+      <pointLight ref={light} color="#ffc48a" intensity={reduced ? 0.9 : 1.35} distance={2.4} decay={2} position={[0, 0.06, 0.21]} />
+      </group>
     </group>
   );
 }
@@ -476,7 +479,7 @@ export function ChristmasRoom({
       />
       <directionalLight position={[2.4, 1.5, -0.8]} intensity={0.22} color="#ffc49a" />
       <pointLight position={[0.05, 1.05, 1.35]} intensity={0.55} color="#ffe4c4" distance={2.4} decay={2} />
-      <pointLight position={[-0.55, 1.25, -1.2]} intensity={0.38} color="#b7c8e4" distance={2.2} decay={2} />
+      <pointLight position={[WINDOW_VIEW.x, WINDOW_VIEW.y, -1.55]} intensity={0.38} color="#b7c8e4" distance={2.2} decay={2} />
       <Environment frames={1} resolution={256} environmentIntensity={0.42}>
         <Lightformer intensity={1.6} color="#ffd8b4" position={[1.8, 1.1, -1.2]} scale={[1.8, 1.1, 1]} />
         <Lightformer intensity={1.15} color="#a9c0de" position={[-0.8, 1.7, -2.2]} scale={[1.4, 1.2, 1]} />
@@ -499,9 +502,9 @@ export function ChristmasRoom({
       <GiftCluster />
       {has("round-wooden-coffee-table.glb") && (
         <>
-          <BunnyMug position={[0.88, 0.44, 1.55]} />
-          {!reduced && <Steam position={[0.88, 0.52, 1.55]} />}
-          <CandleLantern position={[1.25, 0.436, 1.20]} />
+          <BunnyMug position={[1.24, 0.44, 1.56]} />
+          {!reduced && <Steam position={[1.24, 0.52, 1.56]} />}
+          <CandleLantern position={[1.34, 0.436, 1.29]} />
         </>
       )}
       <group position={[-0.2, 0.0, 2.42]} rotation={[0, 0.6, 0]}>
@@ -532,7 +535,7 @@ export function ChristmasRoom({
           }}
         />
       )}
-      <FramePortrait />
+      {has("ornate-golden-picture-frame.glb") && <FramePortrait />}
       {has("red-brick-fireplace.glb") && (
         <Fitted url="/haphy-3d/files/red-brick-fireplace.glb" {...PLACED.fireplace} />
       )}
@@ -544,7 +547,7 @@ export function ChristmasRoom({
         <Fitted url="/haphy-3d/files/decorated-christmas-tree.glb" {...PLACED.tree} />
       )}
       {/* Keep baked tree ornaments; unanchored procedural bulbs can float outside the branches. */}
-      <pointLight position={[-0.95, 0.95, -0.12]} color="#ffc58a" intensity={0.65} distance={1.7} decay={2} />
+      <pointLight position={[-0.83, 0.95, -0.59]} color="#ffc58a" intensity={0.65} distance={1.7} decay={2} />
       {has("round-wooden-coffee-table.glb") && (
         <Fitted url="/haphy-3d/files/round-wooden-coffee-table.glb" {...PLACED.table} />
       )}
@@ -575,12 +578,12 @@ export function ChristmasRoom({
       <ContactShadows position={[0, 0.008, 0.15]} opacity={0.32} scale={8} blur={2.6} far={3.2} color="#1c120e" />
       {showLabels && (
         <>
-          <Html position={[-0.58, 1.18, 0.82]} center zIndexRange={[20, 0]}>
+          <Html position={[-0.91, 1.30, 0.64]} center zIndexRange={[20, 0]}>
             <button type="button" className={frameHot ? "haphy-label" : "haphy-label haphy-label-quiet"} onClick={onFrame}>
               About Me
             </button>
           </Html>
-          <Html position={[0.95, 0.67, 1.22]} center zIndexRange={[20, 0]}>
+          <Html position={[0.93, 0.67, 1.40]} center zIndexRange={[20, 0]}>
             <button type="button" className="haphy-label" onClick={onBook} aria-label="My Work, opens the portfolio in a new tab">
               My Work
             </button>
@@ -592,11 +595,11 @@ export function ChristmasRoom({
         {mobile ? null : (
           <N8AO halfRes quality="medium" aoRadius={0.35} intensity={1.15} distanceFalloff={0.8} color="#2a1c16" />
         )}
-        <Bloom intensity={0.16} luminanceThreshold={0.82} luminanceSmoothing={0.28} mipmapBlur />
-        {mobile || reduced ? null : <DepthOfField focusDistance={0.09} focalLength={0.022} bokehScale={0.85} />}
+        <Bloom intensity={0.24} luminanceThreshold={0.86} luminanceSmoothing={0.28} mipmapBlur />
+        {mobile || reduced ? null : <DepthOfField focusDistance={0.09} focalLength={0.022} bokehScale={0.42} />}
         <HueSaturation hue={0.01} saturation={-0.05} />
         <BrightnessContrast brightness={0.03} contrast={0.05} />
-        <Vignette eskil={false} offset={0.22} darkness={0.32} />
+        <Vignette eskil={false} offset={0.22} darkness={0.24} />
       </EffectComposer>
     </>
   );

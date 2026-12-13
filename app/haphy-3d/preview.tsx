@@ -13,16 +13,16 @@ const PORTFOLIO_TAB = "ycnangela-portfolio";
 function wideShot(mobile: boolean): CameraShot {
   return mobile
     ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 46 }
-    : { position: [0.12, 1.62, 3.18], target: [-0.10, 0.72, 0.03], fov: 43 };
+    : { position: [0.04, 1.82, 3.36], target: [-0.12, 0.80, 0.02], fov: 42 };
 }
 const FRAME_SHOT: CameraShot = {
-  position: [-0.35, 1.16, 1.42],
-  target: [-1.02, 1.1, 0.55],
+  position: [-0.58, 1.28, 1.55],
+  target: [-1.28, 1.2, 0.51],
   fov: 32,
 };
 const BOOK_SHOT: CameraShot = {
   position: [0.45, 0.82, 2.05],
-  target: [1.05, 0.5, 1.28],
+  target: [0.93, 0.50, 1.40],
   fov: 32,
 };
 
@@ -429,7 +429,7 @@ export default function Preview() {
       <Canvas
         frameloop={panel === "about" ? "never" : "always"}
         shadows="soft"
-        camera={{ position: [0.12, 1.62, 3.18], fov: 43, near: 0.08, far: 24 }}
+        camera={{ position: [0.04, 1.82, 3.36], fov: 42, near: 0.08, far: 24 }}
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
       >
         <ChristmasRoom
