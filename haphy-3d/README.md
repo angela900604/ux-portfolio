@@ -1,8 +1,8 @@
 # Haphy 3D asset lab
 
-This folder is a local Meshy pipeline for the Christmas living-room portfolio. It is not imported by the Next.js site, and its output is not in `public/`.
+This folder is a local Meshy pipeline for the Christmas living-room portfolio. The pipeline is not imported by the Next.js site. Approved GLBs are published as static copies in `public/haphy-3d/files/` for the isolated preview. The original pipeline files remain in this folder.
 
-The rigged Haphy model is reused. It is not sent to Meshy. A local copy lives at `character/haphy-rigged.glb` and is gitignored. Source file: `Meshy_AI_Flopsy_Gray_Bunny_20261212_animate.glb`.
+The rigged Haphy model is reused. It is not sent to Meshy. A local copy lives at `character/haphy-rigged.glb` and is tracked in this branch despite the ignore rule. Source file: `Meshy_AI_Flopsy_Gray_Bunny_20261212_animate.glb`.
 
 The approved room is `references/christmas-living-room-concept.png`. That file is the visual acceptance plate for the interactive scene, described in `SCENE.md`. It replaces the earlier illustrated postcard. It is not a webpage background, and it is not a Meshy input. Each furniture task still needs its own isolated reference image under `references/assets/`. Sending the whole room photo would model the room, not one piece of furniture.
 
@@ -31,3 +31,7 @@ Official pricing: https://docs.meshy.ai/en/api/pricing
 Image to 3D: https://docs.meshy.ai/en/api/v2/image-to-3d
 
 One furniture asset at this spec is 30 credits. Ten assets are 300 credits.
+
+## Preview asset delivery
+
+The nine approved GLBs are served directly by Next.js/Vercel static hosting at `/haphy-3d/files/<name>.glb`. The static `manifest.json` lists the ready files. No serverless function reads or bundles the GLBs. If a model is intentionally updated, sync its public copy and manifest in the same commit; no Meshy task is required for copying existing assets.

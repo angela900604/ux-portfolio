@@ -79,8 +79,11 @@ export default function Preview() {
   useEffect(() => {
     let stop = false;
     const load = () => {
-      fetch("/haphy-3d/files")
-        .then((response) => response.json())
+      fetch("/haphy-3d/files/manifest.json")
+        .then((response) => {
+          if (!response.ok) throw new Error("Room asset manifest unavailable");
+          return response.json();
+        })
         .then((body: { ready: string[] }) => {
           if (!stop) setReady(body.ready);
         })
