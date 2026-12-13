@@ -13,7 +13,7 @@ const PORTFOLIO_TAB = "ycnangela-portfolio";
 function wideShot(mobile: boolean): CameraShot {
   return mobile
     ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 46 }
-    : { position: [0.18, 1.16, 2.58], target: [-0.12, 0.62, -0.08], fov: 40 };
+    : { position: [0.12, 1.62, 3.18], target: [-0.10, 0.72, 0.03], fov: 43 };
 }
 const FRAME_SHOT: CameraShot = {
   position: [-0.35, 1.16, 1.42],
@@ -126,7 +126,7 @@ export default function Preview() {
       setPanel(null);
       setShot(wideShot(mobile));
       setHaphyTarget({ ...HAPHY_HOME });
-      setPhase("hop");
+      setPhase("idle");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -143,6 +143,7 @@ export default function Preview() {
   const missing = useMemo(
     () =>
       [
+        "haphy-rigged.glb",
         "vintage-wooden-bookshelf.glb",
         "ornate-golden-picture-frame.glb",
         "red-brick-fireplace.glb",
@@ -160,7 +161,7 @@ export default function Preview() {
     setPanel(null);
     setPhase("idle");
     setShot(wideShot(mobile));
-    setHaphyTarget(reduced ? null : { ...HAPHY_HOME });
+    setHaphyTarget({ ...HAPHY_HOME });
   }
 
   function clearWorkTimers() {
@@ -174,7 +175,7 @@ export default function Preview() {
     setPortfolioPrompt(false);
     setShot(wideShot(mobileRef.current));
     setHaphyTarget({ ...HAPHY_HOME });
-    setPhase("hop");
+    setPhase("idle");
   }
 
   function openPortfolioTab() {
@@ -208,8 +209,8 @@ export default function Preview() {
   }
 
   function beginAbout() {
-    if (busy) return;
-    if (reduced) {
+    if (busy || panel === "about") return;
+    if (reduced || !ready.includes("haphy-rigged.glb")) {
       openNow();
       return;
     }
@@ -223,7 +224,7 @@ export default function Preview() {
     if (busy || veil > 0) return;
     setPortfolioPrompt(false);
     setPanel(null);
-    if (reduced) {
+    if (reduced || !ready.includes("haphy-rigged.glb")) {
       if (!openPortfolioTab()) setPortfolioPrompt(true);
       return;
     }
@@ -236,7 +237,7 @@ export default function Preview() {
       setPhase("zoom");
       setShot(BOOK_SHOT);
       setBookGlow(true);
-      closeAndOpen();
+      workTimers.current.push(window.setTimeout(closeAndOpen, 1100));
     }, 5600);
     workTimers.current.push(safety);
   }
@@ -262,11 +263,11 @@ export default function Preview() {
     intent.current = null;
     setPhase("zoom");
     setShot(FRAME_SHOT);
-    window.setTimeout(() => {
+    workTimers.current.push(window.setTimeout(() => {
       setPanel("about");
       setPhase("idle");
       setHaphyTarget(null);
-    }, 1400);
+    }, 1400));
   }
 
   function toggleSound() {
@@ -302,7 +303,7 @@ export default function Preview() {
           box-shadow: 0 0 0 2px #e8c47a, 0 0 22px rgba(232, 196, 122, 0.85);
         }
         .haphy-label-quiet {
-          opacity: 0;
+          opacity: 0.88;
         }
         .haphy-label-quiet:hover, .haphy-label-quiet:focus-visible {
           opacity: 1;
@@ -312,7 +313,7 @@ export default function Preview() {
           transition: filter 0.9s ease;
         }
         .haphy-stage.is-reading {
-          filter: blur(7px);
+          filter: blur(3px) brightness(0.78);
         }
         .story-book {
           display: flex;
@@ -425,7 +426,7 @@ export default function Preview() {
       <Canvas
         frameloop={panel === "about" ? "never" : "always"}
         shadows="soft"
-        camera={{ position: [0.18, 1.16, 2.58], fov: 40, near: 0.08, far: 24 }}
+        camera={{ position: [0.12, 1.62, 3.18], fov: 43, near: 0.08, far: 24 }}
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
       >
         <ChristmasRoom
@@ -440,7 +441,7 @@ export default function Preview() {
           showLabels={!panel && veil === 0 && !portfolioPrompt}
           emphasizeBook={bookGlow}
           onRug={(point) => {
-            if (busy || panel) return;
+            if (busy || panel || !ready.includes("haphy-rigged.glb")) return;
             if (!insideRug(point.x, point.z)) return;
             intent.current = "walk";
             setPhase("hop");
