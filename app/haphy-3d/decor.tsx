@@ -14,7 +14,7 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
 } from "three";
-import { RUG } from "./layout-marks";
+import { RUG, WINDOW_VIEW } from "./layout-marks";
 
 function woodTexture() {
   const canvas = document.createElement("canvas");
@@ -134,12 +134,20 @@ function fiberTexture() {
   if (!ctx) return null;
   ctx.fillStyle = "#f1e6d6";
   ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 2200; i += 1) {
-    const shade = 220 + ((i * 19) % 24);
-    ctx.fillStyle = `rgba(${shade}, ${shade - 5}, ${shade - 16}, 0.16)`;
+  let seed = 1729;
+  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < 24000; i += 1) {
+    const x = random() * 512, y = random() * 512;
+    const angle = random() * Math.PI * 2;
+    const length = 1 + random() * 4;
+    const shade = 180 + Math.floor(random() * 75);
+    ctx.strokeStyle = `rgba(${shade}, ${shade - 5}, ${shade - 13}, ${0.12 + random() * 0.30})`;
+    ctx.lineWidth = 0.5 + random() * 1.2;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.arc((i * 61) % 512, (i * 97) % 512, 1 + (i % 4), 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length, x + Math.cos(angle + 0.8) * length * 0.7, y + Math.sin(angle + 0.8) * length * 0.7);
+    ctx.stroke();
   }
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
@@ -160,8 +168,8 @@ function fiberNormal() {
   const heightAt = (x: number, y: number) => {
     const nx = ((x % size) + size) % size;
     const ny = ((y % size) + size) % size;
-    const cell = Math.sin(nx * 0.7) * Math.cos(ny * 0.55) + Math.sin(nx * 1.7 + ny * 0.4) * 0.4;
-    return cell * 0.5;
+    const hash = (a: number, b: number) => { const v = Math.imul(a + 17, 73856093) ^ Math.imul(b + 41, 19349663); return ((v ^ (v >>> 13)) >>> 0) / 4294967296; };
+    return hash(nx, ny) * 0.55 + hash(Math.floor(nx / 3), Math.floor(ny / 3)) * 0.45;
   };
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
@@ -296,8 +304,8 @@ export function CreamRug() {
         <meshStandardMaterial
           map={fiber ?? undefined}
           normalMap={pile ?? undefined}
-          normalScale={[0.28, 0.28]}
-          color="#f0e4d2"
+          normalScale={[0.42, 0.42]}
+          color="#fff6e8"
           roughness={1}
           metalness={0}
         />
@@ -331,15 +339,15 @@ function Gift({
         <meshStandardMaterial color={ribbon} roughness={0.45} />
       </mesh>
       <mesh position={[0, h / 2, 0]} castShadow>
-        <boxGeometry args={[w + 0.01, h * 0.12, d + 0.01]} />
+        <boxGeometry args={[w + 0.01, h + 0.012, d * 0.12]} />
         <meshStandardMaterial color={ribbon} roughness={0.45} />
       </mesh>
-      <mesh position={[-0.04, h + 0.045, 0]} rotation={[0.15, 0.1, 0.55]} castShadow>
-        <torusGeometry args={[0.042, 0.011, 8, 16, Math.PI * 1.4]} />
+      <mesh position={[-0.04, h + 0.028, 0]} rotation={[0.95, 0.1, 0.55]} castShadow>
+        <torusGeometry args={[0.035, 0.007, 8, 24, Math.PI * 2]} />
         <meshStandardMaterial color={ribbon} roughness={0.62} metalness={0.02} />
       </mesh>
-      <mesh position={[0.04, h + 0.045, 0]} rotation={[0.1, -0.15, -0.5]} castShadow>
-        <torusGeometry args={[0.04, 0.011, 8, 16, Math.PI * 1.4]} />
+      <mesh position={[0.04, h + 0.028, 0]} rotation={[0.95, -0.15, -0.5]} castShadow>
+        <torusGeometry args={[0.035, 0.007, 8, 24, Math.PI * 2]} />
         <meshStandardMaterial color={ribbon} roughness={0.62} metalness={0.02} />
       </mesh>
       <mesh position={[0, h + 0.03, 0.01]} castShadow>
@@ -401,7 +409,7 @@ export function BunnyMug({ position }: { position: [number, number, number] }) {
     <group position={position} rotation={[0, -0.7, 0]}>
       <mesh position={[0, 0.04, 0]} castShadow>
         <cylinderGeometry args={[0.046, 0.042, 0.072, 32, 1, true]} />
-        <meshStandardMaterial map={print} color="#c45c34" roughness={0.42} side={DoubleSide} />
+        <meshStandardMaterial map={print} color="#ffffff" roughness={0.42} side={DoubleSide} />
       </mesh>
       <mesh position={[0, 0.042, 0]}>
         <cylinderGeometry args={[0.038, 0.034, 0.06, 24, 1, true]} />
@@ -415,12 +423,12 @@ export function BunnyMug({ position }: { position: [number, number, number] }) {
         <circleGeometry args={[0.036, 24]} />
         <meshStandardMaterial color="#6a341c" roughness={0.22} metalness={0.04} />
       </mesh>
-      <mesh position={[0, 0.076, 0]}>
+      <mesh position={[0, 0.076, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.044, 0.006, 8, 28]} />
         <meshStandardMaterial color="#d47242" roughness={0.38} />
       </mesh>
-      <mesh position={[0.05, 0.042, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <torusGeometry args={[0.02, 0.006, 8, 18, Math.PI]} />
+      <mesh position={[0.058, 0.043, 0]} scale={[1, 1.25, 1]}>
+        <torusGeometry args={[0.023, 0.006, 10, 28]} />
         <meshStandardMaterial color="#c45c34" roughness={0.42} />
       </mesh>
     </group>
@@ -521,9 +529,9 @@ export function SnowGlobe({ position }: { position: [number, number, number] }) 
 export function WindowNight() {
   const forest = useTexture("/haphy-3d/winter-forest.jpg");
   return (
-    <mesh position={[-0.55, 0.9, -1.82]}>
-      <planeGeometry args={[0.7, 0.56]} />
-      <meshBasicMaterial map={forest} />
+    <mesh position={[WINDOW_VIEW.x, WINDOW_VIEW.y, WINDOW_VIEW.z - 0.18]}>
+      <planeGeometry args={[WINDOW_VIEW.w * 1.08, WINDOW_VIEW.h * 1.08]} />
+      <meshBasicMaterial map={forest} color="#b9c8da" />
     </mesh>
   );
 }
