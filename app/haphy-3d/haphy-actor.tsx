@@ -188,7 +188,7 @@ export function HaphyActor({
     actorGroup.position.set(pos.current.x, 0.032 + lift * 0.092, pos.current.z);
     actorGroup.rotation.y = pos.current.yaw;
     bodyGroup.position.y = -crouch * 0.012 - land * 0.009 - settle * 0.025;
-    bodyGroup.scale.set(1 + settle * 0.035, 1 - settle * 0.12 - crouch * 0.035 + lift * 0.035, 1 + settle * 0.07);
+    bodyGroup.scale.set(1 + settle * 0.035, 1 - settle * 0.06 - crouch * 0.035 + lift * 0.035, 1 + settle * 0.07);
 
     const pose = (name: string, rotX: number, rotY: number, rotZ: number) => {
       const bone = bones.current[name];
@@ -213,10 +213,10 @@ export function HaphyActor({
     pose("Bone_002", breath + crouch * 0.24 + settle * 0.12 - lift * 0.08, 0, 0);
     pose("Bone_008", crouch * 0.22 + settle * 0.10 - lift * 0.06, 0, 0);
     pose("Bone_007", crouch * 0.16, 0, 0);
-    pose("Bone_004", -reach * 0.35 + land * 0.12 - groom * 0.45 - wash * 0.24 + settle * 0.14, 0, groom * 0.08);
-    pose("Bone_006", -reach * 0.35 + land * 0.12 - groom * 0.45 - (groom - wash) * 0.24 + settle * 0.14, 0, -groom * 0.08);
-    pose("Bone_003", reach * 0.2 - groom * 0.33 + settle * 0.12, 0, 0);
-    pose("Bone_005", reach * 0.2 - groom * 0.33 + settle * 0.12, 0, 0);
+    pose("Bone_004", -0.24 -reach * 0.35 + land * 0.12 - groom * 0.45 - wash * 0.24 + settle * 0.14, 0, groom * 0.08);
+    pose("Bone_006", -0.24 -reach * 0.35 + land * 0.12 - groom * 0.45 - (groom - wash) * 0.24 + settle * 0.14, 0, -groom * 0.08);
+    pose("Bone_003", -0.18 + reach * 0.2 - groom * 0.33 + settle * 0.12, 0, 0);
+    pose("Bone_005", -0.18 + reach * 0.2 - groom * 0.33 + settle * 0.12, 0, 0);
     pose("Bone_001", sniff - crouch * 0.22 + lift * 0.06 + settle * 0.17 + groom * 0.19 + wash * 0.08, reduced ? 0 : mood.current.look, 0);
     pose("Bone_010", crouch * 0.12, 0, ear + lift * 0.12);
     pose("Bone_012", crouch * 0.12, 0, -ear - lift * 0.12);

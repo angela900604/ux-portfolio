@@ -613,15 +613,15 @@ export function AboutScrapbook({ hot, reduced }: {hot:boolean;reduced:boolean}) 
   const glow=useRef<Mesh>(null);
   useFrame(({clock})=>{
     const material=glow.current?.material as import("three").MeshStandardMaterial | undefined;
-    if(material) material.emissiveIntensity=hot?3:reduced?1:1.2+0.22*Math.sin(clock.elapsedTime*1.6);
+    if(material) material.emissiveIntensity=hot?5:reduced?2:2.5+0.35*Math.sin(clock.elapsedTime*1.6);
   });
   return <group position={ABOUT_BOOK.position} rotation={ABOUT_BOOK.rotation}>
     <mesh position={[0,0.12,0]} castShadow receiveShadow><boxGeometry args={[0.19,0.24,0.041]} /><meshStandardMaterial color="#ead6ae" roughness={0.95} /></mesh>
     {[-1,1].map(side=><mesh key={side} position={[0,0.125,side*0.027]} castShadow><boxGeometry args={[0.204,0.25,0.012]} /><meshStandardMaterial color="#713f35" roughness={0.86} /></mesh>)}
     <mesh position={[-0.095,0.125,0]} castShadow><boxGeometry args={[0.023,0.25,0.064]} /><meshStandardMaterial color="#502a23" roughness={0.8} /></mesh>
     <mesh position={[0,0.125,0.034]}><planeGeometry args={[0.202,0.248]} /><meshStandardMaterial map={cover??undefined} roughness={0.86} /></mesh>
-    {[-1,1].map(side=><mesh key={side} position={[side*0.106,0.125,0.037]}><boxGeometry args={[0.004,0.254,0.005]} /><meshStandardMaterial color="#ffdb94" emissive="#ffb74e" emissiveIntensity={hot?3:1.1} toneMapped={false} /></mesh>)}
-    {[-1,1].map(side=><mesh key={side} position={[0,0.125+side*0.128,0.037]} ref={side===1?glow:undefined}><boxGeometry args={[0.214,0.004,0.005]} /><meshStandardMaterial color="#ffdb94" emissive="#ffb74e" emissiveIntensity={hot?3:1.1} toneMapped={false} /></mesh>)}
+    {[-1,1].map(side=><mesh key={side} position={[side*0.106,0.125,0.037]}><boxGeometry args={[0.004,0.254,0.005]} /><meshStandardMaterial color="#ffdb94" emissive="#ffb74e" emissiveIntensity={hot?5:2.5} toneMapped={false} /></mesh>)}
+    {[-1,1].map(side=><mesh key={side} position={[0,0.125+side*0.128,0.037]} ref={side===1?glow:undefined}><boxGeometry args={[0.214,0.004,0.005]} /><meshStandardMaterial color="#ffdb94" emissive="#ffb74e" emissiveIntensity={hot?5:2.5} toneMapped={false} /></mesh>)}
   </group>;
 }
 function steamTexture() {

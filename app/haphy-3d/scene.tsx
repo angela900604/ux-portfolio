@@ -182,19 +182,19 @@ function flameTexture() {
 function GoldenContour({ book, hot, reduced }: { book: boolean; hot: boolean; reduced: boolean }) {
   const glow = useRef<Mesh>(null);
   const curve = useMemo(() => {
-    const w = book ? 0.157 : 0.163;
-    const h = book ? 0.137 : 0.173;
+    const w = book ? 0.148 : 0.163;
+    const h = book ? 0.127 : 0.173;
     const r = 0.018;
     const coords = [[-w+r,-h], [w-r,-h], [w,-h+r], [w,h-r], [w-r,h], [-w+r,h], [-w,h-r], [-w,-h+r]];
     return new CatmullRomCurve3(coords.map(([x,y]) => new Vector3(x,y,0)), true, "centripetal", 0.15);
   }, [book]);
   useFrame(({ clock }) => {
     const material = glow.current?.material as MeshStandardMaterial | undefined;
-    if (material) material.emissiveIntensity = hot ? 4 : reduced ? 1.35 : 1.45 + Math.sin(clock.elapsedTime * 1.8) * 0.28;
+    if (material) material.emissiveIntensity = hot ? 5 : reduced ? 2.2 : 2.5 + Math.sin(clock.elapsedTime * 1.8) * 0.35;
   });
   return (
     <mesh ref={glow} position={book ? [0, 0.073, 0] : [0, 0.17, 0.068]} rotation={book ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} raycast={() => {}}>
-      <tubeGeometry args={[curve, 64, hot ? 0.0035 : 0.0022, 6, true]} />
+      <tubeGeometry args={[curve, 64, hot ? 0.004 : 0.003, 6, true]} />
       <meshStandardMaterial color="#ffe0a0" emissive="#ffb846" emissiveIntensity={1.5} toneMapped={false} />
     </mesh>
   );
@@ -522,8 +522,8 @@ export function ChristmasRoom({
       <directionalLight position={[-1.1, 2.4, -2.4]} intensity={0.42} color="#b9d4f4" />
       <directionalLight
         position={[-1.2, 3.2, 2.2]}
-        intensity={1.12}
-        color="#ffdfb0"
+        intensity={1.32}
+        color="#ffe1b5"
         castShadow
         shadow-mapSize={mobile ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
@@ -537,7 +537,7 @@ export function ChristmasRoom({
         shadow-camera-bottom={-4}
       />
       <directionalLight position={[2.4, 1.5, -0.8]} intensity={0.22} color="#ffc49a" />
-      <pointLight position={[0.05, 1.35, 1.35]} intensity={0.78} color="#ffe4c4" distance={2.4} decay={2} />
+      <pointLight position={[0.05, 1.35, 1.35]} intensity={1.05} color="#ffe4c4" distance={2.4} decay={2} />
       <pointLight position={[WINDOW_VIEW.x, WINDOW_VIEW.y, -1.55]} intensity={0.38} color="#b7c8e4" distance={2.2} decay={2} />
       <Environment frames={1} resolution={256} environmentIntensity={0.42}>
         <Lightformer intensity={1.6} color="#ffd8b4" position={[1.8, 1.1, -1.2]} scale={[1.8, 1.1, 1]} />
@@ -558,7 +558,7 @@ export function ChristmasRoom({
         <circleGeometry args={[RUG.radius, 64]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <GiftCluster />
+      <group position={[0.09,0,0.17]}><GiftCluster /></group>
       {has("round-wooden-coffee-table.glb") && (
         <>
           <BunnyMug position={[1.24, 0.44, 1.56]} />
@@ -566,7 +566,7 @@ export function ChristmasRoom({
           <CandleLantern position={[1.34, 0.436, 1.29]} reduced={reduced} />
         </>
       )}
-      <group position={[-0.2, 0.0, 2.42]} rotation={[0, 0.6, 0]}>
+      <group position={[-0.95, 0.0, 2.05]} rotation={[0, 0.6, 0]}>
         <mesh position={[0, 0.025, 0]} castShadow>
           <boxGeometry args={[0.24, 0.045, 0.17]} />
           <meshStandardMaterial color="#6e4b34" roughness={0.72} />
@@ -654,7 +654,7 @@ export function ChristmasRoom({
         {mobile ? null : (
           <N8AO halfRes quality="medium" aoRadius={0.22} intensity={0.72} distanceFalloff={0.8} color="#2a1c16" />
         )}
-        <Bloom intensity={0.36} luminanceThreshold={0.86} luminanceSmoothing={0.28} mipmapBlur />
+        <Bloom intensity={0.52} luminanceThreshold={0.86} luminanceSmoothing={0.28} mipmapBlur />
         {mobile || reduced ? null : <DepthOfField focusDistance={0.09} focalLength={0.022} bokehScale={0.42} />}
         <HueSaturation hue={0.0} saturation={0.015} />
         <BrightnessContrast brightness={0.015} contrast={0.075} />

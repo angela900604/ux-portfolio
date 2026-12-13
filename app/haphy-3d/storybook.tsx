@@ -9,7 +9,6 @@ import {
 } from "@/app/content/haphy-living";
 import { BEYOND_PHOTOGRAPHY_GALLERY } from "@/app/content/beyond-design-gallery";
 
-const ABOUT_URL = "https://www.ycnangelayang.com/about";
 const LINKEDIN_URL = "https://www.linkedin.com/in/angelayangg/";
 const RESUME_URL = "/resume/AngelaYang_Resume.pdf";
 const PROFILE_SRC = "/about/profile-v2.png";
@@ -198,7 +197,7 @@ export function AngelasStorybook({
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState(1);
   const book = useRef<HTMLDivElement>(null);
-  const touchX = useRef(0);
+  const swipe = useRef<{x:number;y:number;id:number}|null>(null);
   const sound = useRef(soundOn);
   const skipSound = useRef(true);
   sound.current = soundOn;
@@ -220,10 +219,10 @@ export function AngelasStorybook({
   }, [index, reduced]);
 
   function turn(direction: number) {
+    setDir(direction);
     setIndex((current) => {
       const next = Math.min(CHAPTERS.length - 1, Math.max(0, current + direction));
       if (next === current) return current;
-      setDir(direction);
       return next;
     });
   }
@@ -264,17 +263,35 @@ export function AngelasStorybook({
         aria-modal="true"
         aria-labelledby="storybook-title"
         tabIndex={-1}
-        className="story-book"
-        onTouchStart={(event) => {
-          touchX.current = event.changedTouches[0]?.clientX ?? 0;
+        className="story-book relative select-none"
+        style={{touchAction:"pan-y"}}
+        onPointerDown={(event) => {
+          if(event.button !== 0 || (event.target as HTMLElement).closest("button,a")) return;
+          swipe.current={x:event.clientX,y:event.clientY,id:event.pointerId};
+          event.currentTarget.setPointerCapture(event.pointerId);
         }}
-        onTouchEnd={(event) => {
-          const dx = (event.changedTouches[0]?.clientX ?? 0) - touchX.current;
-          if (dx > 48) turn(-1);
-          if (dx < -48) turn(1);
+        onPointerCancel={()=>{swipe.current=null;}}
+        onPointerUp={(event)=>{
+          const start=swipe.current;swipe.current=null;
+          if(!start || start.id!==event.pointerId)return;
+          const dx=event.clientX-start.x,dy=event.clientY-start.y;
+          if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.25)turn(dx<0?1:-1);
         }}
       >
         <div className="story-spine" aria-hidden="true" />
+        <style>{`
+          .story-book .paper-corner {position:absolute;bottom:0;width:78px;height:78px;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:9px;color:#634326;filter:drop-shadow(0 2px 3px #56351e55);transition:transform .2s;}
+          .story-book .paper-corner:before {content:"";position:absolute;inset:0;background:linear-gradient(135deg,#d3b58a 0%,#fff4dc 48%,#e4cba3 50%,#b38a59 100%);clip-path:polygon(0 100%,100% 0,100% 100%);z-index:-1;}
+          .story-book .paper-corner.prev {left:0;transform:scaleX(-1);}
+          .story-book .paper-corner.prev span {transform:scaleX(-1);}
+          .story-book .paper-corner.next {right:0;}
+          .story-book .paper-corner:hover:not(:disabled){translate:0 -5px;}
+          .story-book .paper-corner:disabled{opacity:.25;cursor:default;}
+          .story-book .paper-corner:focus-visible{outline:2px solid #79512e;}
+          @media(max-width:640px){.story-book .paper-corner{width:54px;height:54px;font-size:12px;padding:5px;}}
+        `}</style>
+        <button type="button" className="paper-corner prev" aria-label="Previous page" disabled={index===0} onClick={()=>turn(-1)}><span>←</span></button>
+        <button type="button" className="paper-corner next" aria-label="Next page" disabled={index===CHAPTERS.length-1} onClick={()=>turn(1)}><span>→</span></button>
         <div className="flex min-h-0 flex-1 flex-col px-5 py-4 sm:px-8 sm:py-6">
           <div className="flex items-baseline justify-between gap-3 border-b border-[#b89a6e]/60 pb-3">
             <p id="storybook-title" className="font-serif text-[15px] italic text-[#8a6844]">
@@ -301,11 +318,8 @@ export function AngelasStorybook({
             </AnimatePresence>
           </div>
           <p className="mt-3 text-center text-xs text-[#795b3d]">Turn pages using the arrows, swipe, or use your keyboard&apos;s left and right arrow keys.</p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#d9c4a4] pt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#d9c4a4] px-8 pt-3">
             <div className="flex items-center gap-2">
-              <button type="button" className="story-page-turn" onClick={() => turn(-1)} disabled={index === 0}>
-                <span aria-hidden="true">←</span> Previous page
-              </button>
               <div className="flex gap-1.5 px-1" aria-label={`Chapter ${chapter.numeral} of 04`}>
                 {CHAPTERS.map((item, itemIndex) => (
                   <button
@@ -321,22 +335,11 @@ export function AngelasStorybook({
                   />
                 ))}
               </div>
-              <button
-                type="button"
-                className="story-page-turn next"
-                onClick={() => turn(1)}
-                disabled={index === CHAPTERS.length - 1}
-              >
-                Next page <span aria-hidden="true">→</span>
-              </button>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
-              <button type="button" className="story-link" onClick={onClose}>
-                Back to Room
+              <button type="button" className="rounded-full bg-[#70482b] px-4 py-2.5 font-semibold text-[#fff5e3] shadow-md hover:bg-[#51321e]" onClick={onClose}>
+                ← Back to Room
               </button>
-              <a className="story-link" href={ABOUT_URL} target="_blank" rel="noreferrer">
-                View full About page
-              </a>
               <a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noreferrer">
                 LinkedIn
               </a>

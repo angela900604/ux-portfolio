@@ -13,7 +13,7 @@ const PORTFOLIO_TAB = "ycnangela-portfolio";
 function wideShot(mobile: boolean): CameraShot {
   return mobile
     ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 46 }
-    : { position: [0.04, 1.92, 3.64], target: [-0.04, 0.78, 0.02], fov: 43 };
+    : { position: [0.04, 1.53, 3.15], target: [-0.04, 0.79, -0.12], fov: 47 };
 }
 const FRAME_SHOT: CameraShot = {
   position: [-0.68, 1.13, 1.65],

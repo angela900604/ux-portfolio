@@ -17,17 +17,17 @@ export const HAPHY_HOME = { x: 0.02, z: 0.48 };
 export const ABOUT_SPOT = { x: -0.66, z: 0.43 };
 export const WORK_SPOT = { x: 0.40, z: 0.94 };
 
-export const HAPHY_SCALE = 0.52 / 1.9;
+export const HAPHY_SCALE = 0.59 / 1.9;
 /** Rest pose faces the table and fireplace, about 40 degrees to the right of the camera. */
-export const HAPHY_YAW = 0.78;
+export const HAPHY_YAW = 0.28;
 
 export const PLACED = {
   bookshelf: { position: [-1.68, 0, 0.16] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number], scale: 1.78 / 1.904 },
   frame: { position: [-1.83, 0.88, 0.43] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number], scale: 0.24 / 1.906 },
-  tree: { position: [-0.78, 0, -1.12] as [number, number, number], rotation: [0, 0.15, 0] as [number, number, number], scale: 1.65 / 1.896 },
+  tree: { position: [-0.69, 0, -0.89] as [number, number, number], rotation: [0, 0.15, 0] as [number, number, number], scale: 1.65 / 1.896 },
   window: { position: [0.10, 0.44, -1.87] as [number, number, number], rotation: [0, 0, 0] as [number, number, number], scale: 1.35 / 1.666 },
-  fireplace: { position: [1.40, 0, -1.42] as [number, number, number], rotation: [0, -0.18, 0] as [number, number, number], scale: 1.45 / 1.554 },
-  chair: { position: [1.77, 0, 0.31] as [number, number, number], rotation: [0, -1.05, 0] as [number, number, number], scale: 1.10 / 1.656 },
+  fireplace: { position: [1.12, 0, -1.27] as [number, number, number], rotation: [0, -0.18, 0] as [number, number, number], scale: 1.45 / 1.554 },
+  chair: { position: [1.65, 0, 0.23] as [number, number, number], rotation: [0, -1.05, 0] as [number, number, number], scale: 1.10 / 1.656 },
   table: { position: [1.06, 0, 1.42] as [number, number, number], rotation: [0, 0.2, 0] as [number, number, number], scale: 0.44 / 0.882 },
   book: { position: [0.93, 0.44, 1.40] as [number, number, number], rotation: [0, 0.45, 0] as [number, number, number], scale: 0.3 / 1.905 },
 };
@@ -38,9 +38,9 @@ export const ABOUT_BOOK = { position: [-1.45, 0.88, 0.37] as [number, number, nu
 
 export const OBSTACLES: { x: number; z: number; r: number }[] = [
   { x: -1.68, z: 0.16, r: 0.58 },
-  { x: -0.78, z: -1.12, r: 0.49 },
-  { x: 1.40, z: -1.42, r: 0.72 },
-  { x: 1.77, z: 0.31, r: 0.63 },
+  { x: -0.69, z: -0.89, r: 0.49 },
+  { x: 1.12, z: -1.27, r: 0.72 },
+  { x: 1.65, z: 0.23, r: 0.63 },
   { x: 1.06, z: 1.42, r: 0.55 },
   { x: -0.82, z: -0.46, r: 0.28 },
 ];
