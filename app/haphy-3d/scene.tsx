@@ -243,7 +243,7 @@ function Fitted({
         event.stopPropagation();
         setHot(true);
         onHover?.(true);
-        document.body.style.cursor = onClick ? "pointer" : "auto";
+        document.body.style.cursor = "pointer";
       }}
       onPointerOut={() => {
         if (!onClick) return;
