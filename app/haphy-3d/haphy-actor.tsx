@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Box3, Bone, Group, Mesh, Quaternion, Vector3 } from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
-import { HAPHY_HOME, insideRug, pushOutOfObstacles } from "./layout-marks";
+import { HAPHY_HOME, HAPHY_SCALE, HAPHY_YAW, clampToRug, insideRug, pushOutOfObstacles } from "./layout-marks";
 
 const AXIS_X = new Vector3(1, 0, 0);
 const AXIS_Y = new Vector3(0, 1, 0);
@@ -31,11 +31,13 @@ export function HaphyActor({
   const body = useRef<Group>(null);
   const bones = useRef<Record<string, Bone>>({});
   const rest = useRef<Record<string, Quaternion>>({});
-  const pos = useRef({ ...HAPHY_HOME, yaw: 0.4 });
+  const pos = useRef({ ...HAPHY_HOME, yaw: HAPHY_YAW });
   const hop = useRef(0);
   const time = useRef(0);
   const arrived = useRef<Spot | null>(null);
   const bendQ = useRef(new Quaternion());
+  const idle = useRef({ mode: "sit" as "sit" | "look" | "sniff" | "settle", until: 1.4, look: 0.12 });
+  const mood = useRef({ look: 0, sniff: 0, settle: 0 });
 
   useLayoutEffect(() => {
     const found: Record<string, Bone> = {};
@@ -53,36 +55,24 @@ export function HaphyActor({
     });
     bones.current = found;
     rest.current = rests;
-    model.updateMatrixWorld(true);
-    const bounds = new Box3();
-    model.traverse((obj) => {
-      const mesh = obj as Mesh;
-      if (!mesh.isMesh || !mesh.geometry) return;
-      mesh.geometry.computeBoundingBox();
-      const geoBox = mesh.geometry.boundingBox;
-      if (!geoBox) return;
-      bounds.union(geoBox.clone().applyMatrix4(mesh.matrixWorld));
-    });
-    const measured = bounds.getSize(new Vector3()).y || 1;
-    // The rig deforms well beyond the bind-pose box, so the visual height needs a stronger scale.
-    const scale = 0.22;
+    const scale = HAPHY_SCALE;
+    model.position.set(0, 0, 0);
     model.scale.setScalar(scale);
+    const parent = model.parent;
+    parent?.remove(model);
+    model.updateMatrixWorld(true);
+    const fitted = new Box3().setFromObject(model);
+    const measured = fitted.getSize(new Vector3()).y || 1;
+    model.position.x -= (fitted.min.x + fitted.max.x) / 2;
+    model.position.z -= (fitted.min.z + fitted.max.z) / 2;
+    model.position.y -= fitted.min.y;
+    parent?.add(model);
     if (typeof window !== "undefined") {
       (window as Window & { __haphy?: { measured: number; scale: number } }).__haphy = {
         measured,
         scale,
       };
     }
-    model.updateMatrixWorld(true);
-    const fitted = new Box3();
-    model.traverse((obj) => {
-      const mesh = obj as Mesh;
-      if (!mesh.isMesh || !mesh.geometry?.boundingBox) return;
-      fitted.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
-    });
-    model.position.x -= (fitted.min.x + fitted.max.x) / 2;
-    model.position.z -= (fitted.min.z + fitted.max.z) / 2;
-    model.position.y -= fitted.min.y;
   }, [model]);
 
   useFrame((_, delta) => {
@@ -92,9 +82,17 @@ export function HaphyActor({
     const bodyGroup = body.current;
     if (!actorGroup || !bodyGroup) return;
 
+    if (!Number.isFinite(pos.current.x) || !Number.isFinite(pos.current.z)) {
+      pos.current.x = HAPHY_HOME.x;
+      pos.current.z = HAPHY_HOME.z;
+      hop.current = 0;
+    }
+
+    let moving = false;
     if (reduced && target) {
       pos.current.x = target.x;
       pos.current.z = target.z;
+      hop.current = 0;
       if (arrived.current !== target) {
         arrived.current = target;
         onArrive();
@@ -103,30 +101,40 @@ export function HaphyActor({
       const dx = target.x - pos.current.x;
       const dz = target.z - pos.current.z;
       const dist = Math.hypot(dx, dz);
-      if (dist < 0.05 && hop.current === 0) {
-        if (arrived.current !== target) {
+      if (dist < 0.045) {
+        hop.current = 0;
+        pos.current.x = target.x;
+        pos.current.z = target.z;
+        const goingHome = Math.hypot(target.x - HAPHY_HOME.x, target.z - HAPHY_HOME.z) < 0.02;
+        const restYaw = goingHome ? HAPHY_YAW : pos.current.yaw;
+        const yawGap = Math.atan2(Math.sin(restYaw - pos.current.yaw), Math.cos(restYaw - pos.current.yaw));
+        if (Math.abs(yawGap) > 0.08) {
+          pos.current.yaw += yawGap * Math.min(1, dt * 3);
+        } else if (arrived.current !== target) {
+          pos.current.yaw = restYaw;
           arrived.current = target;
           onArrive();
         }
       } else {
+        moving = true;
         const yaw = Math.atan2(dx, dz);
         const deltaYaw = Math.atan2(Math.sin(yaw - pos.current.yaw), Math.cos(yaw - pos.current.yaw));
-        pos.current.yaw += deltaYaw * Math.min(1, dt * 9);
-        if (Math.abs(deltaYaw) < 0.45 || hop.current > 0) {
-          hop.current += dt * 1.8;
-          const step = Math.min(dist, dt * 0.85);
+        const aligned = Math.abs(deltaYaw) < 0.22;
+        pos.current.yaw += deltaYaw * Math.min(1, dt * (aligned ? 5 : 3.2));
+        if (aligned || hop.current > 0.08) {
+          hop.current += dt * 0.9;
+          const push = hop.current > 0.22 && hop.current < 0.72 ? 1 : 0.08;
+          const ease = Math.min(1, dist / 0.32);
+          const step = Math.min(dist, dt * 0.62 * push * (0.35 + 0.65 * ease));
           let nextX = pos.current.x + (dx / dist) * step;
           let nextZ = pos.current.z + (dz / dist) * step;
           const pushed = pushOutOfObstacles(nextX, nextZ);
           nextX = pushed.x;
           nextZ = pushed.z;
           if (!insideRug(nextX, nextZ)) {
-            const rdx = nextX - 0.05;
-            const rdz = nextZ - 0.2;
-            const rd = Math.hypot(rdx, rdz) || 1;
-            const limit = 1.05;
-            nextX = 0.05 + (rdx / rd) * limit;
-            nextZ = 0.2 + (rdz / rd) * limit;
+            const clamped = clampToRug(nextX, nextZ);
+            nextX = clamped.x;
+            nextZ = clamped.z;
           }
           pos.current.x = nextX;
           pos.current.z = nextZ;
@@ -138,28 +146,70 @@ export function HaphyActor({
       arrived.current = null;
     }
 
-    const jump = hop.current > 0 ? Math.sin(Math.PI * hop.current) * 0.16 : 0;
-    const compression = hop.current > 0 ? Math.sin(2 * Math.PI * hop.current) * 0.03 : 0;
-    actorGroup.position.set(pos.current.x, 0, pos.current.z);
-    actorGroup.rotation.y = pos.current.yaw;
-    bodyGroup.position.y = jump;
-    const breath = reduced ? 0 : Math.sin(time.current * 2.2) * 0.008;
-    bodyGroup.scale.set(1 + compression, 1 - compression + breath, 1 + compression);
+    const now = time.current;
+    if (!moving && now > idle.current.until) {
+      const roll = Math.random();
+      const mode = roll < 0.34 ? "sit" : roll < 0.58 ? "look" : roll < 0.8 ? "sniff" : "settle";
+      idle.current = {
+        mode,
+        until: now + (mode === "settle" ? 2.8 + Math.random() * 1.6 : 1.5 + Math.random() * 2.4),
+        look: (Math.random() - 0.5) * 0.42,
+      };
+    }
+    const goalLook = !moving && idle.current.mode === "look" ? idle.current.look : 0;
+    const goalSniff = !moving && idle.current.mode === "sniff" ? 1 : 0;
+    const goalSettle = !moving && idle.current.mode === "settle" ? 1 : 0;
+    const blend = Math.min(1, dt * 2.4);
+    mood.current.look += (goalLook - mood.current.look) * blend;
+    mood.current.sniff += (goalSniff - mood.current.sniff) * blend;
+    mood.current.settle += (goalSettle - mood.current.settle) * blend;
 
-    const bend = (name: string, axis: Vector3, angle: number) => {
+    const t = hop.current;
+    const crouch = t > 0 && t < 0.24 ? Math.sin((t / 0.24) * Math.PI) : 0;
+    const reach = t > 0.16 && t < 0.62 ? Math.sin(((t - 0.16) / 0.46) * Math.PI) : 0;
+    const lift = t > 0.28 && t < 0.78 ? Math.sin(((t - 0.28) / 0.5) * Math.PI) : 0;
+    const land = t > 0.68 ? Math.sin(((t - 0.68) / 0.32) * Math.PI) : 0;
+    const breath = reduced || moving ? 0 : Math.sin(now * 1.7) * 0.035;
+    const sniff = reduced ? 0 : mood.current.sniff * Math.sin(now * 9.5) * 0.07;
+    const settle = reduced ? 0 : mood.current.settle;
+
+    actorGroup.position.set(pos.current.x, lift * 0.032, pos.current.z);
+    actorGroup.rotation.y = pos.current.yaw;
+    bodyGroup.position.y = 0;
+    bodyGroup.scale.set(1, 1, 1);
+
+    const pose = (name: string, rotX: number, rotY: number, rotZ: number) => {
       const bone = bones.current[name];
       const base = rest.current[name];
       if (!bone || !base) return;
       bone.quaternion.copy(base);
-      bendQ.current.setFromAxisAngle(axis, angle);
-      bone.quaternion.multiply(bendQ.current);
+      if (rotY) {
+        bendQ.current.setFromAxisAngle(AXIS_Y, rotY);
+        bone.quaternion.multiply(bendQ.current);
+      }
+      if (rotX) {
+        bendQ.current.setFromAxisAngle(AXIS_X, rotX);
+        bone.quaternion.multiply(bendQ.current);
+      }
+      if (rotZ) {
+        bendQ.current.setFromAxisAngle(AXIS_Z, rotZ);
+        bone.quaternion.multiply(bendQ.current);
+      }
     };
-    const look = reduced ? 0 : Math.sin(time.current * 0.9) * 0.025;
-    const ear = (reduced ? 0 : 0.025) * Math.sin(time.current * 2.5);
-    bend("Bone_001", AXIS_Y, look);
-    bend("Bone_010", AXIS_Z, ear + jump * 0.2);
-    bend("Bone_012", AXIS_Z, -ear - jump * 0.2);
-    bend("Bone_002", AXIS_X, jump * 0.12);
+
+    const ear = reduced ? 0 : Math.sin(now * 1.6) * 0.04 + Math.sin(now * 3.1) * 0.015;
+    pose("Bone_002", breath + crouch * 0.42 + settle * 0.22 - lift * 0.12, 0, 0);
+    pose("Bone_008", crouch * 0.35 + settle * 0.18 - lift * 0.1, 0, 0);
+    pose("Bone_007", crouch * 0.16, 0, 0);
+    pose("Bone_004", -reach * 0.35 + land * 0.12, 0, 0);
+    pose("Bone_006", -reach * 0.35 + land * 0.12, 0, 0);
+    pose("Bone_003", reach * 0.2, 0, 0);
+    pose("Bone_005", reach * 0.2, 0, 0);
+    pose("Bone_001", sniff - crouch * 0.22 + lift * 0.06 + settle * 0.04, reduced ? 0 : mood.current.look, 0);
+    pose("Bone_010", crouch * 0.12, 0, ear + lift * 0.22);
+    pose("Bone_012", crouch * 0.12, 0, -ear - lift * 0.22);
+    pose("Bone_009", 0, 0, ear * 0.7 + lift * 0.16);
+    pose("Bone_011", 0, 0, -ear * 0.7 - lift * 0.16);
   });
 
   return (

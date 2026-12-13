@@ -1,27 +1,32 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACESFilmicToneMapping } from "three";
-import { CASE_STUDY_NAV } from "@/app/case-studies/_components/CaseStudyPrevNext";
 import { ABOUT_SPOT, HAPHY_HOME, WORK_SPOT, insideRug } from "./layout-marks";
 import { CameraShot, ChristmasRoom } from "./scene";
+import { AngelasStorybook } from "./storybook";
 
-const WIDE: CameraShot = {
-  position: [0.15, 2.55, 6.4],
-  target: [0, 0.45, -0.7],
-};
+const PORTFOLIO_URL = "https://www.ycnangelayang.com/";
+const PORTFOLIO_TAB = "ycnangela-portfolio";
+
+function wideShot(mobile: boolean): CameraShot {
+  return mobile
+    ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 46 }
+    : { position: [0.18, 1.16, 2.58], target: [-0.12, 0.62, -0.08], fov: 40 };
+}
 const FRAME_SHOT: CameraShot = {
-  position: [-0.85, 1.28, 1.55],
-  target: [-1.72, 1.12, -0.05],
+  position: [-0.35, 1.16, 1.42],
+  target: [-1.02, 1.1, 0.55],
+  fov: 32,
 };
 const BOOK_SHOT: CameraShot = {
-  position: [0.55, 1.05, 2.35],
-  target: [1.12, 0.5, 1.08],
+  position: [0.45, 0.82, 2.05],
+  target: [1.05, 0.5, 1.28],
+  fov: 32,
 };
 
-type Panel = "about" | "work" | "info" | null;
+type Panel = "about" | "info" | null;
 type Phase = "idle" | "hop" | "zoom";
 
 function startCrackle() {
@@ -55,13 +60,20 @@ export default function Preview() {
   const [ready, setReady] = useState<string[]>([]);
   const [panel, setPanel] = useState<Panel>(null);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [shot, setShot] = useState<CameraShot>(WIDE);
+  const [shot, setShot] = useState<CameraShot>(wideShot(false));
   const [haphyTarget, setHaphyTarget] = useState<{ x: number; z: number } | null>(null);
   const [soundOn, setSoundOn] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [reduced, setReduced] = useState(false);
   const stopAudio = useRef<(() => void) | null>(null);
   const intent = useRef<"about" | "work" | "walk" | null>(null);
+  const workTab = useRef<Window | null>(null);
+  const workTimers = useRef<number[]>([]);
+  const [veil, setVeil] = useState(0);
+  const [bookGlow, setBookGlow] = useState(false);
+  const [portfolioPrompt, setPortfolioPrompt] = useState(false);
+  const mobileRef = useRef(mobile);
+  mobileRef.current = mobile;
   const busy = phase !== "idle";
 
   useEffect(() => {
@@ -99,19 +111,34 @@ export default function Preview() {
   }, []);
 
   useEffect(() => {
+    if (phase === "idle" && panel === null) setShot(wideShot(mobile));
+  }, [mobile, phase, panel]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       intent.current = null;
+      for (const timer of workTimers.current) window.clearTimeout(timer);
+      workTimers.current = [];
+      setVeil(0);
+      setBookGlow(false);
+      setPortfolioPrompt(false);
       setPanel(null);
-      setPhase("idle");
-      setShot(WIDE);
-      setHaphyTarget(null);
+      setShot(wideShot(mobile));
+      setHaphyTarget({ ...HAPHY_HOME });
+      setPhase("hop");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [mobile]);
 
-  useEffect(() => () => stopAudio.current?.(), []);
+  useEffect(
+    () => () => {
+      stopAudio.current?.();
+      for (const timer of workTimers.current) window.clearTimeout(timer);
+    },
+    [],
+  );
 
   const missing = useMemo(
     () =>
@@ -132,33 +159,101 @@ export default function Preview() {
     intent.current = null;
     setPanel(null);
     setPhase("idle");
-    setShot(WIDE);
+    setShot(wideShot(mobile));
     setHaphyTarget(reduced ? null : { ...HAPHY_HOME });
   }
 
-  function openNow(next: "about" | "work") {
+  function clearWorkTimers() {
+    for (const timer of workTimers.current) window.clearTimeout(timer);
+    workTimers.current = [];
+  }
+
+  function restoreRoom() {
+    setVeil(0);
+    setBookGlow(false);
+    setPortfolioPrompt(false);
+    setShot(wideShot(mobileRef.current));
+    setHaphyTarget({ ...HAPHY_HOME });
+    setPhase("hop");
+  }
+
+  function openPortfolioTab() {
+    const existing = workTab.current;
+    if (existing && !existing.closed) {
+      existing.focus();
+      return true;
+    }
+    const tab = window.open(PORTFOLIO_URL, PORTFOLIO_TAB);
+    if (!tab) return false;
+    workTab.current = tab;
+    return true;
+  }
+
+  function closeAndOpen() {
+    setVeil(1);
+    setBookGlow(true);
+    const fade = window.setTimeout(() => {
+      if (openPortfolioTab()) restoreRoom();
+      else setPortfolioPrompt(true);
+    }, 780);
+    workTimers.current.push(fade);
+  }
+
+  function openNow() {
     intent.current = null;
     setHaphyTarget(null);
     setPhase("idle");
-    setShot(next === "about" ? FRAME_SHOT : BOOK_SHOT);
-    setPanel(next);
+    setShot(FRAME_SHOT);
+    setPanel("about");
   }
 
-  function begin(next: "about" | "work") {
+  function beginAbout() {
     if (busy) return;
     if (reduced) {
-      openNow(next);
+      openNow();
       return;
     }
-    intent.current = next;
+    intent.current = "about";
     setPanel(null);
     setPhase("hop");
-    setHaphyTarget(next === "about" ? { ...ABOUT_SPOT } : { ...WORK_SPOT });
+    setHaphyTarget({ ...ABOUT_SPOT });
+  }
+
+  function beginWork() {
+    if (busy || veil > 0) return;
+    setPortfolioPrompt(false);
+    setPanel(null);
+    if (reduced) {
+      if (!openPortfolioTab()) setPortfolioPrompt(true);
+      return;
+    }
+    clearWorkTimers();
+    intent.current = "work";
+    setPhase("hop");
+    setHaphyTarget({ ...WORK_SPOT });
+    const safety = window.setTimeout(() => {
+      intent.current = null;
+      setPhase("zoom");
+      setShot(BOOK_SHOT);
+      setBookGlow(true);
+      closeAndOpen();
+    }, 5600);
+    workTimers.current.push(safety);
   }
 
   function onHaphyArrive() {
     const next = intent.current;
-    if (next !== "about" && next !== "work") {
+    if (next === "work") {
+      intent.current = null;
+      clearWorkTimers();
+      setPhase("zoom");
+      setShot(BOOK_SHOT);
+      setBookGlow(true);
+      const hold = window.setTimeout(() => closeAndOpen(), 1100);
+      workTimers.current.push(hold);
+      return;
+    }
+    if (next !== "about") {
       intent.current = null;
       setPhase("idle");
       setHaphyTarget(null);
@@ -166,9 +261,9 @@ export default function Preview() {
     }
     intent.current = null;
     setPhase("zoom");
-    setShot(next === "about" ? FRAME_SHOT : BOOK_SHOT);
+    setShot(FRAME_SHOT);
     window.setTimeout(() => {
-      setPanel(next);
+      setPanel("about");
       setPhase("idle");
       setHaphyTarget(null);
     }, 1400);
@@ -189,24 +284,149 @@ export default function Preview() {
     <div className="relative h-dvh w-screen">
       <style>{`
         .haphy-label {
-          border: 1px solid rgba(232, 196, 122, 0.85);
-          background: rgba(28, 18, 12, 0.72);
-          color: #f6edd8;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          border: 1px solid rgba(255, 248, 236, 0.9);
+          background: rgba(255, 246, 232, 0.94);
+          color: #5c4030;
           border-radius: 999px;
-          padding: 6px 12px;
+          padding: 7px 14px;
           font: 500 13px/1 Inter, sans-serif;
-          box-shadow: 0 0 18px rgba(232, 196, 122, 0.35);
+          text-decoration: none;
+          box-shadow: 0 8px 20px rgba(70, 36, 12, 0.18);
           cursor: pointer;
         }
         .haphy-label:hover, .haphy-label:focus-visible {
           outline: none;
-          box-shadow: 0 0 28px rgba(255, 214, 140, 0.85);
+          box-shadow: 0 0 0 2px #e8c47a, 0 0 22px rgba(232, 196, 122, 0.85);
+        }
+        .haphy-label-quiet {
+          opacity: 0;
+        }
+        .haphy-label-quiet:hover, .haphy-label-quiet:focus-visible {
+          opacity: 1;
+        }
+        .haphy-stage {
+          height: 100%;
+          transition: filter 0.9s ease;
+        }
+        .haphy-stage.is-reading {
+          filter: blur(7px);
+        }
+        .story-book {
+          display: flex;
+          width: min(920px, 100%);
+          height: min(640px, calc(100dvh - 2rem));
+          overflow: hidden;
+          border-radius: 2px 14px 14px 2px;
+          background:
+            radial-gradient(ellipse at 18% 0%, rgba(255, 252, 245, 0.7), transparent 42%),
+            radial-gradient(ellipse at 90% 100%, rgba(150, 104, 58, 0.08), transparent 46%),
+            #f3e6d0;
+          color: #3c2a1e;
+          box-shadow:
+            0 24px 60px rgba(28, 14, 8, 0.45),
+            inset 0 0 0 1px rgba(196, 163, 106, 0.45);
+          outline: none;
+        }
+        .story-spine {
+          width: 18px;
+          flex: none;
+          background: linear-gradient(90deg, #2c1a12 0%, #6a4632 46%, #3d291e 100%);
+          box-shadow: inset -6px 0 10px rgba(0, 0, 0, 0.28);
+        }
+        .story-title {
+          font-family: var(--font-serif), "Iowan Old Style", serif;
+          font-size: clamp(1.7rem, 3vw, 2.5rem);
+          font-weight: 500;
+          line-height: 1.05;
+          color: #3a2618;
+        }
+        .story-sub {
+          margin-top: 0.45rem;
+          font-family: var(--font-serif), "Iowan Old Style", serif;
+          font-style: italic;
+          font-size: 1.15rem;
+          color: #6d513c;
+        }
+        .story-body {
+          margin-top: 0.8rem;
+          max-width: 38rem;
+          font-size: 0.95rem;
+          line-height: 1.55;
+          color: #4a3426;
+        }
+        .story-photo {
+          overflow: hidden;
+          border: 8px solid #f7f1e4;
+          background: #efe4d2;
+          box-shadow: 0 8px 16px rgba(70, 42, 18, 0.16), 0 0 0 1px rgba(168, 124, 72, 0.35);
+        }
+        .story-photo img {
+          display: block;
+          width: 100%;
+          height: 180px;
+          object-fit: cover;
+        }
+        .story-photo img.is-compact {
+          height: 132px;
+        }
+        .story-photo img.is-contain {
+          height: auto;
+          max-height: 240px;
+          object-fit: contain;
+          background: #efe4d2;
+        }
+        .story-caption {
+          margin-top: 0.35rem;
+          font-family: "Snell Roundhand", "Segoe Script", "Apple Chancery", cursive;
+          font-size: 0.95rem;
+          color: #7a5a3c;
+        }
+        .story-nav, .story-link {
+          border: 0;
+          background: transparent;
+          padding: 0;
+          color: #6a4a32;
+          font: 500 12px/1.2 Inter, sans-serif;
+          text-decoration: underline;
+          text-decoration-style: dotted;
+          text-underline-offset: 3px;
+          cursor: pointer;
+        }
+        .story-nav:disabled {
+          opacity: 0.35;
+          cursor: default;
+        }
+        .story-nav:focus-visible, .story-link:focus-visible, .story-dot:focus-visible {
+          outline: 2px solid #c4a36a;
+          outline-offset: 3px;
+        }
+        .story-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 999px;
+          border: 1px solid #a48458;
+          background: transparent;
+          padding: 0;
+          cursor: pointer;
+        }
+        .story-dot.is-on {
+          background: #8a6844;
+        }
+        @media (max-width: 800px) {
+          .story-book { height: calc(100dvh - 1.25rem); }
+          .story-photo img.is-contain { max-height: 190px; }
+          .story-photo img.is-compact { height: 96px; }
         }
       `}</style>
+      <div className={panel === "about" ? "haphy-stage is-reading" : "haphy-stage"}>
       <Canvas
-        shadows
-        camera={{ position: WIDE.position, fov: 38 }}
-        gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        frameloop={panel === "about" ? "never" : "always"}
+        shadows="soft"
+        camera={{ position: [0.18, 1.16, 2.58], fov: 40, near: 0.08, far: 24 }}
+        gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
       >
         <ChristmasRoom
           ready={ready}
@@ -215,9 +435,10 @@ export default function Preview() {
           mobile={mobile}
           haphyTarget={haphyTarget}
           onHaphyArrive={onHaphyArrive}
-          onFrame={() => begin("about")}
-          onBook={() => begin("work")}
-          showLabels={!panel}
+          onFrame={beginAbout}
+          onBook={beginWork}
+          showLabels={!panel && veil === 0 && !portfolioPrompt}
+          emphasizeBook={bookGlow}
           onRug={(point) => {
             if (busy || panel) return;
             if (!insideRug(point.x, point.z)) return;
@@ -227,6 +448,7 @@ export default function Preview() {
           }}
         />
       </Canvas>
+      </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-end gap-2 p-4">
         <button
@@ -238,6 +460,7 @@ export default function Preview() {
         >
           {soundOn ? "♫" : "♪"}
         </button>
+        {panel !== "about" && (
         <button
           type="button"
           className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-black/35 text-sm"
@@ -246,16 +469,19 @@ export default function Preview() {
         >
           i
         </button>
+        )}
       </div>
 
+      {panel !== "about" && (
       <div className="absolute bottom-4 left-4 flex gap-2">
-        <button type="button" className="haphy-label" onClick={() => openNow("about")}>
+        <button type="button" className="haphy-label" onClick={beginAbout}>
           Open About
         </button>
-        <button type="button" className="haphy-label" onClick={() => openNow("work")}>
-          Open Work
-        </button>
+        <a className="haphy-label" href={PORTFOLIO_URL} target={PORTFOLIO_TAB} rel="noreferrer">
+          Portfolio site
+        </a>
       </div>
+      )}
 
       {missing.length > 0 && (
         <p className="absolute bottom-4 right-4 max-w-xs rounded-xl bg-black/55 px-3 py-2 text-xs text-zinc-300">
@@ -263,51 +489,42 @@ export default function Preview() {
         </p>
       )}
 
-      {panel && (
-        <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-[#1c140f]/92 p-6 text-zinc-100 shadow-2xl backdrop-blur-md sm:w-[420px]">
-          <button type="button" className="self-start text-sm text-amber-100/90" onClick={backToRoom}>
+      <div
+        className="absolute inset-0 bg-black transition-opacity duration-700"
+        style={{ opacity: portfolioPrompt ? 1 : veil, pointerEvents: veil > 0 || portfolioPrompt ? "auto" : "none" }}
+        aria-hidden={veil === 0 && !portfolioPrompt}
+      />
+      {portfolioPrompt && (
+        <div className="absolute inset-0 grid place-items-center px-6 text-center">
+          <div className="max-w-sm space-y-4">
+            <p className="text-sm text-[#f6efe4]">The portfolio is ready. Open it in a new tab, then come back to the room.</p>
+            <a
+              className="haphy-label"
+              href={PORTFOLIO_URL}
+              target={PORTFOLIO_TAB}
+              rel="noreferrer"
+              onClick={() => window.setTimeout(restoreRoom, 400)}
+            >
+              Open portfolio
+            </a>
+          </div>
+        </div>
+      )}
+
+      {panel === "about" && <AngelasStorybook soundOn={soundOn} onClose={backToRoom} />}
+      {panel === "info" && (
+        <div className="absolute right-4 top-16 w-[min(92vw,320px)] rounded-3xl bg-[#1c140f]/92 p-5 text-sm leading-relaxed text-zinc-200 shadow-2xl">
+          <button type="button" className="text-sm text-amber-100/90" onClick={backToRoom}>
             Back to Room
           </button>
-          {panel === "about" && (
-            <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-zinc-200">
-              <h2 className="font-serif text-3xl text-amber-50">About Me</h2>
-              <p>
-                I&apos;m a product and brand designer in Vancouver. I work on products end to end — and on brands that have to live in the real world: campaigns, print, and trade-show.
-              </p>
-              <p>
-                I run Haphy Living, my own pet-lifestyle brand, where I own identity, products, the shop, and customer care.
-              </p>
-              <Link href="/about" className="inline-block text-amber-200 underline decoration-dotted">
-                Full About page
-              </Link>
-            </div>
-          )}
-          {panel === "work" && (
-            <div className="mt-6">
-              <h2 className="font-serif text-3xl text-amber-50">My Work</h2>
-              <ul className="mt-5 space-y-2">
-                {CASE_STUDY_NAV.map((item) => (
-                  <li key={item.slug}>
-                    <Link
-                      href={`/case-studies/${item.slug}`}
-                      className="block rounded-xl border border-white/10 px-3 py-2 text-sm hover:border-amber-200/40"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {panel === "info" && (
-            <div className="mt-6 space-y-3 text-sm leading-relaxed text-zinc-300">
-              <h2 className="font-serif text-3xl text-amber-50">This room</h2>
-              <p>
-                A local 3D preview of the Christmas living room. The picture frame opens About, and the blue book opens the existing case studies. Sound starts only after you turn it on.
-              </p>
-            </div>
-          )}
-        </aside>
+          <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
+          <p className="mt-3">
+            The picture frame opens Angela&apos;s Storybook. The blue book walks Haphy to the table, closes to black, then opens ycnangelayang.com in a new tab. Page-turn sound plays only after you turn sound on.
+          </p>
+          <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target={PORTFOLIO_TAB} rel="noreferrer">
+            Open the portfolio in a new tab
+          </a>
+        </div>
       )}
     </div>
   );

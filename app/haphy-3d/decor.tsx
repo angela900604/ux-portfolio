@@ -1,7 +1,19 @@
 "use client";
 
-import { useMemo } from "react";
-import { CanvasTexture, CircleGeometry, RepeatWrapping, SRGBColorSpace } from "three";
+import { useTexture } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import {
+  BackSide,
+  CanvasTexture,
+  CircleGeometry,
+  DoubleSide,
+  LinearFilter,
+  Mesh,
+  NoColorSpace,
+  RepeatWrapping,
+  SRGBColorSpace,
+} from "three";
 import { RUG } from "./layout-marks";
 
 function woodTexture() {
@@ -10,20 +22,99 @@ function woodTexture() {
   canvas.height = 1024;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  ctx.fillStyle = "#8a5a32";
+  ctx.fillStyle = "#a56b3c";
   ctx.fillRect(0, 0, 1024, 1024);
-  for (let plank = 0; plank < 8; plank += 1) {
-    const y = plank * 128;
-    ctx.fillStyle = plank % 2 === 0 ? "#9a6438" : "#7c4e2c";
-    ctx.fillRect(0, y, 1024, 124);
-    ctx.strokeStyle = "rgba(40, 22, 10, 0.45)";
-    ctx.strokeRect(0, y, 1024, 124);
-    for (let i = 0; i < 18; i += 1) {
-      ctx.strokeStyle = `rgba(60, 32, 14, ${0.15 + Math.random() * 0.25})`;
+  for (let plank = 0; plank < 10; plank += 1) {
+    const y = plank * 102.4;
+    const tone = 118 + (plank % 3) * 14;
+    ctx.fillStyle = `rgb(${tone + 48}, ${tone - 8}, ${tone - 48})`;
+    ctx.fillRect(0, y, 1024, 98);
+    ctx.strokeStyle = "rgba(48, 26, 12, 0.55)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, y + 98);
+    ctx.lineTo(1024, y + 98);
+    ctx.stroke();
+    for (let i = 0; i < 14; i += 1) {
+      ctx.strokeStyle = `rgba(72, 36, 16, ${0.18 + (i % 4) * 0.06})`;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      const gy = y + 8 + Math.random() * 100;
+      const gy = y + 10 + i * 6;
       ctx.moveTo(0, gy);
-      ctx.bezierCurveTo(240, gy + 6, 640, gy - 8, 1024, gy + 2);
+      ctx.bezierCurveTo(280, gy + 4, 700, gy - 5, 1024, gy + 1);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(255, 220, 170, 0.08)";
+    ctx.fillRect(40 + (plank % 4) * 80, y + 18, 220, 8);
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(3, 3);
+  return texture;
+}
+
+function woodNormalMap() {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const image = ctx.createImageData(size, size);
+  const heightAt = (x: number, y: number) => {
+    const plank = (y / size) * 8;
+    const groove = Math.abs(Math.sin(plank * Math.PI)) * 0.22;
+    const grain = Math.sin(x * 0.22 + y * 0.04) * 0.05 + Math.sin(x * 0.07) * 0.03;
+    return groove + grain;
+  };
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const nx = (heightAt(x - 1, y) - heightAt(x + 1, y)) * 3.2;
+      const ny = (heightAt(x, y - 1) - heightAt(x, y + 1)) * 3.2;
+      const nz = 1;
+      const length = Math.hypot(nx, ny, nz);
+      const index = (y * size + x) * 4;
+      image.data[index] = (nx / length) * 127 + 128;
+      image.data[index + 1] = (ny / length) * 127 + 128;
+      image.data[index + 2] = (nz / length) * 127 + 128;
+      image.data[index + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = NoColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(3, 3);
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearFilter;
+  return texture;
+}
+
+function panelTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = "#8d5a38";
+  ctx.fillRect(0, 0, 512, 1024);
+  for (let board = 0; board < 6; board += 1) {
+    const x = board * 86;
+    const tone = 112 + (board % 2) * 16;
+    ctx.fillStyle = `rgb(${tone + 36}, ${tone - 6}, ${tone - 36})`;
+    ctx.fillRect(x + 3, 0, 80, 1024);
+    ctx.strokeStyle = "rgba(40, 20, 10, 0.4)";
+    ctx.strokeRect(x + 6, 40, 74, 420);
+    ctx.strokeRect(x + 6, 500, 74, 460);
+    for (let i = 0; i < 22; i += 1) {
+      ctx.strokeStyle = `rgba(70, 36, 16, ${0.12 + (i % 5) * 0.04})`;
+      ctx.beginPath();
+      const gx = x + 12 + (i % 3) * 8;
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx + 2, 1024);
       ctx.stroke();
     }
   }
@@ -31,7 +122,7 @@ function woodTexture() {
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
-  texture.repeat.set(2.2, 2.2);
+  texture.repeat.set(2.4, 1);
   return texture;
 }
 
@@ -41,18 +132,55 @@ function fiberTexture() {
   canvas.height = 512;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  ctx.fillStyle = "#f4ecdf";
+  ctx.fillStyle = "#f1e6d6";
   ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 4000; i += 1) {
-    const shade = 210 + Math.floor(Math.random() * 40);
-    ctx.fillStyle = `rgba(${shade}, ${shade - 12}, ${shade - 28}, 0.45)`;
-    ctx.fillRect(Math.random() * 512, Math.random() * 512, 1, 2 + Math.random() * 6);
+  for (let i = 0; i < 2200; i += 1) {
+    const shade = 220 + ((i * 19) % 24);
+    ctx.fillStyle = `rgba(${shade}, ${shade - 5}, ${shade - 16}, 0.16)`;
+    ctx.beginPath();
+    ctx.arc((i * 61) % 512, (i * 97) % 512, 1 + (i % 4), 0, Math.PI * 2);
+    ctx.fill();
   }
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
-  texture.repeat.set(3, 3);
+  texture.repeat.set(4, 4);
+  return texture;
+}
+
+function fiberNormal() {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const image = ctx.createImageData(size, size);
+  const heightAt = (x: number, y: number) => {
+    const nx = ((x % size) + size) % size;
+    const ny = ((y % size) + size) % size;
+    const cell = Math.sin(nx * 0.7) * Math.cos(ny * 0.55) + Math.sin(nx * 1.7 + ny * 0.4) * 0.4;
+    return cell * 0.5;
+  };
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const nx = (heightAt(x - 1, y) - heightAt(x + 1, y)) * 2.4;
+      const ny = (heightAt(x, y - 1) - heightAt(x, y + 1)) * 2.4;
+      const length = Math.hypot(nx, ny, 1);
+      const index = (y * size + x) * 4;
+      image.data[index] = (nx / length) * 127 + 128;
+      image.data[index + 1] = (ny / length) * 127 + 128;
+      image.data[index + 2] = (1 / length) * 127 + 128;
+      image.data[index + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = NoColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(6, 6);
   return texture;
 }
 
@@ -96,23 +224,37 @@ function portraitTexture() {
 
 export function RoomShell() {
   const wood = useMemo(() => woodTexture(), []);
+  const woodNormal = useMemo(() => woodNormalMap(), []);
+  const panels = useMemo(() => panelTexture(), []);
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[8, 8]} />
-        <meshStandardMaterial map={wood} color="#c48955" roughness={0.72} metalness={0.02} />
+        <planeGeometry args={[8, 8, 1, 1]} />
+        <meshStandardMaterial
+          map={wood}
+          normalMap={woodNormal}
+          normalScale={[0.45, 0.45]}
+          color="#c4a06a"
+          roughness={0.8}
+          metalness={0.02}
+          envMapIntensity={0.25}
+        />
       </mesh>
-      <mesh position={[-2.7, 1.35, 0]} receiveShadow>
-        <planeGeometry args={[6.2, 2.8]} />
-        <meshStandardMaterial color="#6a4632" roughness={0.9} />
+      <mesh position={[-2.45, 1.25, -0.15]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[4.6, 2.6]} />
+        <meshStandardMaterial map={panels} color="#c9a06a" roughness={0.78} envMapIntensity={0.28} />
       </mesh>
-      <mesh position={[0, 1.45, -2.35]} receiveShadow>
-        <planeGeometry args={[5.6, 3]} />
-        <meshStandardMaterial color="#7a5340" roughness={0.88} />
+      <mesh position={[0.1, 1.3, -2.15]} receiveShadow>
+        <planeGeometry args={[5.2, 2.7]} />
+        <meshStandardMaterial map={panels} color="#d2aa74" roughness={0.76} envMapIntensity={0.3} />
       </mesh>
-      <mesh position={[2.55, 1.35, -0.2]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
-        <planeGeometry args={[4.4, 2.8]} />
-        <meshStandardMaterial color="#5e3d2d" roughness={0.9} />
+      <mesh position={[2.55, 1.25, -0.2]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[4.2, 2.6]} />
+        <meshStandardMaterial map={panels} color="#c49862" roughness={0.78} envMapIntensity={0.28} />
+      </mesh>
+      <mesh position={[0.1, 0.08, -2.12]}>
+        <boxGeometry args={[5.15, 0.12, 0.06]} />
+        <meshStandardMaterial color="#6b4128" roughness={0.7} />
       </mesh>
     </group>
   );
@@ -120,33 +262,47 @@ export function RoomShell() {
 
 export function CreamRug() {
   const geometry = useMemo(() => {
-    const geo = new CircleGeometry(RUG.radius, 72);
+    const geo = new CircleGeometry(RUG.radius, 80);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i += 1) {
       const x = pos.getX(i);
       const y = pos.getY(i);
       const radius = Math.hypot(x, y) / RUG.radius;
-      const edge = Math.max(0, radius - 0.78);
-      const fluff = edge * (0.04 + Math.sin(i * 12.7) * 0.03 + Math.cos(i * 4.1) * 0.02);
-      pos.setZ(i, fluff);
-      if (radius > 0.9) {
-        pos.setX(i, x * (1 + Math.sin(i * 3.7) * 0.035));
-        pos.setY(i, y * (1 + Math.cos(i * 2.9) * 0.035));
-      }
+      const angle = Math.atan2(y, x);
+      const edge = radius > 0.9 ? (radius - 0.9) / 0.1 : 0;
+      const wobble = edge * (0.012 * Math.sin(angle * 5) + 0.006 * Math.sin(angle * 11 + 0.7));
+      const scale = 1 - wobble;
+      pos.setX(i, x * scale);
+      pos.setY(i, y * scale);
+      pos.setZ(i, 0.004 * (1 - edge));
     }
     geo.computeVertexNormals();
     return geo;
   }, []);
   const fiber = useMemo(() => fiberTexture(), []);
+  const pile = useMemo(() => fiberNormal(), []);
   return (
-    <mesh
-      geometry={geometry}
-      rotation={[-Math.PI / 2, 0, 0]}
-      position={[RUG.x, 0.025, RUG.z]}
-      receiveShadow
-    >
-      <meshStandardMaterial map={fiber} color="#f3eadc" roughness={0.94} metalness={0} />
-    </mesh>
+    <group>
+      <mesh position={[RUG.x, 0.01, RUG.z]} receiveShadow>
+        <cylinderGeometry args={[RUG.radius * 0.96, RUG.radius * 0.93, 0.016, 72]} />
+        <meshStandardMaterial color="#e4d5c2" roughness={1} />
+      </mesh>
+      <mesh
+        geometry={geometry}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[RUG.x, 0.02, RUG.z]}
+        receiveShadow
+      >
+        <meshStandardMaterial
+          map={fiber ?? undefined}
+          normalMap={pile ?? undefined}
+          normalScale={[0.28, 0.28]}
+          color="#f0e4d2"
+          roughness={1}
+          metalness={0}
+        />
+      </mesh>
+    </group>
   );
 }
 
@@ -178,13 +334,25 @@ function Gift({
         <boxGeometry args={[w + 0.01, h * 0.12, d + 0.01]} />
         <meshStandardMaterial color={ribbon} roughness={0.45} />
       </mesh>
-      <mesh position={[0, h + 0.04, 0]} rotation={[0.4, 0.2, 0.6]} castShadow>
-        <boxGeometry args={[0.16, 0.05, 0.09]} />
-        <meshStandardMaterial color={ribbon} roughness={0.4} />
+      <mesh position={[-0.04, h + 0.045, 0]} rotation={[0.15, 0.1, 0.55]} castShadow>
+        <torusGeometry args={[0.042, 0.011, 8, 16, Math.PI * 1.4]} />
+        <meshStandardMaterial color={ribbon} roughness={0.62} metalness={0.02} />
       </mesh>
-      <mesh position={[0.02, h + 0.05, 0.01]} rotation={[-0.3, -0.4, -0.7]} castShadow>
-        <boxGeometry args={[0.16, 0.05, 0.09]} />
-        <meshStandardMaterial color={ribbon} roughness={0.4} />
+      <mesh position={[0.04, h + 0.045, 0]} rotation={[0.1, -0.15, -0.5]} castShadow>
+        <torusGeometry args={[0.04, 0.011, 8, 16, Math.PI * 1.4]} />
+        <meshStandardMaterial color={ribbon} roughness={0.62} metalness={0.02} />
+      </mesh>
+      <mesh position={[0, h + 0.03, 0.01]} castShadow>
+        <sphereGeometry args={[0.016, 10, 8]} />
+        <meshStandardMaterial color={ribbon} roughness={0.55} />
+      </mesh>
+      <mesh position={[-0.035, h + 0.012, 0.03]} rotation={[0.7, 0.2, 0.9]} castShadow>
+        <boxGeometry args={[0.016, 0.07, 0.006]} />
+        <meshStandardMaterial color={ribbon} roughness={0.62} />
+      </mesh>
+      <mesh position={[0.038, h + 0.01, 0.025]} rotation={[0.55, -0.25, -0.75]} castShadow>
+        <boxGeometry args={[0.016, 0.062, 0.006]} />
+        <meshStandardMaterial color={ribbon} roughness={0.62} />
       </mesh>
     </group>
   );
@@ -193,57 +361,124 @@ function Gift({
 export function GiftCluster() {
   return (
     <group>
-      <Gift position={[-1.15, 0, -0.72]} size={[0.34, 0.28, 0.32]} color="#f0e2c8" ribbon="#8d1f2a" rotation={0.4} />
-      <Gift position={[-0.78, 0, -0.58]} size={[0.28, 0.22, 0.26]} color="#6e2a32" ribbon="#d7c39a" rotation={-0.5} />
-      <Gift position={[-1.02, 0, -0.95]} size={[0.3, 0.2, 0.24]} color="#2f4a34" ribbon="#c4a574" rotation={0.2} />
-      <Gift position={[-0.62, 0, -0.88]} size={[0.22, 0.16, 0.2]} color="#efe6d6" ribbon="#7a2430" rotation={1} />
+      <Gift position={[-1.18, 0, 0.12]} size={[0.28, 0.22, 0.26]} color="#f0e2c8" ribbon="#8d1f2a" rotation={0.4} />
+      <Gift position={[-0.82, 0, 0.22]} size={[0.22, 0.16, 0.2]} color="#6e2a32" ribbon="#d7c39a" rotation={-0.5} />
+      <Gift position={[-1.02, 0, -0.02]} size={[0.24, 0.16, 0.2]} color="#2f4a34" ribbon="#c4a574" rotation={0.2} />
     </group>
   );
 }
 
+function mugPrint() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = "#c45c34";
+  ctx.fillRect(0, 0, 512, 256);
+  ctx.fillStyle = "#f6efe4";
+  ctx.beginPath();
+  ctx.ellipse(256, 148, 52, 46, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(214, 78, 16, 42, -0.35, 0, Math.PI * 2);
+  ctx.ellipse(298, 78, 16, 42, 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#c45c34";
+  ctx.beginPath();
+  ctx.ellipse(256, 156, 18, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.offset.x = 0.25;
+  return texture;
+}
+
 export function BunnyMug({ position }: { position: [number, number, number] }) {
+  const print = useMemo(() => mugPrint(), []);
   return (
-    <group position={position}>
-      <mesh castShadow>
-        <cylinderGeometry args={[0.045, 0.04, 0.07, 24]} />
-        <meshStandardMaterial color="#c4552a" roughness={0.55} />
+    <group position={position} rotation={[0, -0.7, 0]}>
+      <mesh position={[0, 0.04, 0]} castShadow>
+        <cylinderGeometry args={[0.046, 0.042, 0.072, 32, 1, true]} />
+        <meshStandardMaterial map={print} color="#c45c34" roughness={0.42} side={DoubleSide} />
       </mesh>
-      <mesh position={[0.055, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <torusGeometry args={[0.028, 0.008, 10, 18, Math.PI]} />
-        <meshStandardMaterial color="#c4552a" roughness={0.55} />
+      <mesh position={[0, 0.042, 0]}>
+        <cylinderGeometry args={[0.038, 0.034, 0.06, 24, 1, true]} />
+        <meshStandardMaterial color="#8a3a22" roughness={0.62} side={BackSide} />
       </mesh>
-      <mesh position={[-0.012, 0.02, 0.041]}>
-        <sphereGeometry args={[0.01, 12, 12]} />
-        <meshStandardMaterial color="#f4efe8" />
+      <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.04, 24]} />
+        <meshStandardMaterial color="#7a321c" roughness={0.7} />
       </mesh>
-      <mesh position={[0.012, 0.02, 0.041]}>
-        <sphereGeometry args={[0.01, 12, 12]} />
-        <meshStandardMaterial color="#f4efe8" />
+      <mesh position={[0, 0.052, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.036, 24]} />
+        <meshStandardMaterial color="#6a341c" roughness={0.22} metalness={0.04} />
+      </mesh>
+      <mesh position={[0, 0.076, 0]}>
+        <torusGeometry args={[0.044, 0.006, 8, 28]} />
+        <meshStandardMaterial color="#d47242" roughness={0.38} />
+      </mesh>
+      <mesh position={[0.05, 0.042, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <torusGeometry args={[0.02, 0.006, 8, 18, Math.PI]} />
+        <meshStandardMaterial color="#c45c34" roughness={0.42} />
       </mesh>
     </group>
+  );
+}
+
+function LanternFlame() {
+  const flame = useRef<Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!flame.current) return;
+    const flicker = 0.85 + Math.sin(clock.elapsedTime * 14) * 0.12;
+    flame.current.scale.set(flicker, 0.9 + flicker * 0.2, flicker);
+  });
+  return (
+    <mesh ref={flame} position={[0, 0.078, 0]}>
+      <coneGeometry args={[0.008, 0.022, 8]} />
+      <meshBasicMaterial color="#ffb35a" transparent opacity={0.92} />
+    </mesh>
   );
 }
 
 export function CandleLantern({ position }: { position: [number, number, number] }) {
+  const posts: [number, number][] = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ];
   return (
-    <group position={position}>
-      <mesh position={[0, 0.02, 0]} castShadow>
-        <cylinderGeometry args={[0.045, 0.05, 0.02, 8]} />
-        <meshStandardMaterial color="#3c342c" metalness={0.6} roughness={0.4} />
+    <group position={position} scale={1.35}>
+      <mesh position={[0, 0.012, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.05, 0.056, 0.018, 8]} />
+        <meshStandardMaterial color="#8d6238" metalness={0.82} roughness={0.32} />
       </mesh>
-      <mesh position={[0, 0.11, 0]}>
-        <boxGeometry args={[0.07, 0.12, 0.07]} />
-        <meshStandardMaterial color="#d7a15a" metalness={0.7} roughness={0.35} transparent opacity={0.45} />
+      {posts.map(([x, z], index) => (
+        <mesh key={index} position={[x * 0.03, 0.09, z * 0.03]} castShadow>
+          <boxGeometry args={[0.008, 0.12, 0.008]} />
+          <meshStandardMaterial color="#a06e3e" metalness={0.8} roughness={0.34} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.09, 0]}>
+        <boxGeometry args={[0.052, 0.1, 0.052]} />
+        <meshPhysicalMaterial color="#fff6e8" transparent opacity={0.16} roughness={0.04} metalness={0} />
       </mesh>
-      <mesh position={[0, 0.11, 0]}>
-        <boxGeometry args={[0.075, 0.125, 0.075]} />
-        <meshStandardMaterial color="#6b5428" metalness={0.8} roughness={0.3} wireframe />
+      <mesh position={[0, 0.158, 0]} castShadow>
+        <cylinderGeometry args={[0.016, 0.046, 0.028, 8]} />
+        <meshStandardMaterial color="#8d6238" metalness={0.82} roughness={0.32} />
       </mesh>
-      <mesh position={[0, 0.1, 0]}>
-        <sphereGeometry args={[0.018, 10, 10]} />
-        <meshBasicMaterial color="#ffb15a" />
+      <mesh position={[0, 0.18, 0]} castShadow>
+        <sphereGeometry args={[0.01, 10, 10]} />
+        <meshStandardMaterial color="#a06e3e" metalness={0.8} roughness={0.3} />
       </mesh>
-      <pointLight position={[0, 0.12, 0]} color="#ffb15a" intensity={0.35} distance={1.4} decay={2} />
+      <mesh position={[0, 0.05, 0]} castShadow>
+        <cylinderGeometry args={[0.012, 0.014, 0.04, 12]} />
+        <meshStandardMaterial color="#f3ead6" roughness={0.72} />
+      </mesh>
+      <LanternFlame />
+      <pointLight position={[0, 0.09, 0]} color="#ffc48a" intensity={0.45} distance={1.3} decay={2} />
     </group>
   );
 }
@@ -259,7 +494,7 @@ export function PillarCandle({ position }: { position: [number, number, number] 
         <sphereGeometry args={[0.012, 8, 8]} />
         <meshBasicMaterial color="#ffcc77" />
       </mesh>
-      <pointLight position={[0, 0.14, 0]} color="#ffcc88" intensity={0.18} distance={0.8} decay={2} />
+      <pointLight position={[0, 0.14, 0]} color="#ffd2a2" intensity={0.42} distance={1.3} decay={2} />
     </group>
   );
 }
@@ -283,23 +518,66 @@ export function SnowGlobe({ position }: { position: [number, number, number] }) 
   );
 }
 
+export function WindowNight() {
+  const forest = useTexture("/haphy-3d/winter-forest.jpg");
+  return (
+    <mesh position={[-0.55, 0.9, -1.82]}>
+      <planeGeometry args={[0.7, 0.56]} />
+      <meshBasicMaterial map={forest} />
+    </mesh>
+  );
+}
+
 export function FramePortrait() {
   const map = useMemo(() => portraitTexture(), []);
   return (
-    <mesh position={[-1.72, 1.12, -0.02]} rotation={[0, Math.PI / 2, 0]}>
+    <mesh position={[-0.96, 1.16, 0.68]} rotation={[0, 0.55, 0]}>
       <planeGeometry args={[0.16, 0.18]} />
       <meshStandardMaterial map={map} roughness={0.6} />
     </mesh>
   );
 }
 
+function steamTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const gradient = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+  gradient.addColorStop(0, "rgba(255, 250, 244, 0.45)");
+  gradient.addColorStop(1, "rgba(255, 250, 244, 0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 64, 64);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 export function Steam({ position }: { position: [number, number, number] }) {
+  const map = useMemo(() => steamTexture(), []);
+  const puffs = useRef<Mesh[]>([]);
+  useFrame(({ clock }) => {
+    puffs.current.forEach((mesh, index) => {
+      if (!mesh) return;
+      const cycle = (clock.elapsedTime * 0.35 + index * 0.33) % 1;
+      mesh.position.y = 0.02 + cycle * 0.12;
+      mesh.position.x = Math.sin(cycle * 6 + index) * 0.008;
+      const material = mesh.material as { opacity: number };
+      material.opacity = (1 - cycle) * 0.22;
+    });
+  });
   return (
     <group position={position}>
-      {[0, 1, 2, 3].map((i) => (
-        <mesh key={i} position={[0, 0.04 + i * 0.035, 0]}>
-          <sphereGeometry args={[0.008 + i * 0.002, 8, 8]} />
-          <meshBasicMaterial color="#fff6ea" transparent opacity={0.28 - i * 0.05} depthWrite={false} />
+      {[0, 1, 2].map((index) => (
+        <mesh
+          key={index}
+          ref={(node) => {
+            puffs.current[index] = node as Mesh;
+          }}
+        >
+          <planeGeometry args={[0.03, 0.03]} />
+          <meshBasicMaterial map={map} transparent opacity={0.15} depthWrite={false} />
         </mesh>
       ))}
     </group>
