@@ -3,7 +3,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { Box3, Bone, Group, Mesh, Quaternion, Vector3 } from "three";
+import { Box3, Bone, Group, Mesh, Quaternion, SkinnedMesh, Vector3 } from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { HAPHY_HOME, HAPHY_SCALE, HAPHY_YAW, clampToRug, insideRug, pushOutOfObstacles } from "./layout-marks";
 
@@ -25,7 +25,46 @@ export function HaphyActor({
   onArrive: () => void;
 }) {
   const { scene } = useGLTF(url);
-  const model = useMemo(() => cloneSkinned(scene), [scene]);
+  const model = useMemo(() => {
+    const copy = cloneSkinned(scene);
+    // Sculpt the existing weighted paw vertices, preserving UVs, fur texture,
+    // skin weights and the original connected mesh. Do not attach fake feet.
+    copy.traverse((object) => {
+      const mesh = object as SkinnedMesh;
+      if (!mesh.isSkinnedMesh) return;
+      const geometry = mesh.geometry.clone();
+      const positions = geometry.getAttribute("position");
+      const joints = geometry.getAttribute("skinIndex");
+      const weights = geometry.getAttribute("skinWeight");
+      if (!positions || !joints || !weights) return;
+      const pawNames = ["Bone_003", "Bone_005"];
+      const indices = pawNames.map(name => mesh.skeleton.bones.findIndex(bone => bone.name === name));
+      const centers = [new Vector3(0.488, 0.102, 0.403), new Vector3(-0.199, 0.117, 0.575)];
+      const forward = new Vector3(0.24, 0, 0.97).normalize();
+      const p = new Vector3();
+      const delta = new Vector3();
+      for (let i = 0; i < positions.count; i++) {
+        p.fromBufferAttribute(positions, i);
+        const ids = [joints.getX(i), joints.getY(i), joints.getZ(i), joints.getW(i)];
+        const ws = [weights.getX(i), weights.getY(i), weights.getZ(i), weights.getW(i)];
+        for (let side = 0; side < 2; side++) {
+          if (indices[side] < 0) continue;
+          const w = ids.reduce((sum, id, k) => sum + (id === indices[side] ? ws[k] : 0), 0);
+          if (w <= 0.001) continue;
+          delta.copy(p).sub(centers[side]);
+          // Shorter, rounder toes, with the heel and contact plane preserved.
+          p.addScaledVector(forward, -0.20 * w * delta.dot(forward));
+        }
+        positions.setXYZ(i, p.x, p.y, p.z);
+      }
+      positions.needsUpdate = true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+      mesh.geometry = geometry;
+    });
+    return copy;
+  }, [scene]);
   const actor = useRef<Group>(null);
   const body = useRef<Group>(null);
   const bones = useRef<Record<string, Bone>>({});
@@ -224,10 +263,10 @@ export function HaphyActor({
     };
     // Both paws remain on the rug at rest. Lift/reach is synchronized with
     // the existing stride rather than swinging an unbound overlay.
-    foreleg("Bone_004", -0.065, -0.035+reach*0.045, 0.34+reach*0.055);
-    foreleg("Bone_006",  0.16, -0.035+reach*0.045, 0.29+reach*0.055);
-    foreleg("Bone_003", -0.025, -0.025, 0.18+reach*0.025);
-    foreleg("Bone_005",  0.06, -0.025, 0.195+reach*0.025);
+    foreleg("Bone_004", 0.015, 0.005+reach*0.035, 0.19+reach*0.045);
+    foreleg("Bone_006", 0.065, 0.005+reach*0.035, 0.17+reach*0.045);
+    foreleg("Bone_003", -0.015, 0, -0.035+reach*0.025);
+    foreleg("Bone_005", 0.015, 0, -0.025+reach*0.025);
     pose("Bone_001", -0.035+breath-crouch*0.06+lift*0.025,idleLook,0);
     pose("Bone_010",0,0,ear+lift*0.045);
     pose("Bone_012",0,0,-ear-lift*0.045);
