@@ -224,10 +224,10 @@ export function HaphyActor({
     };
     // Both paws remain on the rug at rest. Lift/reach is synchronized with
     // the existing stride rather than swinging an unbound overlay.
-    foreleg("Bone_004", -0.045+reach*0.018, reach*0.025, 0.245+reach*0.075);
-    foreleg("Bone_006",  0.135+reach*0.018, reach*0.025, 0.195+reach*0.075);
-    foreleg("Bone_003", -0.010, 0, 0.125+reach*0.035);
-    foreleg("Bone_005",  0.045, 0, 0.140+reach*0.035);
+    foreleg("Bone_004", -0.065, -0.035+reach*0.045, 0.34+reach*0.055);
+    foreleg("Bone_006",  0.16, -0.035+reach*0.045, 0.29+reach*0.055);
+    foreleg("Bone_003", -0.025, -0.025, 0.18+reach*0.025);
+    foreleg("Bone_005",  0.06, -0.025, 0.195+reach*0.025);
     pose("Bone_001", -0.035+breath-crouch*0.06+lift*0.025,idleLook,0);
     pose("Bone_010",0,0,ear+lift*0.045);
     pose("Bone_012",0,0,-ear-lift*0.045);
