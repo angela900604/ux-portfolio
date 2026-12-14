@@ -47,7 +47,7 @@ function soften(geometry:Mesh["geometry"],halfW:number,halfD:number){
 }
 
 function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number){
-  material.normalScale.set(.19,.19);
+  material.normalScale.set(.12,.12);
   material.metalness=0;material.roughness=.9;
   material.onBeforeCompile=shader=>{
     shader.uniforms.haphyHalfW={value:halfW};
@@ -65,7 +65,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       float eye=eg*(1.-smoothstep(.06,.24,lum));
       float warm=smoothstep(.045,.20,raw.r-raw.b);
       float grey=(1.-smoothstep(.36,.76,lum))*(1.-warm*.72);
-      vec3 lifted=mix(raw,sqrt(max(raw,vec3(0.))),.31);
+      vec3 lifted=mix(raw,sqrt(max(raw,vec3(0.))),.37);
       lifted*=mix(vec3(1.0,.985,.97),vec3(.91,1.025,1.19),grey);
       diffuseColor.rgb=mix(lifted,raw,eye*.98);
     `);
@@ -73,7 +73,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       roughnessFactor=mix(max(roughnessFactor,.68),.19,eye);
     `);
     shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
-      totalEmissiveRadiance+=diffuseColor.rgb*(.20*(1.-eye));
+      totalEmissiveRadiance+=diffuseColor.rgb*(.26*(1.-eye));
     `);
   };
   material.customProgramCacheKey=()=>"haphy-soft-fur-v3";
@@ -114,7 +114,8 @@ export function HaphyActor({url,reduced}:{url:string;reduced:boolean}){
         p.setXYZ(i,x,y,z);
       }
       p.needsUpdate=true;
-      geometry.computeVertexNormals();
+      // The GLB carries UV-seam-aware authored normals. Recomputing indexed normals
+      // across split UV vertices produces dark cracks in the fur, so retain them.
       const offsets=Array.from({length:6},()=>new Float32Array(p.count*3));
       const [breath,leftEar,rightEar,lookUp,lookSide,sniff]=offsets;
       for(let i=0;i<p.count;i++){
