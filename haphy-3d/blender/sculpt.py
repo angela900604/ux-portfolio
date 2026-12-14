@@ -129,8 +129,8 @@ sculpt('Body','Root',[((0,.11,.49),(.51,.56,.52)),((0,.29,.37),(.49,.43,.35))],1
 sculpt('Chest','Chest',[((0,-.24,.64),(.36,.36,.48)),((0,-.34,.62),(.30,.23,.32))],7500,.048)
 sculpt('Head','Head',[((0,-.19,1.25),(.48,.43,.42)),((0,-.38,1.15),(.39,.32,.31)),((-.13,-.53,1.12),(.20,.17,.16)),((.13,-.53,1.12),(.20,.17,.16))],12500,.028)
 for s,n in [(-1,'L'),(1,'R')]:
-    sculpt('Hind.'+n,'Hind.'+n',[((s*.40,.12,.36),(.24,.35,.33)),((s*.43,-.06,.115),(.18,.29,.115))],5500,.038)
-    sculpt('Fore.'+n,'Fore.'+n',[((s*.245,-.34,.42),(.115,.125,.285)),((s*.225,-.43,.115),(.125,.19,.115)),((s*.225,-.52,.10),(.125,.13,.10))],3300,.023,.016)
+    sculpt('Hind.'+n,'Hind.'+n,[((s*.40,.12,.36),(.24,.35,.33)),((s*.43,-.06,.115),(.18,.29,.115))],5500,.038)
+    sculpt('Fore.'+n,'Fore.'+n,[((s*.245,-.34,.42),(.115,.125,.285)),((s*.225,-.43,.115),(.125,.19,.115)),((s*.225,-.52,.10),(.125,.13,.10))],3300,.023,.016)
     # Long floppy lop ears: tapered, gently curved from the crown.
     rings=28;segments=32;vs=[];fs=[]
     for i in range(rings+1):
@@ -148,7 +148,7 @@ for s,n in [(-1,'L'),(1,'R')]:
     m=bpy.data.meshes.new('Ear.'+n);m.from_pydata(vs,[],fs);m.update()
     o=bpy.data.objects.new('Ear.'+n,m);bpy.context.collection.objects.link(o)
     # Correct normals after constructing the ear tube.
-    bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.object.select_all(action='DESELECT');bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT')
     color_mesh(o,'Ear.'+n);fuzz(o,'Ear.'+n,'Ear.'+n,5800,.033);bind(o,'Ear.'+n)
     # Slightly lateral dark eyes, inset in the head rather than stuck on top.

@@ -19,7 +19,8 @@ jobs:
       - name: Sculpt, rig, export and render
         run: |
           mkdir -p /tmp/haphy-sculpt
-          blender -b -t 4 -P haphy-3d/blender/sculpt.py -- /tmp/haphy-sculpt/haphy-rigged.glb
+          python3 -m py_compile haphy-3d/blender/sculpt.py
+          blender -b -t 4 --python-exit-code 1 -P haphy-3d/blender/sculpt.py -- /tmp/haphy-sculpt/haphy-rigged.glb
           python3 - <<'PY'
           import json, struct
           p='/tmp/haphy-sculpt/haphy-rigged.glb'
