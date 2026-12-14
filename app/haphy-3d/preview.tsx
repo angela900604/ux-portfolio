@@ -21,7 +21,7 @@ const FRAME_SHOT: CameraShot = {
 };
 
 type Panel = "about" | "info" | null;
-type Phase = "idle" | "zoom";
+type Phase = "idle" | "zoom" | "work";
 
 export default function Preview() {
   const [ready, setReady] = useState<string[]>([]);
@@ -33,6 +33,7 @@ export default function Preview() {
   const [reduced, setReduced] = useState(false);
   const journalPosition = useRef<[number,number,number]>(ABOUT_BOOK.position);
   const workTimers = useRef<number[]>([]);
+  const workPending = useRef(false);
   const [veil, setVeil] = useState(0);
   const [bookGlow, setBookGlow] = useState(false);
   const [portfolioPrompt, setPortfolioPrompt] = useState(false);
@@ -86,6 +87,7 @@ export default function Preview() {
       if (event.key !== "Escape") return;
       for (const timer of workTimers.current) window.clearTimeout(timer);
       workTimers.current = [];
+      workPending.current = false;
       setVeil(0);
       setBookGlow(false);
       setPortfolioPrompt(false);
@@ -131,6 +133,8 @@ export default function Preview() {
   }
 
   function restoreRoom() {
+    clearWorkTimers();
+    workPending.current = false;
     setVeil(0);
     setBookGlow(false);
     setPortfolioPrompt(false);
@@ -163,9 +167,29 @@ export default function Preview() {
   }
 
   function beginWork() {
-    if (busy || panel) return;
-    // Must run synchronously in the pointer gesture, not after a camera timer.
-    window.open(PORTFOLIO_URL,"_blank","noopener,noreferrer");
+    if (busy || panel || portfolioPrompt || workPending.current) return;
+    workPending.current = true;
+    clearWorkTimers();
+    setPhase("work");
+    setVeil(1);
+    // Open only once the room has faded to black. A short delay generally
+    // retains transient user activation; strict popup policies get a real link.
+    workTimers.current.push(window.setTimeout(() => {
+      let opened = false;
+      try {
+        const next = window.open("about:blank", "_blank");
+        if (next && !next.closed) {
+          next.opener = null;
+          next.location.replace(new URL(PORTFOLIO_URL, window.location.href).href);
+          opened = true;
+        }
+      } catch { /* The black-screen fallback is usable with popup blocking. */ }
+      if (!opened) {
+        setPortfolioPrompt(true);
+        return;
+      }
+      workTimers.current.push(window.setTimeout(restoreRoom, 250));
+    }, reduced ? 0 : 740));
   }
 
   function toggleSound() { setSoundOn(on=>!on); }
@@ -393,14 +417,14 @@ export default function Preview() {
       )}
 
       <div
-        className="absolute inset-0 bg-black transition-opacity duration-700"
+        className="absolute inset-0 z-40 bg-black transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
         style={{ opacity: portfolioPrompt ? 1 : veil, pointerEvents: veil > 0 || portfolioPrompt ? "auto" : "none" }}
         aria-hidden={veil === 0 && !portfolioPrompt}
       />
       {portfolioPrompt && (
-        <div className="absolute inset-0 grid place-items-center px-6 text-center">
+        <div className="absolute inset-0 z-50 grid place-items-center px-6 text-center">
           <div className="max-w-sm space-y-4">
-            <p className="text-sm text-[#f6efe4]">Your portfolio is ready. Continue to the selected work.</p>
+            <p className="text-sm text-[#f6efe4]">Open the portfolio in a new tab.</p>
             <a
               className="haphy-label"
               href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer"
@@ -408,6 +432,7 @@ export default function Preview() {
             >
               Open portfolio
             </a>
+            <button type="button" className="block mx-auto text-sm text-[#f6efe4] underline" onClick={restoreRoom}>Back to room</button>
           </div>
         </div>
       )}
@@ -420,7 +445,7 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents under the tree open the Haphy Living Etsy shop in a new tab. The blue book opens the portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the music control to open the YouTube player.
+            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents under the tree open the Haphy Living Etsy shop in a new tab. The blue book fades the room to black before opening the portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the music control to open the YouTube player.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
             Open the portfolio
