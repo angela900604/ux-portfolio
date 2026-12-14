@@ -273,13 +273,13 @@ function Fitted({
   const active = Boolean(onClick) && (hot || emphasize);
   useFrame((_,dt)=>{
     if(!onClick)return;
-    const amount=active?.16:.055;
+    const amount=active?.15:.075;
     model.traverse(obj=>{
       const mesh=obj as Mesh;
       if(!mesh.isMesh)return;
       for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
         if(!(m instanceof MeshStandardMaterial))continue;
-        m.emissive.set("#d9c5a9");
+        m.emissive.set("#e2d6c8");
         m.emissiveIntensity=reduced?amount:m.emissiveIntensity+(amount-m.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));
       }
     });
@@ -307,7 +307,7 @@ function Fitted({
     >
       <primitive object={model} />
       {tree && <FairyLights positions={fairyLights} reduced={reduced} />}
-      {onClick && <pointLight color="#fff0d7" intensity={active?.10:.035} distance={0.48} decay={2} position={[0,0.14,0.12]} />}
+      {onClick && <pointLight color="#fff0d7" intensity={active?.08:.03} distance={0.48} decay={2} position={[0,0.14,0.12]} />}
     </group>
   );
 }
@@ -559,7 +559,7 @@ export function ChristmasRoom({
         onPointerOver={event=>{if(!showLabels)return;event.stopPropagation();setGiftHot(true);document.body.style.cursor="pointer";}}
         onPointerOut={()=>{setGiftHot(false);document.body.style.cursor="auto";}}>
         <GiftCluster hot={giftHot&&showLabels} />
-        <pointLight position={[-0.65,.28,-.48]} color="#fff0d7" intensity={giftHot&&showLabels?.11:.045} distance={.65} decay={2}/>
+        <pointLight position={[-0.65,.28,-.48]} color="#fff0d7" intensity={giftHot&&showLabels?.08:.03} distance={.65} decay={2}/>
       </group>
       {has("round-wooden-coffee-table.glb") && (
         <>

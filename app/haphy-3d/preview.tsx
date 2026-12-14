@@ -19,11 +19,6 @@ const FRAME_SHOT: CameraShot = {
   target: [ABOUT_BOOK.position[0], ABOUT_BOOK.position[1]+0.12, ABOUT_BOOK.position[2]],
   fov: 32,
 };
-const BOOK_SHOT: CameraShot = {
-  position: [0.45, 0.82, 2.05],
-  target: [0.93, 0.50, 1.40],
-  fov: 32,
-};
 
 type Panel = "about" | "info" | null;
 type Phase = "idle" | "zoom";
@@ -171,24 +166,6 @@ export default function Preview() {
     setPhase("idle");
   }
 
-  function openPortfolio() {
-    try {
-      window.location.assign(PORTFOLIO_URL);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function closeAndOpen() {
-    setVeil(1);
-    setBookGlow(true);
-    const fade = window.setTimeout(() => {
-      if (!openPortfolio()) setPortfolioPrompt(true);
-    }, 780);
-    workTimers.current.push(fade);
-  }
-
   function openNow() {
     setPhase("idle");
     setShot(FRAME_SHOT);
@@ -209,18 +186,9 @@ export default function Preview() {
   }
 
   function beginWork() {
-    if (busy || veil > 0) return;
-    setPortfolioPrompt(false);
-    setPanel(null);
-    if (reduced) {
-      if (!openPortfolio()) setPortfolioPrompt(true);
-      return;
-    }
-    clearWorkTimers();
-    setPhase("zoom");
-    setShot(BOOK_SHOT);
-    setBookGlow(true);
-    workTimers.current.push(window.setTimeout(closeAndOpen, 1100));
+    if (busy || panel) return;
+    // Must run synchronously in the pointer gesture, not after a camera timer.
+    window.open(PORTFOLIO_URL,"_blank","noopener,noreferrer");
   }
 
   function toggleSound() {
@@ -434,7 +402,7 @@ export default function Preview() {
         <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
           About
         </button>
-        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL}>
+        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
           Skip to portfolio
         </a>
         <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href="https://www.etsy.com/shop/HaphyLiving" target="_blank" rel="noopener noreferrer">Shop ↗</a>
@@ -458,7 +426,7 @@ export default function Preview() {
             <p className="text-sm text-[#f6efe4]">Your portfolio is ready. Continue to the selected work.</p>
             <a
               className="haphy-label"
-              href={PORTFOLIO_URL}
+              href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer"
               onClick={() => window.setTimeout(restoreRoom, 400)}
             >
               Open portfolio
@@ -475,9 +443,9 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents under the tree open the Haphy Living Etsy shop in a new tab. The blue book brings the camera to the table, fades to black, then opens the portfolio. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Page-turn sound plays only after you turn sound on.
+            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents under the tree open the Haphy Living Etsy shop in a new tab. The blue book opens the portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Page-turn sound plays only after you turn sound on.
           </p>
-          <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL}>
+          <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
             Open the portfolio
           </a>
         </div>

@@ -397,7 +397,7 @@ function Gift({
     <group position={position} rotation={[0, rotation, 0]}>
       <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
-        <meshStandardMaterial color={color} roughness={0.78} emissive={color} emissiveIntensity={hot?.18:.075} />
+        <meshStandardMaterial color={color} roughness={0.78} emissive={color} emissiveIntensity={hot?.15:.075} />
       </mesh>
       <mesh position={[0, h / 2, 0]} castShadow>
         <boxGeometry args={[w * 0.12, h + 0.01, d + 0.01]} />
@@ -652,18 +652,18 @@ export function AboutScrapbook({hot,reduced}:{hot:boolean;reduced:boolean}) {
   const coverMesh=useRef<Mesh>(null);
   useFrame((_,dt)=>{
     const material=coverMesh.current?.material as import("three").MeshStandardMaterial|undefined;
-    if(material){const goal=hot?.16:.055;material.emissiveIntensity=reduced?goal:material.emissiveIntensity+(goal-material.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));}
+    if(material){const goal=hot?.15:.075;material.emissiveIntensity=reduced?goal:material.emissiveIntensity+(goal-material.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));}
   });
   return <group position={ABOUT_BOOK.position} rotation={ABOUT_BOOK.rotation}>
-    <group rotation={[-.07,0,-.045]} position={[0,.009,0]}>
+    <group position={[0,0,0]}>
       <mesh position={[0,.152,0]} castShadow receiveShadow><boxGeometry args={[.227,.294,.056]}/><meshStandardMaterial color="#e5d1af" roughness={.95}/></mesh>
       {Array.from({length:12},(_,i)=><mesh key={i} position={[.114,.025+i*.022,0]}><boxGeometry args={[.0015,.0012,.055]}/><meshStandardMaterial color="#ad967b" roughness={1}/></mesh>)}
       {[-1,1].map(side=><mesh key={side} position={[0,.155,side*.034]} castShadow><boxGeometry args={[.244,.310,.012]}/><meshStandardMaterial color="#70483b" roughness={.88}/></mesh>)}
       <mesh position={[-.120,.155,0]} castShadow><boxGeometry args={[.023,.310,.080]}/><meshStandardMaterial color="#533329" roughness={.82}/></mesh>
-      <mesh ref={coverMesh} position={[0,.155,.0405]}><planeGeometry args={[.242,.308]}/><meshStandardMaterial map={cover??undefined} roughness={.91} emissive="#d9c5a9" emissiveIntensity={.055}/></mesh>
-      <mesh position={[.055,.025,-.003]}><boxGeometry args={[.016,.047,.004]}/><meshStandardMaterial color="#9b514b" roughness={.9}/></mesh>
+      <mesh ref={coverMesh} position={[0,.155,.0405]}><planeGeometry args={[.242,.308]}/><meshStandardMaterial map={cover??undefined} roughness={.91} emissive="#e2d6c8" emissiveIntensity={.075}/></mesh>
+      <mesh position={[.055,.026,-.003]}><boxGeometry args={[.016,.047,.004]}/><meshStandardMaterial color="#9b514b" roughness={.9}/></mesh>
     </group>
-    <pointLight position={[0,.21,.16]} color="#fff0d7" intensity={hot?.095:.035} distance={.48} decay={2}/>
+    <pointLight position={[0,.21,.16]} color="#fff0d7" intensity={hot?.08:.03} distance={.48} decay={2}/>
   </group>;
 }
 function steamTexture() {

@@ -34,7 +34,8 @@ export const PLACED = {
 
 /** Glass opening. Snow lives behind this plane, outside the room. */
 export const WINDOW_VIEW = { x: -0.20, y: 1.10, z: -2.105, w: 0.73, h: 0.92 };
-export const ABOUT_BOOK = { position: PLACED.frame.position, rotation: PLACED.frame.rotation }; // Journal on the existing shelf.
+// The shelf top is y=.85+.042/2=.871. The upright journal sits flush on it, well inside the shelf depth.
+export const ABOUT_BOOK = { position: [-1.59,.871,.37] as [number,number,number], rotation: PLACED.bookshelf.rotation };
 
 export const OBSTACLES: { x: number; z: number; r: number }[] = [
   { x: -1.68, z: 0.16, r: 0.58 },
