@@ -2,9 +2,9 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Box3, BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
-import { HAPHY_HOME, HAPHY_YAW } from "./layout-marks";
+import { HAPHY_HOME, HAPHY_YAW, RUG, OBSTACLES } from "./layout-marks";
 
 const H=.59;
 const smooth=(a:number,b:number,x:number)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -18,36 +18,9 @@ const eyeRegion=(x:number,y:number,z:number)=>{
   return bell(x,cx,.108)*bell(y,.791,.068)*smooth(.39,.63,z);
 };
 
-// Soften only the high-frequency faceting. Limit each relaxation to 0.8 mm
-// in room units so the generated sculpt, UVs and silhouettes stay intact.
-function soften(geometry:Mesh["geometry"],halfW:number,halfD:number){
-  const p=geometry.getAttribute("position");
-  const index=geometry.getIndex();
-  if(!index)return;
-  const n=p.count, sums=new Float32Array(n*3), counts=new Uint32Array(n);
-  for(let pass=0;pass<2;pass++){
-    sums.fill(0);counts.fill(0);
-    function add(a:number,b:number){
-      sums[a*3]+=p.getX(b);sums[a*3+1]+=p.getY(b);sums[a*3+2]+=p.getZ(b);counts[a]++;
-    }
-    for(let i=0;i<index.count;i+=3){
-      const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
-      add(a,b);add(a,c);add(b,a);add(b,c);add(c,a);add(c,b);
-    }
-    for(let i=0;i<n;i++){
-      if(!counts[i])continue;
-      const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-      const mask=1-.92*eyeRegion(x/halfW,y/H,z/halfD);
-      const f=.50*mask, lim=.0008;
-      const offset=(v:number)=>Math.max(-lim,Math.min(lim,v*f));
-      p.setXYZ(i,x+offset(sums[i*3]/counts[i]-x),y+offset(sums[i*3+1]/counts[i]-y),z+offset(sums[i*3+2]/counts[i]-z));
-    }
-  }
-  p.needsUpdate=true;
-}
-
+// Keep the authored geometry intact: independently smoothing UV-split vertices opens visible seams.
 function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number){
-  material.normalScale.set(.12,.12);
+  material.normalScale.set(.24,.24);
   material.metalness=0;material.roughness=.9;
   material.onBeforeCompile=shader=>{
     shader.uniforms.haphyHalfW={value:halfW};
@@ -65,7 +38,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       float eye=eg*(1.-smoothstep(.06,.24,lum));
       float warm=smoothstep(.045,.20,raw.r-raw.b);
       float grey=(1.-smoothstep(.36,.76,lum))*(1.-warm*.72);
-      vec3 lifted=mix(raw,sqrt(max(raw,vec3(0.))),.37);
+      vec3 lifted=mix(raw,sqrt(max(raw,vec3(0.))),.19);
       lifted*=mix(vec3(1.0,.985,.97),vec3(.91,1.025,1.19),grey);
       diffuseColor.rgb=mix(lifted,raw,eye*.98);
     `);
@@ -73,15 +46,57 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       roughnessFactor=mix(max(roughnessFactor,.68),.19,eye);
     `);
     shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
-      totalEmissiveRadiance+=diffuseColor.rgb*(.26*(1.-eye));
+      totalEmissiveRadiance+=diffuseColor.rgb*(.12*(1.-eye));
     `);
   };
-  material.customProgramCacheKey=()=>"haphy-soft-fur-v3";
+  material.customProgramCacheKey=()=>"haphy-seam-safe-v5";
 }
 
-export function HaphyActor({url,reduced}:{url:string;reduced:boolean}){
+type Spot={x:number;z:number};
+type Hop={from:Spot;to:Spot;t:number;duration:number;distance:number};
+const BASE_Y=.047;
+const LIMIT=RUG.radius-.27;
+function safe(p:Spot){
+  return Math.hypot(p.x-RUG.x,p.z-RUG.z)<=LIMIT+.001 &&
+    OBSTACLES.every(o=>Math.hypot(p.x-o.x,p.z-o.z)>=o.r+.16);
+}
+function destination(p:Spot):Spot{
+  const dx=p.x-RUG.x,dz=p.z-RUG.z,d=Math.hypot(dx,dz);
+  const bounded=d>LIMIT?{x:RUG.x+dx*LIMIT/d,z:RUG.z+dz*LIMIT/d}:p;
+  if(safe(bounded))return bounded;
+  // Find the nearest reachable place inside the rug, away from furniture.
+  let best={...HAPHY_HOME},cost=Infinity;
+  for(let r=0;r<=LIMIT;r+=.045)for(let a=0;a<Math.PI*2;a+=.18){
+    const q={x:RUG.x+r*Math.cos(a),z:RUG.z+r*Math.sin(a)};
+    const score=Math.hypot(q.x-p.x,q.z-p.z);
+    if(score<cost&&safe(q)){best=q;cost=score;}
+  }
+  return best;
+}
+function segmentSafe(a:Spot,b:Spot){
+  for(let i=1;i<=5;i++){const t=i/5;if(!safe({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}))return false;}
+  return true;
+}
+function nextHop(from:Spot,to:Spot):Spot|null{
+  const dx=to.x-from.x,dz=to.z-from.z,dist=Math.hypot(dx,dz);
+  if(dist<.025)return null;
+  const heading=Math.atan2(dx,dz),step=Math.min(.24,dist);
+  for(const angle of [0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4]){
+    const p={x:from.x+Math.sin(heading+angle)*step,z:from.z+Math.cos(heading+angle)*step};
+    if(segmentSafe(from,p)&&Math.hypot(to.x-p.x,to.z-p.z)<dist-.005)return p;
+  }
+  return null;
+}
+export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;target:Spot|null}){
   const {scene}=useGLTF(url);
   const elapsed=useRef(0);
+  const actor=useRef<Group>(null);
+  const body=useRef<Group>(null);
+  const pos=useRef<Spot>({...HAPHY_HOME});
+  const yaw=useRef(HAPHY_YAW);
+  const hop=useRef<Hop|null>(null);
+  const lastTarget=useRef<Spot|null>(null);
+  const goal=useRef<Spot|null>(null);
   const prepared=useMemo(()=>{
     const source=scene.clone(true);source.updateMatrixWorld(true);
     const bounds=new Box3().setFromObject(source),size=bounds.getSize(new Vector3()),center=bounds.getCenter(new Vector3());
@@ -94,30 +109,10 @@ export function HaphyActor({url,reduced}:{url:string;reduced:boolean}){
       if(!(obj as Mesh).isMesh)return;
       const original=obj as Mesh,geometry=original.geometry.clone();
       geometry.applyMatrix4(new Matrix4().multiplyMatrices(normalize,original.matrixWorld));
-      soften(geometry,halfW,halfD);
       const p=geometry.getAttribute("position");
-      // Small proportional edits anchored to measured facial landmarks.
-      for(let i=0;i<p.count;i++){
-        let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-        const nx=x/halfW,ny=y/H,nz=z/halfD;
-        const front=smooth(.23,.65,nz);
-        const cheek=bell(Math.abs(nx+.05),.24,.24)*bell(ny,.662,.089)*front;
-        x+=(nx+.05)*.013*cheek;z+=.006*cheek;
-        const cx=nx<-.052?-.319:.213;
-        const eye=eyeRegion(nx,ny,nz);
-        x+=(nx-cx)*halfW*.22*eye;
-        y+=(ny-.791)*H*.17*eye;
-        z+=.0022*eye;
-        // Compact the visible front shins without moving the toes off the carpet.
-        const shin=bell(ny,.20,.13)*smooth(.40,.77,nz)*(1-smooth(.43,.63,Math.abs(nx)));
-        y-=.009*shin;
-        p.setXYZ(i,x,y,z);
-      }
-      p.needsUpdate=true;
-      // The GLB carries UV-seam-aware authored normals. Recomputing indexed normals
-      // across split UV vertices produces dark cracks in the fur, so retain them.
-      const offsets=Array.from({length:6},()=>new Float32Array(p.count*3));
-      const [breath,leftEar,rightEar,lookUp,lookSide,sniff]=offsets;
+      // Keep all coincident UV seam vertices at their authored positions.
+      const offsets=Array.from({length:9},()=>new Float32Array(p.count*3));
+      const [breath,leftEar,rightEar,lookUp,lookSide,sniff,crouchPose,reachPose,tuckPose]=offsets;
       for(let i=0;i<p.count;i++){
         const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=x/halfW,ny=y/H,nz=z/halfD;
         const j=i*3;
@@ -137,6 +132,13 @@ export function HaphyActor({url,reduced}:{url:string;reduced:boolean}){
         lookSide[j+2]=(dz*(Math.cos(b)-1)-x*Math.sin(b))*head;
         const nose=bell(nx,-.054,.17)*bell(ny,.735,.059)*smooth(.73,.94,nz);
         sniff[j]=.0007*nose;sniff[j+1]=.0032*nose;sniff[j+2]=.0015*nose;
+        // Continuous position-based masks keep UV duplicates together during each hop.
+        const frontLeg=(1-smooth(.19,.36,ny))*smooth(.27,.68,nz)*(1-smooth(.43,.69,Math.abs(nx)));
+        const rearLeg=(1-smooth(.18,.39,ny))*(1-smooth(-.23,.35,nz))*smooth(.18,.45,Math.abs(nx));
+        const torso=smooth(.12,.34,ny)*(1-smooth(.62,.86,ny));
+        crouchPose[j]=x*.045*torso;crouchPose[j+1]=-.028*torso;crouchPose[j+2]=-.009*torso;
+        reachPose[j+1]=.022*frontLeg;reachPose[j+2]=.072*frontLeg-.036*rearLeg;
+        tuckPose[j+1]=.057*rearLeg+.012*frontLeg;tuckPose[j+2]=.058*rearLeg-.019*frontLeg;
       }
       geometry.morphTargetsRelative=true;
       geometry.morphAttributes.position=offsets.map(v=>new BufferAttribute(v,3));
@@ -145,12 +147,11 @@ export function HaphyActor({url,reduced}:{url:string;reduced:boolean}){
         const copy=m.clone();if(copy instanceof MeshStandardMaterial)polishMaterial(copy,halfW,halfD);return copy;
       });
       const mesh=new Mesh(geometry,Array.isArray(original.material)?materials:materials[0]);
-      mesh.name=original.name;mesh.castShadow=true;mesh.receiveShadow=true;
+      mesh.name=original.name;mesh.castShadow=true;mesh.receiveShadow=false;
       mesh.updateMorphTargets();result.add(mesh);meshes.push(mesh);
     });
     return {model:result,meshes};
   },[scene]);
-  useEffect(()=>()=>{for(const mesh of prepared.meshes){mesh.geometry.dispose();for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material])m.dispose();}},[prepared]);
   useFrame((_,dt)=>{
     elapsed.current+=Math.min(dt,.10);
     const t=elapsed.current;
@@ -163,10 +164,47 @@ export function HaphyActor({url,reduced}:{url:string;reduced:boolean}){
     const side=.85*bump(cycle,23.0,4.8)-.78*bump(cycle,47.0,4.7);
     const sniffing=.23+.77*(bump(cycle,8.4,4.4)+bump(cycle,36,3.8));
     const nose=(.5+.5*Math.sin(t*15.5+.7*Math.sin(t*2.3)))*sniffing;
-    const weights=[b,left,right,up,side,nose];
+    if(target!==lastTarget.current){
+      lastTarget.current=target;goal.current=target?destination(target):null;
+    }
+    if(reduced&&goal.current){pos.current=goal.current;goal.current=null;hop.current=null;}
+    const delta=Math.min(dt,.05);
+    let stride=hop.current;
+    let crouch=0,reach=0,tuck=0,lift=0,pitch=0;
+    if(!reduced){
+      if(!stride&&goal.current){
+        const next=nextHop(pos.current,goal.current);
+        if(!next)goal.current=null;
+        else{
+          const desired=Math.atan2(next.x-pos.current.x,next.z-pos.current.z);
+          const diff=Math.atan2(Math.sin(desired-yaw.current),Math.cos(desired-yaw.current));
+          yaw.current+=diff*(1-Math.exp(-delta*11));
+          if(Math.abs(diff)<.12){
+            const distance=Math.hypot(next.x-pos.current.x,next.z-pos.current.z);
+            stride={from:{...pos.current},to:next,t:0,duration:.36+.22*Math.min(1,distance/.24),distance};
+            hop.current=stride;
+          }
+        }
+      }
+      if(stride){
+        stride.t=Math.min(1,stride.t+delta/stride.duration);
+        const p=stride.t,travel=smooth(.15,.89,p),flight=Math.max(0,Math.min(1,(p-.15)/.74));
+        const arc=4*flight*(1-flight);
+        pos.current={x:stride.from.x+(stride.to.x-stride.from.x)*travel,z:stride.from.z+(stride.to.z-stride.from.z)*travel};
+        lift=(.022+.046*Math.min(1,stride.distance/.24))*arc;
+        crouch=bump(p,0,.26)+.65*bump(p,.80,.20);
+        reach=bump(p,.15,.65);tuck=bump(p,.37,.56);
+        pitch=-.10*bump(p,.12,.48)+.075*bump(p,.63,.37);
+        if(p>=1){pos.current=stride.to;hop.current=null;}
+      }
+    }
+    if(actor.current){actor.current.position.set(pos.current.x,BASE_Y+lift,pos.current.z);actor.current.rotation.y=yaw.current;}
+    if(body.current)body.current.rotation.x=pitch;
+    const moving=Boolean(stride||goal.current);
+    const weights=[moving?0:b,moving?.32*reach:left,moving?.32*reach:right,moving?0:up,moving?0:side,moving?0:nose,crouch,reach,tuck];
     for(const mesh of prepared.meshes){const m=mesh.morphTargetInfluences;if(m)for(let i=0;i<weights.length;i++)m[i]=reduced?0:weights[i];}
   });
-  return <group position={[HAPHY_HOME.x,.047,HAPHY_HOME.z]} rotation={[0,HAPHY_YAW,0]}>
-    <primitive object={prepared.model}/>
+  return <group ref={actor} position={[HAPHY_HOME.x,BASE_Y,HAPHY_HOME.z]} rotation={[0,HAPHY_YAW,0]}>
+    <group ref={body}><primitive object={prepared.model}/></group>
   </group>;
 }

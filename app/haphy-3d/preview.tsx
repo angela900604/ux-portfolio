@@ -401,6 +401,7 @@ export default function Preview() {
           onFrame={beginAbout}
           onBook={beginWork}
           showLabels={!panel && veil === 0 && !portfolioPrompt}
+          allowHaphyMove={!busy && !panel && veil === 0 && !portfolioPrompt}
           emphasizeBook={bookGlow}
         />
       </Canvas>
@@ -473,7 +474,7 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The glowing portrait on the bookshelf opens Angela&apos;s Storybook. The blue book brings the camera to the table, fades to black, then opens the portfolio. Haphy stays seated and breathes gently. Page-turn sound plays only after you turn sound on.
+            The glowing portrait on the bookshelf opens Angela&apos;s Storybook. The blue book brings the camera to the table, fades to black, then opens the portfolio. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Page-turn sound plays only after you turn sound on.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL}>
             Open the portfolio

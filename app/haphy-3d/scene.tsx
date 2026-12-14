@@ -503,6 +503,7 @@ export function ChristmasRoom({
   onBook,
   showLabels,
   emphasizeBook,
+  allowHaphyMove,
 }: {
   ready: string[];
   shot: CameraShot;
@@ -512,9 +513,11 @@ export function ChristmasRoom({
   onBook: () => void;
   showLabels: boolean;
   emphasizeBook: boolean;
+  allowHaphyMove: boolean;
 }) {
   const has = (file: string) => ready.includes(file);
   const [frameHot, setFrameHot] = useState(false);
+  const [haphyTarget,setHaphyTarget]=useState<{x:number;z:number}|null>(null);
   return (
     <>
       <color attach="background" args={["#1b1614"]} />
@@ -552,6 +555,13 @@ export function ChristmasRoom({
       <RoomShell />
       {!mobile && <CinematicForeground />}
       <CreamRug mobile={mobile} />
+      <mesh rotation={[-Math.PI/2,0,0]} position={[RUG.x,.046,RUG.z]}
+        onClick={event=>{if(!allowHaphyMove)return;event.stopPropagation();setHaphyTarget({x:event.point.x,z:event.point.z});}}
+        onPointerOver={()=>{if(allowHaphyMove)document.body.style.cursor="pointer";}}
+        onPointerOut={()=>{document.body.style.cursor="auto";}}>
+        <circleGeometry args={[RUG.radius,64]}/>
+        <meshBasicMaterial transparent opacity={0} depthWrite={false}/>
+      </mesh>
       <group position={[-0.12,0,0.17]}><GiftCluster /></group>
       {has("round-wooden-coffee-table.glb") && (
         <>
@@ -622,6 +632,7 @@ export function ChristmasRoom({
       {has("haphy-meshy-seated.glb") && (
         <HaphyActor
           url="/haphy-3d/files/haphy-meshy-seated.glb?v=60d2169"
+          target={allowHaphyMove?haphyTarget:null}
           reduced={reduced}
         />
       )}
