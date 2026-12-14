@@ -7,6 +7,9 @@ import {
   BackSide,
   CanvasTexture,
   CircleGeometry,
+  CatmullRomCurve3,
+  TubeGeometry,
+  Vector3,
   DoubleSide,
   LinearFilter,
   Mesh,
@@ -125,36 +128,54 @@ function panelTexture() {
 function rugPattern(){
   const canvas=document.createElement("canvas");canvas.width=canvas.height=1024;
   const c=canvas.getContext("2d");if(!c)return null;
-  c.translate(512,512);c.fillStyle="#f4e4c9";c.fillRect(-512,-512,1024,1024);
-  c.strokeStyle="#8c3428";c.lineCap="round";
-  for(const [r,w] of [[459,6],[439,4]]){c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();}
-  const leaf=(x:number,y:number,angle:number,len:number,w:number)=>{
-    c.save();c.translate(x,y);c.rotate(angle);c.fillStyle="#65704a";c.beginPath();
-    c.moveTo(0,0);c.bezierCurveTo(len*.27,-w,len*.73,-w*.7,len,0);
-    c.bezierCurveTo(len*.72,w*.76,len*.26,w,0,0);c.fill();
-    c.strokeStyle="#88916a";c.lineWidth=1.4;c.beginPath();c.moveTo(1,0);c.lineTo(len*.91,0);c.stroke();c.restore();
+  c.translate(512,512);c.fillStyle="#f5e3c8";c.fillRect(-512,-512,1024,1024);
+  // Two fine wine-red embroidered rings with a generous ivory pile border.
+  c.lineCap="round";
+  for(const [r,w] of [[467,8],[448,5.5]]){
+    c.strokeStyle="#903a2b";c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();
+    c.strokeStyle="#b05a42";c.lineWidth=1.4;c.beginPath();c.arc(0,0,r-1.5,0,Math.PI*2);c.stroke();
+  }
+  let seed=87;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const needle=(x:number,y:number,angle:number,len:number,w:number)=>{
+    c.save();c.translate(x,y);c.rotate(angle);
+    c.fillStyle=rand()>.5?"#68744b":"#788355";c.beginPath();c.moveTo(0,0);
+    c.quadraticCurveTo(len*.40,-w,len,0);c.quadraticCurveTo(len*.40,w*.75,0,0);c.fill();
+    c.strokeStyle="#90966b";c.lineWidth=.85;c.beginPath();c.moveTo(1,0);c.lineTo(len*.86,0);c.stroke();c.restore();
+  };
+  const sprig=(sign:number)=>{
+    c.strokeStyle="#596641";c.lineWidth=3.5;c.beginPath();c.moveTo(0,0);
+    c.quadraticCurveTo(sign*54,-5,sign*109,14);c.stroke();
+    for(let j=0;j<7;j++){
+      const x=sign*(14+j*13),y=1+Math.pow(j/6,2)*12;
+      const len=28-j*1.9+rand()*3;
+      needle(x,y,sign>0?-.74:Math.PI+.74,len,4.8);
+      needle(x,y+1,sign>0?.83:Math.PI-.83,len*.87,4.3);
+      if(j%2===0)needle(x+sign*4,y,sign>0?-.37:Math.PI+.37,len*.72,3);
+    }
   };
   for(let k=0;k<8;k++){
-    const angle=-Math.PI/2+k*Math.PI/4;
-    if(k===4)continue; // bow at the front
-    c.save();c.rotate(angle+Math.PI/2);c.translate(0,-397);
-    for(const sign of [-1,1]){
-      c.strokeStyle="#606744";c.lineWidth=4;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(sign*54,-10,sign*105,6);c.stroke();
-      for(let j=0;j<4;j++){const x=sign*(17+j*22);leaf(x,-3,sign>0?-.68:Math.PI+.68,32-j*2,7);leaf(x,0,sign>0?.72:Math.PI-.72,29-j*2,6.5);}
-    }
-    for(const [x,y,r] of [[-11,0,8],[9,-8,8],[5,12,7]]){
-      c.fillStyle="#9b3427";c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.fillStyle="#b24b36";c.beginPath();c.arc(x-2,y-2,r*.40,0,Math.PI*2);c.fill();
+    if(k===4)continue;
+    c.save();c.rotate(k*Math.PI/4);c.translate(0,-404);
+    sprig(-1);sprig(1);
+    for(const [x,y,r] of [[-12,-5,9],[10,-10,9],[1,10,8.5],[15,7,6.2]]){
+      const g=c.createRadialGradient(x-2,y-3,0,x,y,r);g.addColorStop(0,"#b55c43");g.addColorStop(.65,"#9c3d2d");g.addColorStop(1,"#783025");
+      c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.88,.2,0,Math.PI*2);c.fill();
     }c.restore();
   }
-  // Embroidered velvet bow on the edge nearest the viewer.
-  c.save();c.translate(0,399);
-  c.fillStyle="#923325";c.strokeStyle="#70251e";c.lineWidth=2.7;
-  for(const s of [-1,1]){
-    c.save();c.scale(s,1);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(33,-37,94,-32,86,-5);c.bezierCurveTo(97,29,36,24,0,6);c.closePath();c.fill();c.stroke();
-    c.beginPath();c.moveTo(7,5);c.bezierCurveTo(32,19,47,39,64,57);c.lineTo(39,52);c.lineTo(28,65);c.bezierCurveTo(20,38,5,23,0,9);c.closePath();c.fill();c.stroke();
-    c.strokeStyle="#b05a43";c.lineWidth=2;c.beginPath();c.moveTo(8,1);c.quadraticCurveTo(49,-14,78,-11);c.stroke();c.restore();
+  // Front-facing bow, stitched into the pile with shaded folds and fishtail ends.
+  c.save();c.translate(0,403);
+  for(const sign of [-1,1]){
+    c.save();c.scale(sign,1);
+    const loop=c.createLinearGradient(0,-30,0,25);loop.addColorStop(0,"#a44836");loop.addColorStop(.36,"#8e3327");loop.addColorStop(.55,"#6c241d");loop.addColorStop(1,"#a34531");
+    c.fillStyle=loop;c.strokeStyle="#77281f";c.lineWidth=2.4;c.beginPath();c.moveTo(0,0);
+    c.bezierCurveTo(32,-35,91,-35,93,-12);c.bezierCurveTo(98,4,92,23,76,22);c.bezierCurveTo(46,22,20,10,0,6);c.closePath();c.fill();c.stroke();
+    c.fillStyle="#963c2b";c.beginPath();c.moveTo(5,5);c.bezierCurveTo(27,20,49,39,70,60);c.lineTo(45,53);c.lineTo(30,66);c.bezierCurveTo(22,39,7,22,0,9);c.closePath();c.fill();c.stroke();
+    c.strokeStyle="#bb6650";c.lineWidth=1.7;
+    for(let i=0;i<3;i++){c.beginPath();c.moveTo(9,2+i*2);c.bezierCurveTo(32,-13+i*6,64,-18+i*8,83,-12+i*9);c.stroke();}
+    c.beginPath();c.moveTo(13,14);c.quadraticCurveTo(28,29,48,50);c.stroke();c.restore();
   }
-  c.fillStyle="#a54130";c.beginPath();c.ellipse(0,3,12,15,.1,0,Math.PI*2);c.fill();c.stroke();c.restore();
+  c.fillStyle="#a44733";c.strokeStyle="#70271f";c.lineWidth=2;c.beginPath();c.ellipse(0,3,13,16,.08,0,Math.PI*2);c.fill();c.stroke();
+  c.strokeStyle="#c0775a";c.lineWidth=1.3;c.beginPath();c.moveTo(-4,-10);c.quadraticCurveTo(-7,2,-3,13);c.stroke();c.restore();
   return canvas;
 }
 
@@ -167,7 +188,7 @@ function fiberTexture(pattern:HTMLCanvasElement|null) {
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   for(let i=0;i<85000;i++){
     const x=random()*1024,y=random()*1024,angle=random()*Math.PI*2,len=1+random()*5;
-    ctx.strokeStyle=random()>.48?"rgba(255,249,232,.20)":"rgba(69,39,22,.12)";
+    ctx.strokeStyle=random()>.48?"rgba(255,249,232,.23)":"rgba(83,52,29,.095)";
     ctx.lineWidth=.5+random()*1.1;ctx.lineCap="round";
     ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+Math.cos(angle)*len,y+Math.sin(angle)*len,x+Math.cos(angle+.85)*len*.72,y+Math.sin(angle+.85)*len*.72);ctx.stroke();
   }
@@ -311,7 +332,9 @@ export function RoomShell() {
 }
 
 function RugPile({ mobile, pattern }: { mobile: boolean; pattern: HTMLCanvasElement|null }) {
-  const count = mobile ? 8500 : 32000;
+  const count = mobile ? 10500 : 36000;
+  // Rounded yarn loops instead of straight capsule-like bristles. Shared low-poly geometry.
+  const loop=useMemo(()=>new TubeGeometry(new CatmullRomCurve3([new Vector3(-.48,0,0),new Vector3(-.50,.52,.07),new Vector3(-.12,.96,.03),new Vector3(.36,.73,-.09),new Vector3(.49,.12,-.14)]),6,.17,4,false),[]);
   const tufts = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const mesh = tufts.current;
@@ -327,22 +350,24 @@ function RugPile({ mobile, pattern }: { mobile: boolean; pattern: HTMLCanvasElem
     const golden = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < count; i++) {
       const angle = i * golden + random() * 0.10;
-      const radius = RUG.radius * 0.984 * Math.sqrt((i + 0.5) / count);
-      const length = 0.015 + random() * 0.017;
-      const width = 0.0035 + random() * 0.004;
-      const yaw = random() * Math.PI * 2;
-      dummy.position.set(Math.cos(angle) * radius, 0.030 + random() * 0.009, Math.sin(angle) * radius);
-      dummy.rotation.set(0.54 + random() * 0.65, yaw, 0, "YXZ");
-      dummy.scale.set(width, length, width);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      // Give the outer rim more density and irregular fluffy overhang.
+      const fringe=i>=count*.88;
+      const radius=RUG.radius*(fringe?.95+random()*.045:.97*Math.sqrt((i+.5)/(count*.88)));
+      const length=.016+random()*.012+(fringe?.004:0);
+      const width=.008+random()*.005;
+      const yaw=random()*Math.PI*2;
       const px=Math.max(0,Math.min(1023,Math.floor(512+Math.cos(angle)*radius/RUG.radius*512)));
       const py=Math.max(0,Math.min(1023,Math.floor(512+Math.sin(angle)*radius/RUG.radius*512)));
       const offset=(py*1024+px)*4;
       if(pigment)color.setRGB(pigment[offset]/255,pigment[offset+1]/255,pigment[offset+2]/255,SRGBColorSpace);
       else color.set("#f4e4c9");
-      color.multiplyScalar(.84+random()*.25);
-      mesh.setColorAt(i, color);
+      const embroidery=color.r>color.g*1.4||color.g>color.b*1.4&&color.r<color.g*1.4;
+      color.multiplyScalar(.88+random()*.24);
+      dummy.position.set(Math.cos(angle)*radius,.024+random()*.005+(embroidery?.002:0),Math.sin(angle)*radius);
+      dummy.rotation.set(.18+random()*.58,yaw,(random()-.5)*.4,"YXZ");
+      dummy.scale.set(width,length,width);
+      dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+      mesh.setColorAt(i,color);
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -350,8 +375,8 @@ function RugPile({ mobile, pattern }: { mobile: boolean; pattern: HTMLCanvasElem
   }, [count,pattern]);
   return (
     <instancedMesh key={count} ref={tufts} args={[undefined, undefined, count]} position={[RUG.x, 0, RUG.z]} receiveShadow raycast={() => {}}>
-      <capsuleGeometry args={[0.5, 0.55, 2, 4]} />
-      <meshPhysicalMaterial color="#fffaf0" roughness={0.98} sheen={0.8} sheenColor="#f4e5d3" sheenRoughness={0.9} />
+      <primitive object={loop} attach="geometry" />
+      <meshPhysicalMaterial color="#fffaf3" roughness={0.98} sheen={0.55} sheenColor="#ddc9a8" sheenRoughness={0.95} />
     </instancedMesh>
   );
 }
@@ -393,8 +418,8 @@ export function CreamRug({ mobile = false }: { mobile?: boolean }) {
         <meshStandardMaterial
           map={fiber ?? undefined}
           normalMap={pile ?? undefined}
-          normalScale={[0.24, 0.24]}
-          color="#fff5e8"
+          normalScale={[0.18, 0.18]}
+          color="#fff9ef"
           roughness={1}
           metalness={0}
         />

@@ -115,10 +115,11 @@ export function AngelasStorybook({
   const [flip,setFlip]=useState<{from:number;to:number;direction:number}|null>(null);
   const flipping=useRef(false);
   const book = useRef<HTMLDivElement>(null);
+  const dialog=useRef<HTMLDivElement>(null);
   const pages=useRef<HTMLDivElement>(null);
   const [size,setSize]=useState({width:0,height:0});
   useLayoutEffect(()=>{const el=pages.current;if(!el)return;const update=()=>setSize({width:el.clientWidth/2,height:el.clientHeight});update();const observer=new ResizeObserver(update);observer.observe(el);return()=>observer.disconnect();},[]);
-  const swipe = useRef<{x:number;y:number;id:number}|null>(null);
+  const swipe = useRef<{x:number;y:number;id:number;direction:number}|null>(null);
   const sound = useRef(soundOn);
   sound.current = soundOn;
 
@@ -154,9 +155,9 @@ export function AngelasStorybook({
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
         turn(-1);
-      } else if (event.key === "Tab" && book.current) {
-        const items = [...book.current.querySelectorAll<HTMLElement>("button, a")].filter(
-          (item) => !item.hasAttribute("disabled"),
+      } else if (event.key === "Tab" && dialog.current) {
+        const items = [...dialog.current.querySelectorAll<HTMLElement>("button, a")].filter(
+          (item) => !item.hasAttribute("disabled") && !item.closest("[inert]"),
         );
         if (items.length === 0) return;
         const first = items[0];
@@ -175,19 +176,23 @@ export function AngelasStorybook({
   });
 
   return (
-    <div className="absolute inset-0 z-30 grid place-items-center bg-[#1a100c]/28 p-3 sm:p-6 cursor-pointer"
+    <div ref={dialog} role="dialog" aria-modal="true" aria-label="About Angela — photo journal"
+      className="absolute inset-0 z-30 grid place-items-center bg-[#1a100c]/28 p-3 sm:p-6 cursor-pointer"
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div
-        ref={book}
-        role="dialog"
-        aria-modal="true"
-        aria-label="About Angela — photo journal"
-        tabIndex={-1}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-end gap-2 p-4">
+        <button type="button" className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
+          aria-label={soundOn?"Mute audio":"Unmute audio"} aria-pressed={soundOn} onClick={onToggleSound}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>{soundOn?<><path d="M16 8a6 6 0 0 1 0 8"/><path d="M19 5a10 10 0 0 1 0 14"/></>:<path d="m16 9 5 6m0-6-5 6"/>}</svg>
+        </button>
+        <span aria-hidden="true" className="h-10 w-10 shrink-0"/>
+      </div>
+      <div ref={book} tabIndex={-1}
         className="story-book relative select-none cursor-auto"
         style={{touchAction:"pan-y"}}
         onPointerDown={(event) => {
           if(event.button !== 0 || (event.target as HTMLElement).closest("button,a")) return;
-          swipe.current={x:event.clientX,y:event.clientY,id:event.pointerId};
+          const direction=Number((event.target as HTMLElement).closest("[data-page-turn]")?.getAttribute("data-page-turn")??0);
+          swipe.current={x:event.clientX,y:event.clientY,id:event.pointerId,direction};
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
         onPointerCancel={()=>{swipe.current=null;}}
@@ -196,14 +201,16 @@ export function AngelasStorybook({
           if(!start || start.id!==event.pointerId)return;
           const dx=event.clientX-start.x,dy=event.clientY-start.y;
           if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.25)turn(dx<0?1:-1);
+          else if(Math.abs(dx)<10&&Math.abs(dy)<10&&start.direction)turn(start.direction);
         }}
       >
         <style>{`
-          .story-book {--paper:#f3e6d0;--edge:clamp(43px,5vw,75px);width:min(1060px,100%);border-radius:12px 12px 10px 10px;padding:8px;background:#714938;overflow:visible;}
+          .story-book {--paper:#f3e6d0;--edge:clamp(55px,6vw,96px);width:min(1060px,100%);border-radius:12px 12px 10px 10px;padding:8px;background:#714938;overflow:visible;}
           .journal-content{position:relative;display:flex;min-width:0;min-height:0;flex:1;flex-direction:column;background:var(--paper);border-radius:5px;}
           .journal-pages{position:relative;flex:1;min-height:0;perspective:1450px;perspective-origin:50% 46%;isolation:isolate;}
           .journal-sheet{position:absolute;top:0;bottom:0;width:50%;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--paper);padding:clamp(15px,3vw,40px);overflow:hidden;}
           .journal-sheet.left{left:0;padding-left:var(--edge);background:linear-gradient(90deg,#c6a77c24,transparent 7%,transparent 88%,#b4956d42 97%,#79573450),var(--paper);border-radius:5px 0 0 5px;}
+          .journal-sheet[data-page-turn]{cursor:pointer;}
           .journal-sheet.right{left:50%;padding-right:var(--edge);background:linear-gradient(90deg,#79573450,#b4956d35 3%,transparent 12%,transparent 94%,#c6a77c24),var(--paper);border-radius:0 5px 5px 0;}
           .journal-page-content{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;overflow:auto;scrollbar-width:thin;}
           .journal-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:center;}
@@ -231,24 +238,22 @@ export function AngelasStorybook({
           .journal-curl{position:absolute;top:0;right:0;width:32px;height:32px;transition:width .35s,height .35s;filter:drop-shadow(-3px 4px 3px #6b472548);}
           .journal-curl::before{content:"";position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 0);background:linear-gradient(140deg,#b79870,#f5e5c7 48%,#fff8e8 68%,#d5b98f);}
           .journal-page-edge.prev .journal-curl{left:0;right:auto;transform:scaleX(-1);}
-          .journal-page-edge:hover .journal-curl,.journal-page-edge:focus-visible .journal-curl{width:100%;height:82px;}
+          .journal-page-edge:hover .journal-curl,.journal-page-edge:focus-visible .journal-curl,.journal-pages:has(>.journal-sheet.left[data-page-turn]:hover) .prev .journal-curl,.journal-pages:has(>.journal-sheet.right[data-page-turn]:hover) .next .journal-curl{width:100%;height:82px;}
           .journal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 22px;border-top:1px solid #d9c4a4;background:var(--paper);border-radius:0 0 5px 5px;}
-          .journal-audio{display:inline-flex;align-items:center;gap:5px;border:1px solid #c7ab86;background:#ead9bf;color:#66482f;border-radius:20px;padding:5px 9px;font:500 12px/1.2 var(--font-sans),Arial,sans-serif;cursor:pointer;white-space:nowrap;}
-          .journal-audio:hover,.journal-audio:focus-visible{background:#dfc7a5;outline:1px solid #8c6545;outline-offset:2px;}
           .journal-counter{font:500 12px/1.4 var(--font-sans),Arial,sans-serif;letter-spacing:.09em;color:#80664b;font-variant-numeric:tabular-nums;}
-          @media(max-width:640px){.story-book{--edge:35px;padding:5px;}.journal-sheet{padding:10px;}.journal-sheet.left{padding-left:var(--edge);}.journal-sheet.right{padding-right:var(--edge);}.journal-content .story-body{font-size:12px;line-height:1.45;}.journal-content .story-title{font-size:1.3rem;}.journal-content .story-sub{font-size:12px;}.journal-edge-label{font-size:9px;}.journal-gallery{grid-template-columns:1fr;gap:5px;}.journal-content .story-photo img.is-compact{height:65px;}.journal-content .story-photo img.is-contain{max-height:42vh;}}
+          @media(max-width:640px){.story-book{--edge:44px;padding:5px;}.journal-sheet{padding:10px;}.journal-sheet.left{padding-left:var(--edge);}.journal-sheet.right{padding-right:var(--edge);}.journal-content .story-body{font-size:12px;line-height:1.45;}.journal-content .story-title{font-size:1.3rem;}.journal-content .story-sub{font-size:12px;}.journal-edge-label{font-size:9px;}.journal-gallery{grid-template-columns:1fr;gap:5px;}.journal-content .story-photo img.is-compact{height:65px;}.journal-content .story-photo img.is-contain{max-height:42vh;}}
           @media(prefers-reduced-motion:reduce){.journal-curl{transition:none;}}
         `}</style>
         <div className="journal-content">
           <div className="journal-pages" ref={pages}>
-            <div className="journal-sheet left" inert={!!flip}><div className="journal-page-content"><Page side="left" index={flip&&flip.direction<0?flip.to:index}/></div></div>
-            <div className="journal-sheet right" inert={!!flip}><div className="journal-page-content"><Page side="right" index={flip&&flip.direction>0?flip.to:index}/></div></div>
+            <div className="journal-sheet left" data-page-turn={index>0&&!flip?-1:undefined} inert={!!flip}><div className="journal-page-content"><Page side="left" index={flip&&flip.direction<0?flip.to:index}/></div></div>
+            <div className="journal-sheet right" data-page-turn={index<PAGE_COUNT-1&&!flip?1:undefined} inert={!!flip}><div className="journal-page-content"><Page side="right" index={flip&&flip.direction>0?flip.to:index}/></div></div>
             <div className="journal-binding" aria-hidden="true"/>
             {flip&&<SoftLeaf key={flip.from+":"+flip.to} {...flip} width={size.width} height={size.height} done={finishTurn}/>}
             <button type="button" className="journal-page-edge prev" aria-label="Previous page" disabled={index===0||!!flip} onClick={()=>turn(-1)}><span className="journal-curl" aria-hidden="true"/><span className="journal-edge-label">Previous page</span></button>
             <button type="button" className="journal-page-edge next" aria-label="Next page" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}><span className="journal-curl" aria-hidden="true"/><span className="journal-edge-label">Next page</span></button>
           </div>
-          <footer className="journal-footer"><button type="button" className="journal-audio" aria-label={soundOn?"Mute audio":"Unmute audio"} aria-pressed={soundOn} onClick={onToggleSound}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/>{soundOn?<><path d="M16 8a6 6 0 0 1 0 8"/><path d="M19 5a10 10 0 0 1 0 14"/></>:<path d="m16 9 5 6m0-6-5 6"/>}</svg><span>{soundOn?"Mute":"Unmute"}</span></button><span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span><div className="flex flex-wrap items-center gap-x-4 gap-y-1"><a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a><a className="story-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></div></footer>
+          <footer className="journal-footer"><span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span><div className="flex flex-wrap items-center gap-x-4 gap-y-1"><a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a><a className="story-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></div></footer>
         </div>
       </div>
     </div>
