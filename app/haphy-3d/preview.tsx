@@ -12,7 +12,7 @@ const PORTFOLIO_URL = "/portfolio";
 function wideShot(mobile: boolean): CameraShot {
   return mobile
     ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 46 }
-    : { position: [0.28, 1.86, 3.72], target: [-0.03, 0.58, -0.18], fov: 42 };
+    : { position: [0.22, 1.74, 3.55], target: [-0.03, 0.58, -0.18], fov: 42 };
 }
 const FRAME_SHOT: CameraShot = {
   position: [-0.68, 1.13, 1.65],
@@ -282,34 +282,27 @@ export default function Preview() {
     <div className="relative h-dvh w-screen">
       <style>{`
         .haphy-label {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          border: 1px solid #8b5b35;
-          background: #fff0d9;
-          color: #5c4030;
-          border-radius: 999px;
-          padding: 12px 20px;
-          white-space: nowrap;
-          width: max-content;
-          flex-shrink: 0;
-          font: 600 clamp(14px, 1.25vw, 19px)/1.15 Inter, sans-serif;
-          text-decoration: none;
-          box-shadow: 0 2px 8px #38221133;
-          transition: transform 160ms ease, box-shadow 160ms ease;
-          cursor: pointer;
+          display:inline-flex; align-items:center; justify-content:center; gap:8px;
+          border:1px solid #906d4f; background:#fff1dc; color:#563d2c;
+          border-radius:999px; padding:9px 17px; min-height:44px;
+          white-space:nowrap; width:max-content; flex-shrink:0;
+          font-family:var(--font-serif-display), Georgia, serif;
+          font-size:clamp(19px,1.5vw,23px); font-weight:500; line-height:1.05;
+          letter-spacing:0.012em; text-decoration:none;
+          box-shadow:0 3px 9px #38221124;
+          transition:transform 160ms ease,box-shadow 160ms ease,background 160ms ease;
+          cursor:pointer;
         }
-        .haphy-label:hover, .haphy-label:focus-visible {
-          outline: none;
-          transform: translateY(-2px);
-          box-shadow: 0 0 0 2px #e8c47a, 0 4px 12px #38221133;
+        .haphy-label svg { flex-shrink:0; width:18px; height:18px; }
+        .haphy-label:hover,.haphy-label.is-hot {
+          transform:translateY(-2px); background:#fff8e9; box-shadow:0 4px 12px #38221130;
         }
-        .haphy-label-quiet {
-          opacity: 1;
-        }
-        .haphy-label-quiet:hover, .haphy-label-quiet:focus-visible {
-          opacity: 1;
-        }
+        .haphy-label:focus-visible { outline:2px solid #e7bf82; outline-offset:3px; }
+        .haphy-room-control { color:#fae8cb; border-color:#f4d6a270; background:#2b1a10a6; }
+        .haphy-room-control:focus { outline:none; }
+        .haphy-room-control:focus-visible { outline:2px solid #efcb8c; outline-offset:3px; }
+        .haphy-room-link { font-family:var(--font-sans),sans-serif; font-size:12px; letter-spacing:0.01em; }
+        @media(prefers-reduced-motion:reduce){.haphy-label{transition:none;}}
         .haphy-stage {
           height: 100%;
           transition: filter 0.9s ease;
@@ -440,8 +433,8 @@ export default function Preview() {
       <Canvas
         frameloop={panel === "about" ? "never" : "always"}
         shadows="soft"
-        camera={{ position: [0.28, 1.86, 3.72], fov: 42, near: 0.08, far: 24 }}
-        gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.28 }}
+        camera={{ position: [0.22, 1.74, 3.55], fov: 42, near: 0.08, far: 24 }}
+        gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.17 }}
       >
         <ChristmasRoom
           ready={ready}
@@ -468,7 +461,7 @@ export default function Preview() {
       <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-end gap-2 p-4">
         <button
           type="button"
-          className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-black/35 text-sm"
+          className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
           aria-pressed={soundOn}
           aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
           onClick={toggleSound}
@@ -478,7 +471,7 @@ export default function Preview() {
         {panel !== "about" && (
         <button
           type="button"
-          className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-black/35 text-sm"
+          className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
           aria-label="About this room"
           onClick={() => setPanel(panel === "info" ? null : "info")}
         >
@@ -489,10 +482,10 @@ export default function Preview() {
 
       {panel !== "about" && (
       <div className="absolute bottom-4 left-4 flex items-center gap-3">
-        <button type="button" className="rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
+        <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
           About
         </button>
-        <a className="rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL}>
+        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL}>
           Skip to portfolio
         </a>
       </div>

@@ -264,9 +264,9 @@ export function RoomShell() {
           normalMap={woodNormal}
           normalScale={[0.36, 0.36]}
           color="#edc8a0"
-          roughness={0.31}
-          metalness={0.02}
-          envMapIntensity={0.72}
+          roughness={0.46}
+          metalness={0.01}
+          envMapIntensity={0.48}
         />
       </mesh>
       <mesh position={[-2.45, 1.25, -0.15]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
@@ -549,7 +549,7 @@ export function CandleLantern({ position, reduced = false }: { position: [number
         <meshStandardMaterial color="#f3ead6" roughness={0.72} />
       </mesh>
       <LanternFlame reduced={reduced} />
-      <pointLight position={[0, 0.09, 0]} color="#ffc48a" intensity={0.45} distance={1.3} decay={2} />
+      <pointLight position={[0, 0.09, 0]} color="#ffc48a" intensity={0.28} distance={1.3} decay={2} />
     </group>
   );
 }

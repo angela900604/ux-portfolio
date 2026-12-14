@@ -18,8 +18,8 @@ export const ABOUT_SPOT = { x: -0.66, z: 0.43 };
 export const WORK_SPOT = { x: 0.40, z: 0.94 };
 
 export const HAPHY_SCALE = 0.55 / 1.9;
-/** Rest pose faces the table and fireplace, about 40 degrees to the right of the camera. */
-export const HAPHY_YAW = 0.72;
+/** Rest pose faces the table and fireplace, about 26 degrees to the right of the camera. */
+export const HAPHY_YAW = 0.46;
 
 export const PLACED = {
   bookshelf: { position: [-1.68, 0, 0.16] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number], scale: 1.78 / 1.904 },
