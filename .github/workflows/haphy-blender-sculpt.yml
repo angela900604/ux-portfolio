@@ -15,7 +15,9 @@ jobs:
           ref: haphy-blender-sculpt
           fetch-depth: 1
       - name: Install Blender
-        run: sudo apt-get update -qq && sudo apt-get install -y blender
+        run: sudo apt-get update -qq && sudo apt-get install -y blender python3-numpy python3-pil
+      - name: Verify Blender Python dependencies
+        run: blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Sculpt, rig, export and render
         run: |
           mkdir -p /tmp/haphy-sculpt
