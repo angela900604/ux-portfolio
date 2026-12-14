@@ -16,8 +16,8 @@ const SHOP_DESTINATION:Destination={url:SHOP_URL,label:"Haphy Living"};
 
 function wideShot(mobile: boolean): CameraShot {
   return mobile
-    ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 46 }
-    : { position: [0.22, 1.74, 3.55], target: [-0.03, 0.58, -0.18], fov: 42 };
+    ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 44 }
+    : { position: [0.22, 1.74, 3.55], target: [-0.03, 0.58, -0.18], fov: 39 };
 }
 const FRAME_SHOT: CameraShot = {
   position: [-0.68, 1.13, 1.65],
@@ -91,7 +91,7 @@ export default function Preview() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || panel === "about") return; // The journal owns Escape while open.
       for (const timer of workTimers.current) window.clearTimeout(timer);
       workTimers.current = [];
       workPending.current = false;
@@ -104,7 +104,7 @@ export default function Preview() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mobile]);
+  }, [mobile, panel]);
 
   useEffect(
     () => () => {
@@ -129,6 +129,9 @@ export default function Preview() {
   );
 
   function backToRoom() {
+    clearWorkTimers();
+    workPending.current = false;
+    setVeil(0);
     setPanel(null);
     setPhase("idle");
     setShot(wideShot(mobile));
@@ -160,17 +163,27 @@ export default function Preview() {
   }
 
   function beginAbout() {
-    if (busy || panel === "about") return;
-    // Keep background music playing while the journal is open.
+    if (busy || panel === "about" || portfolioPrompt || workPending.current) return;
+    // Match the 700ms external-entry black fade, but reveal the journal in place.
+    // Keep the existing audio controller alive across the transition.
     if (reduced) { openNow(); return; }
     clearWorkTimers();
+    workPending.current = true;
     setPanel(null);
     setPhase("zoom");
     setShot(journalShot());
+    setVeil(1);
     workTimers.current.push(window.setTimeout(() => {
       setPanel("about");
-      setPhase("idle");
-    }, 1400));
+      // Let the journal mount behind the fully opaque veil before revealing it.
+      workTimers.current.push(window.setTimeout(() => {
+        setVeil(0);
+        workTimers.current.push(window.setTimeout(() => {
+          workPending.current = false;
+          setPhase("idle");
+        }, 720));
+      }, 60));
+    }, 780));
   }
 
   function beginExternal(destination:Destination) {
@@ -370,7 +383,7 @@ export default function Preview() {
       <Canvas
         frameloop={panel === "about" ? "never" : "always"}
         shadows="soft"
-        camera={{ position: [0.22, 1.74, 3.55], fov: 42, near: 0.08, far: 24 }}
+        camera={{ position: [0.22, 1.74, 3.55], fov: 39, near: 0.08, far: 24 }}
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.17 }}
       >
         <ChristmasRoom

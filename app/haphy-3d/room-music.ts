@@ -28,7 +28,7 @@ export function startRoomMusic(){
     }
   }
   reverb.buffer=ir;reverb.connect(wet);
-  const bus=ctx.createGain();bus.connect(dry);bus.connect(reverb);
+  const bus=ctx.createGain();bus.gain.value=1.38;bus.connect(dry);bus.connect(reverb);
   // Independent fireplace layer: low continuous ember noise and irregular
   // short wood pops. A long buffer avoids an obvious two-second repetition.
   const fireSeconds=37, fireLength=Math.floor(ctx.sampleRate*fireSeconds);
@@ -60,7 +60,7 @@ export function startRoomMusic(){
   const fire=ctx.createBufferSource();fire.buffer=fireBuffer;fire.loop=true;
   const fireHigh=ctx.createBiquadFilter();fireHigh.type="highpass";fireHigh.frequency.value=75;
   const fireLow=ctx.createBiquadFilter();fireLow.type="lowpass";fireLow.frequency.value=3100;
-  const fireGain=ctx.createGain();fireGain.gain.value=.32;
+  const fireGain=ctx.createGain();fireGain.gain.value=.18;
   fire.connect(fireHigh);fireHigh.connect(fireLow);fireLow.connect(fireGain);fireGain.connect(master);
   let fireStarted=false;
   let stopped=false,bar=0,next=ctx.currentTime+.12;
