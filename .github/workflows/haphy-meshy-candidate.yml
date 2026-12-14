@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: haphy-3d
-      - name: Generate exactly one candidate, estimated 35 Meshy credits
+      - name: Recover existing candidate without additional credits
         env:
           MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
         run: |
@@ -56,31 +56,10 @@ jobs:
             if (!response.ok) throw new Error('Meshy HTTP ' + response.status + ' for ' + route);
             return response.json();
           }
-          const balance = await request('/balance');
-          if (!Number.isFinite(balance.balance) || balance.balance < 35)
-            throw new Error('Unable to confirm at least 35 available credits; no request submitted.');
-          const input = {
-            image_url: 'data:' + mime + ';base64,' + bytes.toString('base64'),
-            ai_model: 'meshy-7.5',
-            geometry_resolution: '2k',
-            should_texture: true,
-            texture_model: 'meshy-7',
-            texture_resolution: '4k',
-            enable_pbr: true,
-            should_remesh: true,
-            target_polycount: 180000,
-            topology: 'triangle',
-            image_enhancement: false,
-            multi_view_thumbnails: true,
-            thumbnail_resolution: 1024,
-            target_formats: ['glb'],
-            add_low_poly: false
-          };
-          // Exactly one POST. Never retry a generation automatically.
-          const created = await request('/image-to-3d', { method: 'POST', body: JSON.stringify(input) });
-          const id = created.id ?? created.result;
-          if (typeof id !== 'string' || !/^[a-z0-9-]+$/i.test(id)) throw new Error('No valid task ID returned. Do not resubmit.');
-          console.log('Meshy task ID:', id);
+          // Recovery only: retrieve the already completed task. No POST or credit spend.
+          const id = '01a275eb-8870-7351-8749-e93f3d406d30';
+          const input = {ai_model:'meshy-7.5',texture_resolution:'4k'};
+          console.log('Recovering existing Meshy task:', id);
           let task;
           const deadline = Date.now() + 20 * 60 * 1000;
           while (Date.now() < deadline) {
@@ -118,6 +97,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add haphy-3d/character/haphy-meshy-*
+          git add -f haphy-3d/character/haphy-meshy-*
           git commit -m "Add Meshy seated Haphy candidate for visual review"
           git push origin HEAD:haphy-3d
