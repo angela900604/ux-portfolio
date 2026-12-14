@@ -3,7 +3,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { Box3, BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
 import { HAPHY_HOME, HAPHY_YAW, RUG, OBSTACLES } from "./layout-marks";
 
 const H=.59;
@@ -25,9 +25,9 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
   material.onBeforeCompile=shader=>{
     shader.uniforms.haphyHalfW={value:halfW};
     shader.uniforms.haphyHalfD={value:halfD};
-    shader.vertexShader="varying vec3 vHaphyLocal;\n"+shader.vertexShader;
-    shader.vertexShader=shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvHaphyLocal=position;");
-    shader.fragmentShader="varying vec3 vHaphyLocal;\nuniform float haphyHalfW;\nuniform float haphyHalfD;\n"+shader.fragmentShader;
+    shader.vertexShader="attribute float haphyRump;\nvarying float vHaphyRump;\nvarying vec3 vHaphyLocal;\n"+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvHaphyLocal=position;\nvHaphyRump=haphyRump;");
+    shader.fragmentShader="varying float vHaphyRump;\nvarying vec3 vHaphyLocal;\nuniform float haphyHalfW;\nuniform float haphyHalfD;\n"+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
       vec3 hp=vec3(vHaphyLocal.x/haphyHalfW,vHaphyLocal.y/0.59,vHaphyLocal.z/haphyHalfD);
       float ec=hp.x<-.052?-.319:.213;
@@ -40,7 +40,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       float grey=(1.-smoothstep(.36,.76,lum))*(1.-warm*.72);
       vec3 lifted=mix(raw,sqrt(max(raw,vec3(0.))),.19);
       lifted*=mix(vec3(1.0,.985,.97),vec3(.91,1.025,1.19),grey);
-      diffuseColor.rgb=mix(lifted,raw,eye*.98);
+      diffuseColor.rgb=mix(lifted,raw,eye*.98);\n      vec3 rumpGrey=vec3(.205,.208,.238)*(.78+.42*lum);\n      diffuseColor.rgb=mix(diffuseColor.rgb,rumpGrey,vHaphyRump*.92);
     `);
     shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
       roughnessFactor=mix(max(roughnessFactor,.68),.19,eye);
@@ -49,7 +49,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       totalEmissiveRadiance+=diffuseColor.rgb*(.12*(1.-eye));
     `);
   };
-  material.customProgramCacheKey=()=>"haphy-seam-safe-v5";
+  material.customProgramCacheKey=()=>"haphy-rump-v6";
 }
 
 // Reuse the authored front-paw surface and UVs for the two hind paws.
@@ -64,7 +64,7 @@ function hindPaw(source:BufferGeometry,side:number){
   for(let i=0;i<p.count;i++)if(eligible(i)){minX=Math.min(minX,p.getX(i));maxX=Math.max(maxX,p.getX(i));minZ=Math.min(minZ,p.getZ(i));maxZ=Math.max(maxZ,p.getZ(i));minY=Math.min(minY,p.getY(i));maxY=Math.max(maxY,p.getY(i));}
   if(!Number.isFinite(minX)||maxZ-minZ<.015)return null;
   const cx=(minX+maxX)*.5,cz=(minZ+maxZ)*.5;
-  const sx=.106/Math.max(.035,maxX-minX),sy=.087/Math.max(.035,maxY-minY),sz=.172/Math.max(.05,maxZ-minZ);
+  const sx=.116/Math.max(.035,maxX-minX),sy=.087/Math.max(.035,maxY-minY),sz=.185/Math.max(.05,maxZ-minZ);
   const add=(i:number)=>{
     const old=remap.get(i);if(old!==undefined)return old;
     const id=positions.length/3;remap.set(i,id);
@@ -137,7 +137,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
     const scale=H/size.y,halfW=Math.max(size.x*scale/2,.01),halfD=Math.max(size.z*scale/2,.01);
     const normalize=new Matrix4().makeTranslation(-center.x,-bounds.min.y,-center.z);
     normalize.premultiply(new Matrix4().makeScale(scale,scale,scale));
-    const result=new Group(),meshes:Mesh[]=[],hindFeet:Group[]=[];
+    const result=new Group(),meshes:Mesh[]=[],hindFeet:Group[]=[],tails:Group[]=[];
     source.traverse(obj=>{
       if(!(obj as Mesh).isMesh)return;
       const original=obj as Mesh,geometry=original.geometry.clone();
@@ -147,11 +147,15 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       const paws=[hindPaw(geometry,-1),hindPaw(geometry,1)];
       // Compact the long white tail into a short round tuft. The continuous
       // spatial mask preserves coincident UV vertices and the body connection.
+      const rump=new Float32Array(p.count);
       for(let i=0;i<p.count;i++){
         const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-        const tail=(1-smooth(-.235,-.170,z))*(1-smooth(.135,.19,y));
-        p.setXYZ(i,x*(1-.64*tail),y+.040*tail,z+.036*tail);
+        const tail=(1-smooth(-.17,-.09,z))*(1-smooth(.145,.205,y));
+        const contour=-.095-.115*Math.sqrt(Math.max(0,1-Math.pow(x/.28,2)))*smooth(.015,.16,y);
+        p.setXYZ(i,x*(1-.06*tail),y+.006*tail,z+Math.max(0,contour-z)*tail);
+        rump[i]=tail;
       }
+      geometry.setAttribute("haphyRump",new BufferAttribute(rump,1));
       p.needsUpdate=true;
       const offsets=Array.from({length:9},()=>new Float32Array(p.count*3));
       const [breath,leftEar,rightEar,lookUp,lookSide,sniff,crouchPose,reachPose,tuckPose]=offsets;
@@ -196,14 +200,28 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
         const s=k===0?-1:1;
         const mat=materials[0].clone();
         if(mat instanceof MeshStandardMaterial){
-          mat.color.set("#c4c5ce");mat.normalScale.set(.24,.24);mat.roughness=.92;mat.metalness=0;
+          mat.color.set("#f0eee9");mat.normalScale.set(.24,.24);mat.roughness=.92;mat.metalness=0;
         }
         const foot=new Mesh(g,mat);foot.castShadow=true;foot.receiveShadow=false;
-        const ankle=new Group();ankle.position.set(s*.206,.001,-.025);ankle.rotation.y=s*.19;
+        const ankle=new Group();ankle.position.set(s*.236,.001,.005);ankle.rotation.y=s*.19;
         ankle.add(foot);result.add(ankle);hindFeet.push(ankle);
       }
+      // A separate compact cottontail with the original white-fur material.
+      const tuftGeometry=new SphereGeometry(.064,48,32);
+      const tp=tuftGeometry.getAttribute("position"),tu=tuftGeometry.getAttribute("uv");
+      for(let i=0;i<tp.count;i++){
+        const x=tp.getX(i),y=tp.getY(i),z=tp.getZ(i);
+        const f=1+.035*Math.sin(x*310+y*190)*Math.cos(z*270-y*160)+.025*Math.sin(x*620-z*420);
+        tp.setXYZ(i,x*f,y*f*.96,z*f*.88);
+        tu.setXY(i,.603253+(tu.getX(i)-.5)*.020,.133546+(tu.getY(i)-.5)*.020);
+      }
+      tuftGeometry.computeVertexNormals();
+      const tm=materials[0].clone();
+      if(tm instanceof MeshStandardMaterial){tm.color.set("#fff7ec");tm.normalScale.set(.27,.27);tm.roughness=.91;tm.metalness=0;}
+      const tuft=new Mesh(tuftGeometry,tm);tuft.castShadow=true;tuft.receiveShadow=false;
+      const tail=new Group();tail.position.set(0,.118,-.213);tail.add(tuft);result.add(tail);tails.push(tail);
     });
-    return {model:result,meshes,hindFeet};
+    return {model:result,meshes,hindFeet,tails};
   },[scene]);
   useFrame((_,dt)=>{
     elapsed.current+=Math.min(dt,.10);
@@ -258,9 +276,10 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
     for(let i=0;i<prepared.hindFeet.length;i++){
       const ankle=prepared.hindFeet[i],s=i===0?-1:1;
       const push=stride?bump(stride.t,.03,.43):0;
-      ankle.position.set(s*(.206+.009*crouch),.001+.041*tuck+.014*push,-.025-.060*push+.052*tuck);
+      ankle.position.set(s*(.236+.009*crouch),.001+.041*tuck+.014*push,.005-.060*push+.052*tuck);
       ankle.rotation.set(-.31*push+.34*tuck,s*.19,0);
     }
+    for(const tail of prepared.tails){tail.position.y=.118+.012*tuck-.007*crouch;tail.rotation.x=.14*reach-.10*tuck;}
     const moving=Boolean(stride||goal.current);
     const weights=[moving?0:b,moving?.32*reach:left,moving?.32*reach:right,moving?0:up,moving?0:side,moving?0:nose,crouch,reach,tuck];
     for(const mesh of prepared.meshes){const m=mesh.morphTargetInfluences;if(m)for(let i=0;i<weights.length;i++)m[i]=reduced?0:weights[i];}
