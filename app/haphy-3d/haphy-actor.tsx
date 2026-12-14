@@ -36,11 +36,11 @@ export function HaphyActor({
 
 
   useLayoutEffect(() => {
-    const found: Record<string, Bone> = {};
+    const found: Record<string, Object3D> = {};
     const rests: Record<string, Quaternion> = {};
     model.traverse((obj) => {
       if ((obj as Mesh).isMesh) {
-        obj.castShadow = true;
+        obj.castShadow = !obj.name.includes('combed plush fur');
         obj.receiveShadow = true;
       }
       if (obj.userData.haphyJoint === true) {
