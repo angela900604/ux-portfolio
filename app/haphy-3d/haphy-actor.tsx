@@ -49,7 +49,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       totalEmissiveRadiance+=diffuseColor.rgb*(.12*(1.-eye));
     `);
   };
-  material.customProgramCacheKey=()=>"haphy-rump-v10";
+  material.customProgramCacheKey=()=>"haphy-rump-v11";
 }
 
 // The original haunch forms the upper thigh. Add only the closed, rounded
@@ -135,13 +135,13 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       const rump=new Float32Array(p.count);
       for(let i=0;i<p.count;i++){
         const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-        const low=1-smooth(.145,.235,y);
+        const low=1-smooth(.060,.320,y);
         const compression=(1-smooth(-.294,.018,z))*low;
         // Monotonic depth compression: no abrupt contour clamp or folded
         // triangles. Retain the rounded side haunch and floor contact.
-        const tuck=(1-smooth(-.075,.065,z))*(1-smooth(.055,.205,y));
-        p.setXYZ(i,x*(1-.30*tuck),y+.022*tuck,z+.148*compression);
-        rump[i]=(1-smooth(-.045,.070,z))*(1-smooth(.145,.255,y));
+        const tuck=(1-smooth(-.075,.065,z))*(1-smooth(.040,.240,y));
+        p.setXYZ(i,x*(1-.19*tuck),y+.008*tuck,z+.102*compression);
+        rump[i]=(1-smooth(-.045,.070,z))*(1-smooth(.125,.265,y));
       }
       geometry.setAttribute("haphyRump",new BufferAttribute(rump,1));
       p.needsUpdate=true;
@@ -195,7 +195,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
         ankle.add(foot);result.add(ankle);hindFeet.push(ankle);
       }
       // A separate compact cottontail with the original white-fur material.
-      const tuftGeometry=new SphereGeometry(.064,48,32);
+      const tuftGeometry=new SphereGeometry(.055,48,32);
       const tp=tuftGeometry.getAttribute("position"),tu=tuftGeometry.getAttribute("uv");
       for(let i=0;i<tp.count;i++){
         const x=tp.getX(i),y=tp.getY(i),z=tp.getZ(i);
@@ -207,7 +207,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       const tm=materials[0].clone();
       if(tm instanceof MeshStandardMaterial){tm.color.set("#f9f9ff");tm.emissive.set("#eae5e0");tm.emissiveIntensity=.10;tm.normalScale.set(.27,.27);tm.roughness=.91;tm.metalness=0;}
       const tuft=new Mesh(tuftGeometry,tm);tuft.castShadow=true;tuft.receiveShadow=false;
-      const tail=new Group();tail.position.set(0,.122,-.211);tail.add(tuft);result.add(tail);tails.push(tail);
+      const tail=new Group();tail.position.set(0,.135,-.183);tail.add(tuft);result.add(tail);tails.push(tail);
     });
     return {model:result,meshes,hindFeet,tails};
   },[scene]);
@@ -267,7 +267,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       ankle.position.set(s*(.181+.004*crouch),.012*tuck+.006*push,-.025-.021*push+.024*tuck);
       ankle.rotation.set(-.14*push+.18*tuck,-s*.085,0);
     }
-    for(const tail of prepared.tails){tail.position.y=.122+.008*tuck-.004*crouch;tail.rotation.x=.14*reach-.10*tuck;}
+    for(const tail of prepared.tails){tail.position.y=.135+.008*tuck-.004*crouch;tail.rotation.x=.14*reach-.10*tuck;}
     const moving=Boolean(stride||goal.current);
     const weights=[moving?0:b,moving?.32*reach:left,moving?.32*reach:right,moving?0:up,moving?0:side,moving?0:nose,crouch,reach,tuck];
     for(const mesh of prepared.meshes){const m=mesh.morphTargetInfluences;if(m)for(let i=0;i<weights.length;i++)m[i]=reduced?0:weights[i];}
