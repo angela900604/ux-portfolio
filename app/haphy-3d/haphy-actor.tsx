@@ -3,7 +3,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { Box3, BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
+import { Box3, BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
 import { HAPHY_HOME, HAPHY_YAW, RUG, OBSTACLES } from "./layout-marks";
 
 const H=.59;
@@ -40,7 +40,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       float grey=(1.-smoothstep(.36,.76,lum))*(1.-warm*.72);
       vec3 lifted=mix(raw,sqrt(max(raw,vec3(0.))),.19);
       lifted*=mix(vec3(1.0,.985,.97),vec3(.91,1.025,1.19),grey);
-      diffuseColor.rgb=mix(lifted,raw,eye*.98);\n      vec3 rumpGrey=vec3(.245,.224,.240)*(.88+.25*lum);\n      diffuseColor.rgb=mix(diffuseColor.rgb,rumpGrey,vHaphyRump);
+      diffuseColor.rgb=mix(lifted,raw,eye*.98);\n      vec3 rumpGrey=vec3(.218,.195,.212)*(.72+.55*lum);\n      diffuseColor.rgb=mix(diffuseColor.rgb,rumpGrey,vHaphyRump);
     `);
     shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
       roughnessFactor=mix(max(roughnessFactor,.68),.19,eye);
@@ -49,39 +49,34 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       totalEmissiveRadiance+=diffuseColor.rgb*(.12*(1.-eye));
     `);
   };
-  material.customProgramCacheKey=()=>"haphy-rump-v7";
+  material.customProgramCacheKey=()=>"haphy-rump-v8";
 }
 
-// Reuse the authored front-paw surface and UVs for the two hind paws.
-// The open upper edge is buried inside the haunch; no visible cap or seam.
-function hindPaw(source:BufferGeometry,side:number){
-  const p=source.getAttribute("position"),n=source.getAttribute("normal"),uv=source.getAttribute("uv"),idx=source.getIndex();
-  if(!idx||!n||!uv)return null;
-  const ids:number[]=[],positions:number[]=[],normals:number[]=[],uvs:number[]=[];
-  const remap=new Map<number,number>();
-  const eligible=(i:number)=>p.getY(i)<.113&&p.getZ(i)>.122&&side*p.getX(i)>.026&&side*p.getX(i)<.19;
-  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,minY=Infinity,maxY=-Infinity;
-  for(let i=0;i<p.count;i++)if(eligible(i)){minX=Math.min(minX,p.getX(i));maxX=Math.max(maxX,p.getX(i));minZ=Math.min(minZ,p.getZ(i));maxZ=Math.max(maxZ,p.getZ(i));minY=Math.min(minY,p.getY(i));maxY=Math.max(maxY,p.getY(i));}
-  if(!Number.isFinite(minX)||maxZ-minZ<.015)return null;
-  const cx=(minX+maxX)*.5,cz=(minZ+maxZ)*.5;
-  const sx=.116/Math.max(.035,maxX-minX),sy=.087/Math.max(.035,maxY-minY),sz=.185/Math.max(.05,maxZ-minZ);
-  const add=(i:number)=>{
-    const old=remap.get(i);if(old!==undefined)return old;
-    const id=positions.length/3;remap.set(i,id);
-    positions.push((p.getX(i)-cx)*sx,(p.getY(i)-minY)*sy,(p.getZ(i)-cz)*sz);
-    const nn=new Vector3(n.getX(i)/sx,n.getY(i)/sy,n.getZ(i)/sz).normalize();
-    normals.push(nn.x,nn.y,nn.z);uvs.push(uv.getX(i),uv.getY(i));return id;
-  };
-  for(let i=0;i<idx.count;i+=3){
-    const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);
-    if(eligible(a)&&eligible(b)&&eligible(c))ids.push(add(a),add(b),add(c));
+// Closed, continuous hind limb. A broad folded thigh tapers into the
+// low, forward-facing hock and paw, with the heel embedded in the rump.
+// No cropped front-foot triangles, exposed upper edges, or disconnected toes.
+function hindLimb(side:number){
+  const g=new SphereGeometry(1,64,48);
+  const p=g.getAttribute("position"),uv=g.getAttribute("uv");
+  for(let i=0;i<p.count;i++){
+    const sx=p.getX(i),sy=p.getY(i),sz=p.getZ(i);
+    const t=(sy+1)*.5;
+    const ring=Math.sqrt(Math.max(0,1-sy*sy));
+    const top=.070+.152*bell(t,.31,.30);
+    const width=.050+.023*bell(t,.34,.31);
+    const floor=.003+.026*(1-smooth(0,.19,t));
+    const radius=top*.5;
+    // A single closed loft: round at the hip, flatter on the underside,
+    // narrower toward the toes and subtly turned inward from the front.
+    const x=sx*width+side*(.010*bell(t,.34,.34)-.015*smooth(.60,1,t));
+    let y=floor+ring*radius-sz*radius;
+    y+=.0015*Math.sin(sx*19+sy*8)*Math.sin(sz*17)*ring;
+    const z=-.125+.265*t;
+    p.setXYZ(i,x,y,z);
+    uv.setXY(i,.563629+(uv.getX(i)-.5)*.020,.130864+(uv.getY(i)-.5)*.020);
   }
-  if(ids.length<30)return null;
-  const g=new BufferGeometry();
-  g.setAttribute("position",new BufferAttribute(new Float32Array(positions),3));
-  g.setAttribute("normal",new BufferAttribute(new Float32Array(normals),3));
-  g.setAttribute("uv",new BufferAttribute(new Float32Array(uvs),2));
-  g.setIndex(ids);g.computeBoundingSphere();
+  g.computeVertexNormals();
+  g.computeBoundingBox();g.computeBoundingSphere();
   return g;
 }
 
@@ -143,17 +138,18 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       const original=obj as Mesh,geometry=original.geometry.clone();
       geometry.applyMatrix4(new Matrix4().multiplyMatrices(normalize,original.matrixWorld));
       const p=geometry.getAttribute("position");
-      // Extract the original paw geometry before changing the rear silhouette.
-      const paws=[hindPaw(geometry,-1),hindPaw(geometry,1)];
+      // The rear limbs are reconstructed as closed lofts below.
       // Compact the long white tail into a short round tuft. The continuous
       // spatial mask preserves coincident UV vertices and the body connection.
       const rump=new Float32Array(p.count);
       for(let i=0;i<p.count;i++){
         const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-        const tail=(1-smooth(-.065,.055,z))*(1-smooth(.155,.235,y));
-        const contour=-.080-.128*Math.sqrt(Math.max(0,1-Math.pow(x/.265,2)))*smooth(.01,.175,y);
-        p.setXYZ(i,x*(1-.16*tail),y+.011*tail,z+Math.max(0,contour-z)*tail);
-        rump[i]=tail;
+        const low=1-smooth(.145,.235,y);
+        const compression=(1-smooth(-.294,-.133,z))*low;
+        // Monotonic depth compression: no abrupt contour clamp or folded
+        // triangles. Retain the rounded side haunch and floor contact.
+        p.setXYZ(i,x,y,z+.088*compression);
+        rump[i]=(1-smooth(-.055,.030,z))*low;
       }
       geometry.setAttribute("haphyRump",new BufferAttribute(rump,1));
       p.needsUpdate=true;
@@ -196,14 +192,14 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       mesh.name=original.name;mesh.castShadow=true;mesh.receiveShadow=false;
       mesh.updateMorphTargets();result.add(mesh);meshes.push(mesh);
       for(let k=0;k<2;k++){
-        const g=paws[k];if(!g)continue;
         const s=k===0?-1:1;
+        const g=hindLimb(s);
         const mat=materials[0].clone();
         if(mat instanceof MeshStandardMaterial){
-          mat.color.set("#f7f6f4");mat.emissive.set("#b4b4c0");mat.emissiveIntensity=.09;mat.normalScale.set(.24,.24);mat.roughness=.92;mat.metalness=0;
+          mat.color.set("#d9e0ec");mat.emissive.set("#85818b");mat.emissiveIntensity=.07;mat.normalScale.set(.30,.30);mat.roughness=.94;mat.metalness=0;mat.side=0;
         }
         const foot=new Mesh(g,mat);foot.castShadow=true;foot.receiveShadow=false;
-        const ankle=new Group();ankle.position.set(s*.236,.001,.005);ankle.rotation.y=s*.19;
+        const ankle=new Group();ankle.name=s<0?"Hind leg L":"Hind leg R";ankle.position.set(s*.184,0,-.073);ankle.rotation.y=-s*.085;
         ankle.add(foot);result.add(ankle);hindFeet.push(ankle);
       }
       // A separate compact cottontail with the original white-fur material.
@@ -219,7 +215,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       const tm=materials[0].clone();
       if(tm instanceof MeshStandardMaterial){tm.color.set("#f9f9ff");tm.emissive.set("#eae5e0");tm.emissiveIntensity=.10;tm.normalScale.set(.27,.27);tm.roughness=.91;tm.metalness=0;}
       const tuft=new Mesh(tuftGeometry,tm);tuft.castShadow=true;tuft.receiveShadow=false;
-      const tail=new Group();tail.position.set(0,.118,-.213);tail.add(tuft);result.add(tail);tails.push(tail);
+      const tail=new Group();tail.position.set(0,.122,-.211);tail.add(tuft);result.add(tail);tails.push(tail);
     });
     return {model:result,meshes,hindFeet,tails};
   },[scene]);
@@ -276,10 +272,10 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
     for(let i=0;i<prepared.hindFeet.length;i++){
       const ankle=prepared.hindFeet[i],s=i===0?-1:1;
       const push=stride?bump(stride.t,.03,.43):0;
-      ankle.position.set(s*(.236+.009*crouch),.001+.041*tuck+.014*push,.005-.060*push+.052*tuck);
-      ankle.rotation.set(-.31*push+.34*tuck,s*.19,0);
+      ankle.position.set(s*(.184+.006*crouch),.014*tuck+.008*push,-.073-.024*push+.025*tuck);
+      ankle.rotation.set(-.14*push+.18*tuck,-s*.085,0);
     }
-    for(const tail of prepared.tails){tail.position.y=.118+.012*tuck-.007*crouch;tail.rotation.x=.14*reach-.10*tuck;}
+    for(const tail of prepared.tails){tail.position.y=.122+.008*tuck-.004*crouch;tail.rotation.x=.14*reach-.10*tuck;}
     const moving=Boolean(stride||goal.current);
     const weights=[moving?0:b,moving?.32*reach:left,moving?.32*reach:right,moving?0:up,moving?0:side,moving?0:nose,crouch,reach,tuck];
     for(const mesh of prepared.meshes){const m=mesh.morphTargetInfluences;if(m)for(let i=0;i<weights.length;i++)m[i]=reduced?0:weights[i];}
