@@ -3,7 +3,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { Box3, BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
+import { Box3, BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { HAPHY_HOME, HAPHY_YAW, RUG, OBSTACLES } from "./layout-marks";
 
 const H=.59;
@@ -13,62 +13,20 @@ const bump=(t:number,start:number,duration:number)=>{
   const p=(t-start)/duration;
   return p<=0||p>=1?0:Math.pow(Math.sin(Math.PI*p),2);
 };
-const eyeRegion=(x:number,y:number,z:number)=>{
-  const cx=x<-.052?-.319:.213;
-  return bell(x,cx,.108)*bell(y,.791,.068)*smooth(.39,.63,z);
-};
-
-// Keep the authored geometry intact: independently smoothing UV-split vertices opens visible seams.
-function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number){
-  material.normalScale.set(.24,.24);
-  material.metalness=0;material.roughness=.9;
+// Preserve the unified Meshy sculpt and authored normals/UVs. Never add
+// separate rear paws or tail primitives, or alter the static silhouette.
+function polishMaterial(material:MeshStandardMaterial){
+  material.normalScale.set(.32,.32);
+  material.metalness=0;
+  material.roughness=.84;
+  // Mild bounce light, only on the character, to lift dark baked shading.
   material.onBeforeCompile=shader=>{
-    shader.uniforms.haphyHalfW={value:halfW};
-    shader.uniforms.haphyHalfD={value:halfD};
-    shader.vertexShader="attribute float haphyRump;\nvarying float vHaphyRump;\nvarying vec3 vHaphyLocal;\n"+shader.vertexShader;
-    shader.vertexShader=shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvHaphyLocal=position;\nvHaphyRump=haphyRump;");
-    shader.fragmentShader="varying float vHaphyRump;\nvarying vec3 vHaphyLocal;\nuniform float haphyHalfW;\nuniform float haphyHalfD;\n"+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-      vec3 hp=vec3(vHaphyLocal.x/haphyHalfW,vHaphyLocal.y/0.59,vHaphyLocal.z/haphyHalfD);
-      float ec=hp.x<-.052?-.319:.213;
-      vec2 ed=vec2((hp.x-ec)/.105,(hp.y-.791)/.065);
-      float eg=exp(-dot(ed,ed))*smoothstep(.39,.63,hp.z);
-      vec3 raw=diffuseColor.rgb;
-      float lum=dot(raw,vec3(.2126,.7152,.0722));
-      float eye=eg*(1.-smoothstep(.06,.24,lum));
-      float warm=smoothstep(.045,.20,raw.r-raw.b);
-      float grey=(1.-smoothstep(.36,.76,lum))*(1.-warm*.72);
-      vec3 lifted=mix(raw,sqrt(max(raw,vec3(0.))),.19);
-      lifted*=mix(vec3(1.0,.985,.97),vec3(.91,1.025,1.19),grey);
-      diffuseColor.rgb=mix(lifted,raw,eye*.98);\n      vec3 rumpGrey=vec3(.329,.266,.250)*(.93+.16*(lum-.35));\n      diffuseColor.rgb=mix(diffuseColor.rgb,rumpGrey,vHaphyRump);
-    `);
-    shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-      roughnessFactor=mix(max(roughnessFactor,.68),.19,eye);
-    `);
     shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
-      totalEmissiveRadiance+=diffuseColor.rgb*(.12*(1.-eye));
+      float furLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+      totalEmissiveRadiance+=diffuseColor.rgb*.075*smoothstep(.045,.18,furLum);
     `);
   };
-  material.customProgramCacheKey=()=>"haphy-rump-v11";
-}
-
-// The original haunch forms the upper thigh. Add only the closed, rounded
-// hock and elongated foot below it, with the heel buried in the existing fur.
-function hindLimb(side:number){
-  const g=new SphereGeometry(1,64,40);
-  const p=g.getAttribute("position"),uv=g.getAttribute("uv");
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-    const toe=smooth(.18,.92,z);
-    const fur=1+.014*Math.sin(x*23+y*17)*Math.cos(z*21);
-    const toes=.0017*toe*Math.cos(x*10)*(1-smooth(.45,.9,Math.abs(x)));
-    p.setXYZ(i,x*(.055-.005*toe)*fur-side*.009*toe,
-      .037+y*(.035-.004*toe)*fur,z*.099+toes);
-    uv.setXY(i,.563629+(uv.getX(i)-.5)*.020,.130864+(uv.getY(i)-.5)*.020);
-  }
-  g.computeVertexNormals();
-  g.computeBoundingBox();g.computeBoundingSphere();
-  return g;
+  material.customProgramCacheKey=()=>"haphy-multiview-natural-v1";
 }
 
 type Spot={x:number;z:number};
@@ -123,28 +81,13 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
     const scale=H/size.y,halfW=Math.max(size.x*scale/2,.01),halfD=Math.max(size.z*scale/2,.01);
     const normalize=new Matrix4().makeTranslation(-center.x,-bounds.min.y,-center.z);
     normalize.premultiply(new Matrix4().makeScale(scale,scale,scale));
-    const result=new Group(),meshes:Mesh[]=[],hindFeet:Group[]=[],tails:Group[]=[];
+    const result=new Group(),meshes:Mesh[]=[];
     source.traverse(obj=>{
       if(!(obj as Mesh).isMesh)return;
       const original=obj as Mesh,geometry=original.geometry.clone();
       geometry.applyMatrix4(new Matrix4().multiplyMatrices(normalize,original.matrixWorld));
       const p=geometry.getAttribute("position");
-      // The rear limbs are reconstructed as closed lofts below.
-      // Compact the long white tail into a short round tuft. The continuous
-      // spatial mask preserves coincident UV vertices and the body connection.
-      const rump=new Float32Array(p.count);
-      for(let i=0;i<p.count;i++){
-        const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-        const low=1-smooth(.060,.320,y);
-        const compression=(1-smooth(-.294,.018,z))*low;
-        // Monotonic depth compression: no abrupt contour clamp or folded
-        // triangles. Retain the rounded side haunch and floor contact.
-        const tuck=(1-smooth(-.075,.065,z))*(1-smooth(.040,.240,y));
-        p.setXYZ(i,x*(1-.19*tuck),y+.008*tuck,z+.102*compression);
-        rump[i]=(1-smooth(-.045,.070,z))*(1-smooth(.125,.265,y));
-      }
-      geometry.setAttribute("haphyRump",new BufferAttribute(rump,1));
-      p.needsUpdate=true;
+      // Keep all coincident UV seam vertices at their authored positions.
       const offsets=Array.from({length:9},()=>new Float32Array(p.count*3));
       const [breath,leftEar,rightEar,lookUp,lookSide,sniff,crouchPose,reachPose,tuckPose]=offsets;
       for(let i=0;i<p.count;i++){
@@ -164,52 +107,27 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
         const b=.10;
         lookSide[j]=(x*(Math.cos(b)-1)+dz*Math.sin(b))*head;
         lookSide[j+2]=(dz*(Math.cos(b)-1)-x*Math.sin(b))*head;
-        const nose=bell(nx,-.054,.17)*bell(ny,.735,.059)*smooth(.73,.94,nz);
+        const nose=bell(nx,0,.16)*bell(ny,.72,.07)*smooth(.62,.9,nz);
         sniff[j]=.0007*nose;sniff[j+1]=.0032*nose;sniff[j+2]=.0015*nose;
         // Continuous position-based masks keep UV duplicates together during each hop.
         const frontLeg=(1-smooth(.19,.36,ny))*smooth(.27,.68,nz)*(1-smooth(.43,.69,Math.abs(nx)));
-        const rearLeg=(1-smooth(.18,.39,ny))*(1-smooth(-.23,.35,nz))*smooth(.18,.45,Math.abs(nx));
+        const rearLeg=(1-smooth(.13,.30,ny))*(1-smooth(-.30,.18,nz))*smooth(.29,.62,Math.abs(nx));
         const torso=smooth(.12,.34,ny)*(1-smooth(.62,.86,ny));
         crouchPose[j]=x*.045*torso;crouchPose[j+1]=-.028*torso;crouchPose[j+2]=-.009*torso;
-        reachPose[j+1]=.022*frontLeg;reachPose[j+2]=.072*frontLeg-.036*rearLeg;
-        tuckPose[j+1]=.057*rearLeg+.012*frontLeg;tuckPose[j+2]=.058*rearLeg-.019*frontLeg;
+        reachPose[j+1]=.018*frontLeg;reachPose[j+2]=.052*frontLeg-.019*rearLeg;
+        tuckPose[j+1]=.035*rearLeg+.010*frontLeg;tuckPose[j+2]=.039*rearLeg-.015*frontLeg;
       }
       geometry.morphTargetsRelative=true;
       geometry.morphAttributes.position=offsets.map(v=>new BufferAttribute(v,3));
       geometry.computeBoundingBox();geometry.computeBoundingSphere();
       const materials=(Array.isArray(original.material)?original.material:[original.material]).map(m=>{
-        const copy=m.clone();if(copy instanceof MeshStandardMaterial)polishMaterial(copy,halfW,halfD);return copy;
+        const copy=m.clone();if(copy instanceof MeshStandardMaterial)polishMaterial(copy);return copy;
       });
       const mesh=new Mesh(geometry,Array.isArray(original.material)?materials:materials[0]);
       mesh.name=original.name;mesh.castShadow=true;mesh.receiveShadow=false;
       mesh.updateMorphTargets();result.add(mesh);meshes.push(mesh);
-      for(let k=0;k<2;k++){
-        const s=k===0?-1:1;
-        const g=hindLimb(s);
-        const mat=materials[0].clone();
-        if(mat instanceof MeshStandardMaterial){
-          mat.color.set("#eeeef5");mat.emissive.set("#85818b");mat.emissiveIntensity=.12;mat.normalScale.set(.30,.30);mat.roughness=.94;mat.metalness=0;mat.side=0;
-        }
-        const foot=new Mesh(g,mat);foot.castShadow=true;foot.receiveShadow=false;
-        const ankle=new Group();ankle.name=s<0?"Hind leg L":"Hind leg R";ankle.position.set(s*.181,0,-.025);ankle.rotation.y=-s*.085;
-        ankle.add(foot);result.add(ankle);hindFeet.push(ankle);
-      }
-      // A separate compact cottontail with the original white-fur material.
-      const tuftGeometry=new SphereGeometry(.055,48,32);
-      const tp=tuftGeometry.getAttribute("position"),tu=tuftGeometry.getAttribute("uv");
-      for(let i=0;i<tp.count;i++){
-        const x=tp.getX(i),y=tp.getY(i),z=tp.getZ(i);
-        const f=1+.035*Math.sin(x*310+y*190)*Math.cos(z*270-y*160)+.025*Math.sin(x*620-z*420);
-        tp.setXYZ(i,x*f,y*f*.96,z*f*.88);
-        tu.setXY(i,.603253+(tu.getX(i)-.5)*.020,.133546+(tu.getY(i)-.5)*.020);
-      }
-      tuftGeometry.computeVertexNormals();
-      const tm=materials[0].clone();
-      if(tm instanceof MeshStandardMaterial){tm.color.set("#f9f9ff");tm.emissive.set("#eae5e0");tm.emissiveIntensity=.10;tm.normalScale.set(.27,.27);tm.roughness=.91;tm.metalness=0;}
-      const tuft=new Mesh(tuftGeometry,tm);tuft.castShadow=true;tuft.receiveShadow=false;
-      const tail=new Group();tail.position.set(0,.135,-.183);tail.add(tuft);result.add(tail);tails.push(tail);
     });
-    return {model:result,meshes,hindFeet,tails};
+    return {model:result,meshes};
   },[scene]);
   useFrame((_,dt)=>{
     elapsed.current+=Math.min(dt,.10);
@@ -259,15 +177,6 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
     }
     if(actor.current){actor.current.position.set(pos.current.x,BASE_Y+lift,pos.current.z);actor.current.rotation.y=yaw.current;}
     if(body.current)body.current.rotation.x=pitch;
-    // Rear ankles extend behind at takeoff, tuck forward in flight, and
-    // return to the floor at landing. The white toes never disappear in the body.
-    for(let i=0;i<prepared.hindFeet.length;i++){
-      const ankle=prepared.hindFeet[i],s=i===0?-1:1;
-      const push=stride?bump(stride.t,.03,.43):0;
-      ankle.position.set(s*(.181+.004*crouch),.012*tuck+.006*push,-.025-.021*push+.024*tuck);
-      ankle.rotation.set(-.14*push+.18*tuck,-s*.085,0);
-    }
-    for(const tail of prepared.tails){tail.position.y=.135+.008*tuck-.004*crouch;tail.rotation.x=.14*reach-.10*tuck;}
     const moving=Boolean(stride||goal.current);
     const weights=[moving?0:b,moving?.32*reach:left,moving?.32*reach:right,moving?0:up,moving?0:side,moving?0:nose,crouch,reach,tuck];
     for(const mesh of prepared.meshes){const m=mesh.morphTargetInfluences;if(m)for(let i=0;i<weights.length;i++)m[i]=reduced?0:weights[i];}

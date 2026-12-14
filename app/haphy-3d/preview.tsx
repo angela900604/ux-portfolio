@@ -140,7 +140,7 @@ export default function Preview() {
   const missing = useMemo(
     () =>
       [
-        "haphy-meshy-seated.glb",
+        "haphy-multiview-v2.glb",
         "vintage-wooden-bookshelf.glb",
         "ornate-golden-picture-frame.glb",
         "red-brick-fireplace.glb",
