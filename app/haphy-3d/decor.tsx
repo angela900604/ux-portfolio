@@ -122,38 +122,59 @@ function panelTexture() {
   return texture;
 }
 
-function fiberTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  ctx.fillStyle = "#f1e6d6";
-  ctx.fillRect(0, 0, 512, 512);
-  let seed = 1729;
-  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-  for (let i = 0; i < 24000; i += 1) {
-    const x = random() * 512, y = random() * 512;
-    const angle = random() * Math.PI * 2;
-    const length = 1 + random() * 4;
-    const shade = 180 + Math.floor(random() * 75);
-    ctx.strokeStyle = `rgba(${shade}, ${shade - 5}, ${shade - 13}, ${0.12 + random() * 0.30})`;
-    ctx.lineWidth = 0.5 + random() * 1.2;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length, x + Math.cos(angle + 0.8) * length * 0.7, y + Math.sin(angle + 0.8) * length * 0.7);
-    ctx.stroke();
+function rugPattern(){
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=1024;
+  const c=canvas.getContext("2d");if(!c)return null;
+  c.translate(512,512);c.fillStyle="#f4e4c9";c.fillRect(-512,-512,1024,1024);
+  c.strokeStyle="#8c3428";c.lineCap="round";
+  for(const [r,w] of [[459,6],[439,4]]){c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();}
+  const leaf=(x:number,y:number,angle:number,len:number,w:number)=>{
+    c.save();c.translate(x,y);c.rotate(angle);c.fillStyle="#65704a";c.beginPath();
+    c.moveTo(0,0);c.bezierCurveTo(len*.27,-w,len*.73,-w*.7,len,0);
+    c.bezierCurveTo(len*.72,w*.76,len*.26,w,0,0);c.fill();
+    c.strokeStyle="#88916a";c.lineWidth=1.4;c.beginPath();c.moveTo(1,0);c.lineTo(len*.91,0);c.stroke();c.restore();
+  };
+  for(let k=0;k<8;k++){
+    const angle=-Math.PI/2+k*Math.PI/4;
+    if(k===4)continue; // bow at the front
+    c.save();c.rotate(angle+Math.PI/2);c.translate(0,-397);
+    for(const sign of [-1,1]){
+      c.strokeStyle="#606744";c.lineWidth=4;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(sign*54,-10,sign*105,6);c.stroke();
+      for(let j=0;j<4;j++){const x=sign*(17+j*22);leaf(x,-3,sign>0?-.68:Math.PI+.68,32-j*2,7);leaf(x,0,sign>0?.72:Math.PI-.72,29-j*2,6.5);}
+    }
+    for(const [x,y,r] of [[-11,0,8],[9,-8,8],[5,12,7]]){
+      c.fillStyle="#9b3427";c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.fillStyle="#b24b36";c.beginPath();c.arc(x-2,y-2,r*.40,0,Math.PI*2);c.fill();
+    }c.restore();
   }
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
-  texture.repeat.set(4, 4);
-  return texture;
+  // Embroidered velvet bow on the edge nearest the viewer.
+  c.save();c.translate(0,399);
+  c.fillStyle="#923325";c.strokeStyle="#70251e";c.lineWidth=2.7;
+  for(const s of [-1,1]){
+    c.save();c.scale(s,1);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(33,-37,94,-32,86,-5);c.bezierCurveTo(97,29,36,24,0,6);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(7,5);c.bezierCurveTo(32,19,47,39,64,57);c.lineTo(39,52);c.lineTo(28,65);c.bezierCurveTo(20,38,5,23,0,9);c.closePath();c.fill();c.stroke();
+    c.strokeStyle="#b05a43";c.lineWidth=2;c.beginPath();c.moveTo(8,1);c.quadraticCurveTo(49,-14,78,-11);c.stroke();c.restore();
+  }
+  c.fillStyle="#a54130";c.beginPath();c.ellipse(0,3,12,15,.1,0,Math.PI*2);c.fill();c.stroke();c.restore();
+  return canvas;
 }
 
-export function fiberNormal() {
+function fiberTexture(pattern:HTMLCanvasElement|null) {
+  if(!pattern)return null;
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=1024;
+  const ctx=canvas.getContext("2d");if(!ctx)return null;
+  ctx.drawImage(pattern,0,0);
+  let seed=1729;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<85000;i++){
+    const x=random()*1024,y=random()*1024,angle=random()*Math.PI*2,len=1+random()*5;
+    ctx.strokeStyle=random()>.48?"rgba(255,249,232,.20)":"rgba(69,39,22,.12)";
+    ctx.lineWidth=.5+random()*1.1;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+Math.cos(angle)*len,y+Math.sin(angle)*len,x+Math.cos(angle+.85)*len*.72,y+Math.sin(angle+.85)*len*.72);ctx.stroke();
+  }
+  const texture=new CanvasTexture(canvas);texture.colorSpace=SRGBColorSpace;texture.anisotropy=8;return texture;
+}
+
+function fiberNormal() {
   const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -289,7 +310,7 @@ export function RoomShell() {
   );
 }
 
-function RugPile({ mobile }: { mobile: boolean }) {
+function RugPile({ mobile, pattern }: { mobile: boolean; pattern: HTMLCanvasElement|null }) {
   const count = mobile ? 8500 : 32000;
   const tufts = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -297,7 +318,7 @@ function RugPile({ mobile }: { mobile: boolean }) {
     if (!mesh) return;
     const dummy = new Object3D();
     const color = new Color();
-    const dark = new Color("#dfcdb2");
+    const pigment=pattern?.getContext("2d")?.getImageData(0,0,1024,1024).data;
     let seed = 9137;
     const random = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -315,13 +336,18 @@ function RugPile({ mobile }: { mobile: boolean }) {
       dummy.scale.set(width, length, width);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      color.set("#f6e7d3").lerp(dark, random() * 0.55);
+      const px=Math.max(0,Math.min(1023,Math.floor(512+Math.cos(angle)*radius/RUG.radius*512)));
+      const py=Math.max(0,Math.min(1023,Math.floor(512+Math.sin(angle)*radius/RUG.radius*512)));
+      const offset=(py*1024+px)*4;
+      if(pigment)color.setRGB(pigment[offset]/255,pigment[offset+1]/255,pigment[offset+2]/255,SRGBColorSpace);
+      else color.set("#f4e4c9");
+      color.multiplyScalar(.84+random()*.25);
       mesh.setColorAt(i, color);
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [count]);
+  }, [count,pattern]);
   return (
     <instancedMesh key={count} ref={tufts} args={[undefined, undefined, count]} position={[RUG.x, 0, RUG.z]} receiveShadow raycast={() => {}}>
       <capsuleGeometry args={[0.5, 0.55, 2, 4]} />
@@ -349,7 +375,8 @@ export function CreamRug({ mobile = false }: { mobile?: boolean }) {
     geo.computeVertexNormals();
     return geo;
   }, []);
-  const fiber = useMemo(() => fiberTexture(), []);
+  const pattern=useMemo(()=>rugPattern(),[]);
+  const fiber = useMemo(() => fiberTexture(pattern), [pattern]);
   const pile = useMemo(() => fiberNormal(), []);
   return (
     <group>
@@ -372,7 +399,7 @@ export function CreamRug({ mobile = false }: { mobile?: boolean }) {
           metalness={0}
         />
       </mesh>
-      <RugPile mobile={mobile} />
+      <RugPile mobile={mobile} pattern={pattern} />
     </group>
   );
 }
@@ -500,60 +527,35 @@ export function BunnyMug({ position }: { position: [number, number, number] }) {
   );
 }
 
-function LanternFlame({ reduced = false }: { reduced?: boolean }) {
-  const flame = useRef<Mesh>(null);
-  useFrame(({ clock }) => {
-    if (!flame.current || reduced) return;
-    const flicker = 0.85 + Math.sin(clock.elapsedTime * 14) * 0.12;
-    flame.current.scale.set(flicker * 0.7, 1.35 + flicker * 0.35, flicker * 0.7);
-  });
-  return (
-    <mesh ref={flame} position={[0, 0.078, 0]} scale={[0.7, 1.65, 0.7]}>
-      <sphereGeometry args={[0.009, 10, 12]} />
-      <meshBasicMaterial color="#ffb35a" transparent opacity={0.92} />
-    </mesh>
-  );
+function LanternFlame({ reduced=false }: { reduced?:boolean }){
+  const flame=useRef<Mesh>(null);
+  useFrame(({clock})=>{if(!flame.current||reduced)return;const t=clock.elapsedTime;flame.current.scale.set(.82+Math.sin(t*11)*.055,1.13+Math.sin(t*7)*.09,.82);flame.current.rotation.z=Math.sin(t*6)*.08;});
+  return <group position={[0,.086,0]}>
+    <mesh position={[0,.004,0]}><cylinderGeometry args={[.0009,.0012,.008,8]}/><meshStandardMaterial color="#3f2b1b" roughness={1}/></mesh>
+    <mesh ref={flame} position={[0,.014,0]} scale={[.82,1.13,.82]}><sphereGeometry args={[.0075,16,16]}/><meshBasicMaterial color="#ffc46c"/></mesh>
+    <mesh position={[0,.010,0]} scale={[.65,1,.65]}><sphereGeometry args={[.004,12,12]}/><meshBasicMaterial color="#fff1c4"/></mesh>
+  </group>;
 }
 
-export function CandleLantern({ position, reduced = false }: { position: [number, number, number]; reduced?: boolean }) {
-  const posts: [number, number][] = [
-    [-1, -1],
-    [1, -1],
-    [1, 1],
-    [-1, 1],
-  ];
-  return (
-    <group position={position} scale={1.35}>
-      <mesh position={[0, 0.012, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.05, 0.056, 0.018, 8]} />
-        <meshStandardMaterial color="#8d6238" metalness={0.82} roughness={0.32} />
-      </mesh>
-      {posts.map(([x, z], index) => (
-        <mesh key={index} position={[x * 0.03, 0.09, z * 0.03]} castShadow>
-          <boxGeometry args={[0.008, 0.12, 0.008]} />
-          <meshStandardMaterial color="#a06e3e" metalness={0.8} roughness={0.34} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.09, 0]}>
-        <boxGeometry args={[0.052, 0.1, 0.052]} />
-        <meshPhysicalMaterial color="#fff6e8" transparent opacity={0.16} roughness={0.04} metalness={0} />
-      </mesh>
-      <mesh position={[0, 0.158, 0]} castShadow>
-        <cylinderGeometry args={[0.016, 0.046, 0.028, 8]} />
-        <meshStandardMaterial color="#8d6238" metalness={0.82} roughness={0.32} />
-      </mesh>
-      <mesh position={[0, 0.18, 0]} castShadow>
-        <sphereGeometry args={[0.01, 10, 10]} />
-        <meshStandardMaterial color="#a06e3e" metalness={0.8} roughness={0.3} />
-      </mesh>
-      <mesh position={[0, 0.05, 0]} castShadow>
-        <cylinderGeometry args={[0.012, 0.014, 0.04, 12]} />
-        <meshStandardMaterial color="#f3ead6" roughness={0.72} />
-      </mesh>
-      <LanternFlame reduced={reduced} />
-      <pointLight position={[0, 0.09, 0]} color="#ffc48a" intensity={0.28} distance={1.3} decay={2} />
-    </group>
-  );
+export function CandleLantern({position,reduced=false}:{position:[number,number,number];reduced?:boolean}){
+  const brass="#735238",trim="#957149";
+  return <group position={position} scale={1.35}>
+    <mesh position={[0,.006,0]} castShadow receiveShadow><boxGeometry args={[.108,.012,.108]}/><meshStandardMaterial color={brass} metalness={.67} roughness={.44}/></mesh>
+    <mesh position={[0,.015,0]} castShadow><boxGeometry args={[.099,.006,.099]}/><meshStandardMaterial color={trim} metalness={.66} roughness={.44}/></mesh>
+    {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*.045,.086,z*.045]} castShadow><boxGeometry args={[.005,.14,.005]}/><meshStandardMaterial color={brass} metalness={.72} roughness={.43}/></mesh>))}
+    {[0,1,2,3].map(i=><group key={i} rotation={[0,i*Math.PI/2,0]}>
+      <mesh position={[0,.086,.045]}><planeGeometry args={[.087,.132]}/><meshPhysicalMaterial color="#fff5e7" transparent opacity={.075} roughness={.12} metalness={0} depthWrite={false} side={DoubleSide}/></mesh>
+      {[.020,.151].map(y=><mesh key={y} position={[0,y,.045]} castShadow><boxGeometry args={[.095,.006,.005]}/><meshStandardMaterial color={trim} metalness={.7} roughness={.42}/></mesh>)}
+    </group>)}
+    <mesh position={[0,.157,0]} castShadow><boxGeometry args={[.111,.009,.111]}/><meshStandardMaterial color={brass} metalness={.7} roughness={.44}/></mesh>
+    <mesh position={[0,.176,0]} rotation={[0,Math.PI/4,0]} castShadow><cylinderGeometry args={[.023,.078,.033,4]}/><meshStandardMaterial color={brass} metalness={.7} roughness={.43}/></mesh>
+    <mesh position={[0,.195,0]} castShadow><cylinderGeometry args={[.016,.019,.009,24]}/><meshStandardMaterial color={trim} metalness={.65} roughness={.42}/></mesh>
+    <mesh position={[0,.214,0]} castShadow><torusGeometry args={[.016,.0025,8,28]}/><meshStandardMaterial color={brass} metalness={.72} roughness={.42}/></mesh>
+    <mesh position={[0,.052,0]} castShadow><cylinderGeometry args={[.017,.018,.065,32]}/><meshStandardMaterial color="#f0dfbf" roughness={.86}/></mesh>
+    <mesh position={[0,.0845,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.0155,32]}/><meshStandardMaterial color="#e8d4ad" roughness={.94}/></mesh>
+    <LanternFlame reduced={reduced}/>
+    <pointLight position={[0,.104,0]} color="#ffc48a" intensity={.085} distance={.63} decay={2}/>
+  </group>;
 }
 
 export function WickFlame({ position, reduced = false }: { position: [number, number, number]; reduced?: boolean }) {

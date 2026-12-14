@@ -20,33 +20,6 @@ const TRAVEL = ["hong-kong.png", "budapest.png", "hallstatt-mist.png", "sf-golde
 
 const PAGE_COUNT = 4;
 
-function playPaper() {
-  const ctx = new AudioContext();
-  const frames = Math.floor(ctx.sampleRate * 0.16);
-  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < frames; i += 1) {
-    const env = Math.exp(-i / (frames * 0.28));
-    data[i] = (Math.random() * 2 - 1) * env * (i % 5 === 0 ? 0.9 : 0.2);
-  }
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  const filter = ctx.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = 1400;
-  filter.Q.value = 0.7;
-  const gain = ctx.createGain();
-  gain.gain.value = 0.08;
-  source.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-  void ctx.resume();
-  source.start();
-  source.onended = () => {
-    void ctx.close();
-  };
-}
-
 function Photo({
   src,
   alt,
@@ -128,9 +101,13 @@ function SoftLeaf({from,to,direction,width,height,done}:{from:number;to:number;d
 
 export function AngelasStorybook({
   soundOn,
+  onToggleSound,
+  onPageSound,
   onClose,
 }: {
   soundOn: boolean;
+  onToggleSound: () => void;
+  onPageSound: () => void;
   onClose: () => void;
 }) {
   const reduced = useReducedMotion();
@@ -157,10 +134,10 @@ export function AngelasStorybook({
     if(flipping.current)return;
     const next=Math.max(0,Math.min(PAGE_COUNT-1,index+direction));
     if(next===index)return;
-    if(reduced||!size.width||!size.height){setIndex(next);return;}
+    if(reduced||!size.width||!size.height){setIndex(next);if(sound.current)onPageSound();return;}
     flipping.current=true;
     setFlip({from:index,to:next,direction});
-    if(sound.current)playPaper();
+    if(sound.current)onPageSound();
   }
   function finishTurn(){
     if(!flip)return;
@@ -256,6 +233,8 @@ export function AngelasStorybook({
           .journal-page-edge.prev .journal-curl{left:0;right:auto;transform:scaleX(-1);}
           .journal-page-edge:hover .journal-curl,.journal-page-edge:focus-visible .journal-curl{width:100%;height:82px;}
           .journal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 22px;border-top:1px solid #d9c4a4;background:var(--paper);border-radius:0 0 5px 5px;}
+          .journal-audio{display:inline-flex;align-items:center;gap:5px;border:1px solid #c7ab86;background:#ead9bf;color:#66482f;border-radius:20px;padding:5px 9px;font:500 12px/1.2 var(--font-sans),Arial,sans-serif;cursor:pointer;white-space:nowrap;}
+          .journal-audio:hover,.journal-audio:focus-visible{background:#dfc7a5;outline:1px solid #8c6545;outline-offset:2px;}
           .journal-counter{font:500 12px/1.4 var(--font-sans),Arial,sans-serif;letter-spacing:.09em;color:#80664b;font-variant-numeric:tabular-nums;}
           @media(max-width:640px){.story-book{--edge:35px;padding:5px;}.journal-sheet{padding:10px;}.journal-sheet.left{padding-left:var(--edge);}.journal-sheet.right{padding-right:var(--edge);}.journal-content .story-body{font-size:12px;line-height:1.45;}.journal-content .story-title{font-size:1.3rem;}.journal-content .story-sub{font-size:12px;}.journal-edge-label{font-size:9px;}.journal-gallery{grid-template-columns:1fr;gap:5px;}.journal-content .story-photo img.is-compact{height:65px;}.journal-content .story-photo img.is-contain{max-height:42vh;}}
           @media(prefers-reduced-motion:reduce){.journal-curl{transition:none;}}
@@ -269,7 +248,7 @@ export function AngelasStorybook({
             <button type="button" className="journal-page-edge prev" aria-label="Previous page" disabled={index===0||!!flip} onClick={()=>turn(-1)}><span className="journal-curl" aria-hidden="true"/><span className="journal-edge-label">Previous page</span></button>
             <button type="button" className="journal-page-edge next" aria-label="Next page" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}><span className="journal-curl" aria-hidden="true"/><span className="journal-edge-label">Next page</span></button>
           </div>
-          <footer className="journal-footer"><span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span><div className="flex flex-wrap items-center gap-x-4 gap-y-1"><a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a><a className="story-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></div></footer>
+          <footer className="journal-footer"><button type="button" className="journal-audio" aria-label={soundOn?"Mute audio":"Unmute audio"} aria-pressed={soundOn} onClick={onToggleSound}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/>{soundOn?<><path d="M16 8a6 6 0 0 1 0 8"/><path d="M19 5a10 10 0 0 1 0 14"/></>:<path d="m16 9 5 6m0-6-5 6"/>}</svg><span>{soundOn?"Mute":"Unmute"}</span></button><span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span><div className="flex flex-wrap items-center gap-x-4 gap-y-1"><a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a><a className="story-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></div></footer>
         </div>
       </div>
     </div>

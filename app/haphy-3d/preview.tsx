@@ -389,7 +389,7 @@ export default function Preview() {
       </Canvas>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-end gap-2 p-4">
+      {panel !== "about" && <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-end gap-2 p-4">
         <button
           type="button"
           className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
@@ -409,7 +409,7 @@ export default function Preview() {
           i
         </button>
         )}
-      </div>
+      </div>}
 
       {panel !== "about" && (
       <div className="absolute bottom-4 left-4 flex items-center gap-3">
@@ -450,7 +450,7 @@ export default function Preview() {
         </div>
       )}
 
-      {panel === "about" && <AngelasStorybook soundOn={soundOn} onClose={backToRoom} />}
+      {panel === "about" && <AngelasStorybook soundOn={soundOn} onToggleSound={toggleSound} onPageSound={()=>musicRef.current?.playPage()} onClose={backToRoom} />}
       {panel === "info" && (
         <div className="absolute right-4 top-16 w-[min(92vw,320px)] rounded-3xl bg-[#1c140f]/92 p-5 text-sm leading-relaxed text-zinc-200 shadow-2xl">
           <button type="button" className="text-sm text-amber-100/90" onClick={backToRoom}>

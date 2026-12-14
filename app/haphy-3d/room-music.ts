@@ -60,7 +60,7 @@ export function startRoomMusic(){
   const fire=ctx.createBufferSource();fire.buffer=fireBuffer;fire.loop=true;
   const fireHigh=ctx.createBiquadFilter();fireHigh.type="highpass";fireHigh.frequency.value=75;
   const fireLow=ctx.createBiquadFilter();fireLow.type="lowpass";fireLow.frequency.value=3100;
-  const fireGain=ctx.createGain();fireGain.gain.value=.85;
+  const fireGain=ctx.createGain();fireGain.gain.value=.32;
   fire.connect(fireHigh);fireHigh.connect(fireLow);fireLow.connect(fireGain);fireGain.connect(master);
   let fireStarted=false;
   let stopped=false,bar=0,next=ctx.currentTime+.12;
@@ -101,7 +101,31 @@ export function startRoomMusic(){
     fire.start();fireStarted=true;
     schedule();timer=window.setInterval(schedule,180);
   });
-  return {ready,stop(){
+  // A long, airy rustle synchronized to the curved paper animation. All
+  // sound goes through the room master, so mute also stops an in-flight turn.
+  function playPage(){
+    if(stopped||ctx.state!=="running")return;
+    const duration=1.42,n=Math.floor(ctx.sampleRate*duration);
+    const buffer=ctx.createBuffer(1,n,ctx.sampleRate),data=buffer.getChannelData(0);
+    let smooth=0,grain=0;
+    for(let i=0;i<n;i++){
+      const t=i/n,white=Math.random()*2-1;
+      smooth=.84*smooth+.16*white;
+      grain=.33*grain+.67*white;
+      const swell=Math.pow(Math.sin(Math.PI*t),1.5);
+      const flutter=.62+.23*Math.sin(t*39)+.12*Math.sin(t*91);
+      const edge=.28*Math.exp(-Math.pow((t-.80)/.13,2));
+      data[i]=(grain*.30+smooth*.45)*(swell*flutter+edge);
+    }
+    const source=ctx.createBufferSource();source.buffer=buffer;
+    const high=ctx.createBiquadFilter();high.type="highpass";high.frequency.value=460;
+    const low=ctx.createBiquadFilter();low.type="lowpass";low.frequency.value=4800;
+    const volume=ctx.createGain();volume.gain.value=.19;
+    source.connect(high);high.connect(low);low.connect(volume);volume.connect(master);
+    source.onended=()=>{source.disconnect();high.disconnect();low.disconnect();volume.disconnect();};
+    source.start();
+  }
+  return {ready,playPage,stop(){
     if(stopped)return;stopped=true;
     if(timer!==undefined)window.clearInterval(timer);
     if(ctx.state==="running"){
