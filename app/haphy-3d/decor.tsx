@@ -174,7 +174,7 @@ function fiberTexture(pattern:HTMLCanvasElement|null) {
   const texture=new CanvasTexture(canvas);texture.colorSpace=SRGBColorSpace;texture.anisotropy=8;return texture;
 }
 
-function fiberNormal() {
+export function fiberNormal() {
   const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = size;
