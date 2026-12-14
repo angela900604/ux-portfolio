@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
+import { RoomInfo } from "./room-info";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   HAPHY_LIVING_PRODUCT_IMAGES,
@@ -112,6 +113,7 @@ export function AngelasStorybook({
 }) {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const [infoOpen,setInfoOpen]=useState(false);
   const [flip,setFlip]=useState<{from:number;to:number;direction:number}|null>(null);
   const flipping=useRef(false);
   const book = useRef<HTMLDivElement>(null);
@@ -148,7 +150,10 @@ export function AngelasStorybook({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
+        if(infoOpen){setInfoOpen(false);return;}
         onClose();
+      } else if (infoOpen && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
+        return;
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
         turn(1);
@@ -184,8 +189,9 @@ export function AngelasStorybook({
           aria-label={soundOn?"Mute audio":"Unmute audio"} aria-pressed={soundOn} onClick={onToggleSound}>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>{soundOn?<><path d="M16 8a6 6 0 0 1 0 8"/><path d="M19 5a10 10 0 0 1 0 14"/></>:<path d="m16 9 5 6m0-6-5 6"/>}</svg>
         </button>
-        <span aria-hidden="true" className="h-10 w-10 shrink-0"/>
+        <button type="button" className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm" aria-label="About this room" aria-expanded={infoOpen} aria-controls={infoOpen?"haphy-room-info":undefined} onClick={()=>setInfoOpen(v=>!v)}>i</button>
       </div>
+      {infoOpen&&<RoomInfo onClose={()=>setInfoOpen(false)} closeLabel="Close info" />}
       <div ref={book} tabIndex={-1}
         className="story-book relative select-none cursor-auto"
         style={{touchAction:"pan-y"}}

@@ -39,7 +39,7 @@ export const ABOUT_BOOK = { position: [-1.59,.871,.37] as [number,number,number]
 
 export const OBSTACLES: { x: number; z: number; r: number }[] = [
   { x: -1.68, z: 0.16, r: 0.58 },
-  { x: -0.94, z: -0.89, r: 0.49 },
+  { x: -0.94, z: -0.89, r: 0.53 },
   { x: 1.12, z: -1.27, r: 0.72 },
   { x: 1.65, z: 0.23, r: 0.63 },
   { x: 1.06, z: 1.42, r: 0.55 },

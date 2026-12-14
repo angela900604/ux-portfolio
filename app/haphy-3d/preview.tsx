@@ -6,6 +6,7 @@ import { ACESFilmicToneMapping } from "three";
 import { ABOUT_BOOK } from "./layout-marks";
 import { CameraShot, ChristmasRoom } from "./scene";
 import { AngelasStorybook } from "./storybook";
+import { RoomInfo } from "./room-info";
 import { startRoomMusic } from "./room-music";
 
 const PORTFOLIO_URL = "/portfolio";
@@ -415,7 +416,7 @@ export default function Preview() {
         <button
           type="button"
           className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
-          aria-label="About this room"
+          aria-label="About this room" aria-expanded={panel==="info"} aria-controls={panel==="info"?"haphy-room-info":undefined}
           onClick={() => setPanel(panel === "info" ? null : "info")}
         >
           i
@@ -462,21 +463,7 @@ export default function Preview() {
       )}
 
       {panel === "about" && <AngelasStorybook soundOn={soundOn} onToggleSound={toggleSound} onPageSound={()=>musicRef.current?.playPage()} onClose={backToRoom} />}
-      {panel === "info" && (
-        <div className="absolute right-4 top-16 w-[min(92vw,320px)] rounded-3xl bg-[#1c140f]/92 p-5 text-sm leading-relaxed text-zinc-200 shadow-2xl">
-          <button type="button" className="text-sm text-amber-100/90" onClick={backToRoom}>
-            Back to Room
-          </button>
-          <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
-          <p className="mt-3">
-            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents and blue book fade the room to black before opening the Haphy Living shop or portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the speaker button to play or stop the room’s ambient music and crackling fireplace.
-          </p>
-          <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginWork();}}>
-            Open the portfolio
-          </a>
-          <a className="mt-3 block text-amber-200 underline decoration-dotted" href="https://youtu.be/VT4uXq-NMxQ" target="_blank" rel="noopener noreferrer">Original music inspiration on YouTube ↗</a>
-        </div>
-      )}
+      {panel === "info" && <RoomInfo onClose={backToRoom} onPortfolio={beginWork} /> }
     </div>
   );
 }

@@ -131,14 +131,14 @@ function rugPattern(){
   c.translate(512,512);c.fillStyle="#f5e3c8";c.fillRect(-512,-512,1024,1024);
   // Two fine wine-red embroidered rings with a generous ivory pile border.
   c.lineCap="round";
-  for(const [r,w] of [[467,8],[448,5.5]]){
+  for(const [r,w] of [[465,9],[446,7]]){
     c.strokeStyle="#903a2b";c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();
     c.strokeStyle="#b05a42";c.lineWidth=1.4;c.beginPath();c.arc(0,0,r-1.5,0,Math.PI*2);c.stroke();
   }
   let seed=87;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   const needle=(x:number,y:number,angle:number,len:number,w:number)=>{
     c.save();c.translate(x,y);c.rotate(angle);
-    c.fillStyle=rand()>.5?"#68744b":"#788355";c.beginPath();c.moveTo(0,0);
+    c.fillStyle=rand()>.5?"#53633c":"#738150";c.beginPath();c.moveTo(0,0);
     c.quadraticCurveTo(len*.40,-w,len,0);c.quadraticCurveTo(len*.40,w*.75,0,0);c.fill();
     c.strokeStyle="#90966b";c.lineWidth=.85;c.beginPath();c.moveTo(1,0);c.lineTo(len*.86,0);c.stroke();c.restore();
   };
@@ -154,7 +154,11 @@ function rugPattern(){
     }
   };
   for(let k=0;k<8;k++){
-    if(k===4)continue;
+    if(k===4){
+      // Small inward-facing evergreen sprays beside the bow, like the reference.
+      for(const sign of [-1,1]){c.save();c.rotate(Math.PI);c.translate(sign*106,-397);sprig(sign);c.restore();}
+      continue;
+    }
     c.save();c.rotate(k*Math.PI/4);c.translate(0,-404);
     sprig(-1);sprig(1);
     for(const [x,y,r] of [[-12,-5,9],[10,-10,9],[1,10,8.5],[15,7,6.2]]){
@@ -163,7 +167,7 @@ function rugPattern(){
     }c.restore();
   }
   // Front-facing bow, stitched into the pile with shaded folds and fishtail ends.
-  c.save();c.translate(0,403);
+  c.save();c.translate(0,395);c.scale(1.04,1.06);
   for(const sign of [-1,1]){
     c.save();c.scale(sign,1);
     const loop=c.createLinearGradient(0,-30,0,25);loop.addColorStop(0,"#a44836");loop.addColorStop(.36,"#8e3327");loop.addColorStop(.55,"#6c241d");loop.addColorStop(1,"#a34531");
@@ -179,11 +183,16 @@ function rugPattern(){
   return canvas;
 }
 
-function fiberTexture(pattern:HTMLCanvasElement|null) {
+function fiberTexture(pattern:HTMLCanvasElement|null,swatch:CanvasImageSource) {
   if(!pattern)return null;
   const canvas=document.createElement("canvas");canvas.width=canvas.height=1024;
   const ctx=canvas.getContext("2d");if(!ctx)return null;
   ctx.drawImage(pattern,0,0);
+  // Neutralized real-pile detail, tiled with mirror transforms to avoid seams.
+  ctx.save();ctx.globalCompositeOperation="soft-light";ctx.globalAlpha=.82;
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    ctx.save();ctx.translate((x+.5)*64,(y+.5)*64);ctx.scale(x%2?-1:1,y%2?-1:1);ctx.drawImage(swatch,-32,-32,64,64);ctx.restore();
+  }ctx.restore();
   let seed=1729;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   for(let i=0;i<85000;i++){
@@ -332,7 +341,7 @@ export function RoomShell() {
 }
 
 function RugPile({ mobile, pattern }: { mobile: boolean; pattern: HTMLCanvasElement|null }) {
-  const count = mobile ? 10500 : 36000;
+  const count = mobile ? 11500 : 38000;
   // Rounded yarn loops instead of straight capsule-like bristles. Shared low-poly geometry.
   const loop=useMemo(()=>new TubeGeometry(new CatmullRomCurve3([new Vector3(-.48,0,0),new Vector3(-.50,.52,.07),new Vector3(-.12,.96,.03),new Vector3(.36,.73,-.09),new Vector3(.49,.12,-.14)]),6,.17,4,false),[]);
   const tufts = useRef<InstancedMesh>(null);
@@ -351,21 +360,24 @@ function RugPile({ mobile, pattern }: { mobile: boolean; pattern: HTMLCanvasElem
     for (let i = 0; i < count; i++) {
       const angle = i * golden + random() * 0.10;
       // Give the outer rim more density and irregular fluffy overhang.
-      const fringe=i>=count*.88;
-      const radius=RUG.radius*(fringe?.95+random()*.045:.97*Math.sqrt((i+.5)/(count*.88)));
-      const length=.016+random()*.012+(fringe?.004:0);
-      const width=.008+random()*.005;
+      const fringe=i>=count*.90;
+      const radius=RUG.radius*(fringe?.954+random()*.047:.972*Math.sqrt((i+.5)/(count*.90)));
+      const length=.017+random()*.012+(fringe?.005:0);
+      const width=.009+random()*.005;
       const yaw=random()*Math.PI*2;
       const px=Math.max(0,Math.min(1023,Math.floor(512+Math.cos(angle)*radius/RUG.radius*512)));
       const py=Math.max(0,Math.min(1023,Math.floor(512+Math.sin(angle)*radius/RUG.radius*512)));
       const offset=(py*1024+px)*4;
       if(pigment)color.setRGB(pigment[offset]/255,pigment[offset+1]/255,pigment[offset+2]/255,SRGBColorSpace);
       else color.set("#f4e4c9");
-      const embroidery=color.r>color.g*1.4||color.g>color.b*1.4&&color.r<color.g*1.4;
-      color.multiplyScalar(.88+random()*.24);
-      dummy.position.set(Math.cos(angle)*radius,.024+random()*.005+(embroidery?.002:0),Math.sin(angle)*radius);
+      const red=color.r>color.g*2.0&&color.g<.36;
+      const green=color.g>color.r*1.12&&color.g>color.b*1.3;
+      const bow=red&&Math.abs(px-512)<108&&py>870;
+      const embroidery=red||green;
+      color.multiplyScalar(.91+random()*.19);
+      dummy.position.set(Math.cos(angle)*radius,.023+random()*.006+(bow?.008:embroidery?.003:0),Math.sin(angle)*radius);
       dummy.rotation.set(.18+random()*.58,yaw,(random()-.5)*.4,"YXZ");
-      dummy.scale.set(width,length,width);
+      dummy.scale.set(width, length*(bow?1.12:embroidery?.87:1), width);
       dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
       mesh.setColorAt(i,color);
     }
@@ -401,13 +413,14 @@ export function CreamRug({ mobile = false }: { mobile?: boolean }) {
     return geo;
   }, []);
   const pattern=useMemo(()=>rugPattern(),[]);
-  const fiber = useMemo(() => fiberTexture(pattern), [pattern]);
+  const swatch=useTexture("/haphy-3d/rug-pile-reference.jpg");
+  const fiber = useMemo(() => fiberTexture(pattern,swatch.image as CanvasImageSource), [pattern,swatch]);
   const pile = useMemo(() => fiberNormal(), []);
   return (
     <group>
       <mesh position={[RUG.x, 0.01, RUG.z]} receiveShadow>
-        <cylinderGeometry args={[RUG.radius * 0.96, RUG.radius * 0.93, 0.016, 72]} />
-        <meshStandardMaterial color="#e4d5c2" roughness={1} />
+        <cylinderGeometry args={[RUG.radius * 0.986, RUG.radius * 0.958, 0.022, 96]} />
+        <meshStandardMaterial color="#e8d4b7" roughness={1} />
       </mesh>
       <mesh
         geometry={geometry}

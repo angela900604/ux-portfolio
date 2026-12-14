@@ -243,7 +243,7 @@ function Fitted({
     });
     model.position.set(0, 0, 0);
     model.rotation.set(0, 0, 0);
-    model.scale.setScalar(scale);
+    model.scale.set(tree?scale*1.08:scale,scale,tree?scale*1.08:scale);
     const parent = model.parent;
     parent?.remove(model);
     model.updateMatrixWorld(true);
@@ -258,7 +258,7 @@ function Fitted({
       // Sample the actual front-facing tree surface rather than floating lights in a cone.
       for(let row=0;row<12;row++){
         const y=0.26+row*0.105;
-        const half=0.43*(1-y/1.75);
+        const half=0.43*1.08*(1-y/1.75);
         for(let col=0;col<5;col++){
           const x=((col-2)/2)*half + Math.sin(row*2.7+col)*0.035;
           ray.set(new Vector3(x,y,1.5),new Vector3(0,0,-1));
