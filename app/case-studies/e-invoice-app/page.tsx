@@ -1,3 +1,4 @@
+import { LiveAppLink } from "../_components/LiveAppLink";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,6 +25,8 @@ export const metadata = {
   description:
     "Government mobile app used by ~20 million people: trust & inclusion at national scale—multi-segment research (age, language, accessibility), competitive benchmarking, IA, and measurable lifts in activation (onboarding) and retention (login success).",
 };
+
+const APP_STORE_TW = "https://apps.apple.com/tw/app/%E7%B5%B1%E4%B8%80%E7%99%BC%E7%A5%A8%E5%85%8C%E7%8D%8E/id1445981329";
 
 const FIGMA_MOCKUP_PAGE =
   "https://www.figma.com/design/xvssk9Yfmx51aiSpwWE8sv/APP-Mockup?node-id=2103-5106&t=Ynz1CgBhJkN04Gfz-1";
@@ -286,6 +289,7 @@ export default function EInvoiceCaseStudy() {
           >
           <div>
             <EInvoiceHeroTldr />
+            <LiveAppLink href={APP_STORE_TW} />
           </div>
 
           <div className="flex min-w-0 flex-col gap-8 sm:gap-10">

@@ -117,6 +117,13 @@ export default function AboutPage() {
         <h2 className={MARKETING_SECTION_TITLE_CLASS}>Contact</h2>
         <p className="mt-6 max-w-3xl text-sm font-normal leading-relaxed text-zinc-400 sm:text-[0.9375rem]">
           <a
+            href="mailto:angela900604@gmail.com"
+            className="text-zinc-200 underline decoration-dotted decoration-zinc-600 underline-offset-[3px] transition-colors hover:decoration-zinc-400"
+          >
+            angela900604@gmail.com
+          </a>
+          {" · "}
+          <a
             href="https://www.linkedin.com/in/angelayangg/"
             target="_blank"
             rel="noopener noreferrer"

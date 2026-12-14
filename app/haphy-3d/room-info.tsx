@@ -8,7 +8,7 @@ export function RoomInfo({onClose,onPortfolio,closeLabel="Back to Room"}:{onClos
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents and blue book fade the room to black before opening the Haphy Living shop or portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the speaker button to play or stop the room’s ambient music and crackling fireplace.
+            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents and blue book fade the room to black before opening the HaphyLiving shop or portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the speaker button to play or stop the room’s ambient music and crackling fireplace.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href="/portfolio" target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;if(onPortfolio){event.preventDefault();onPortfolio();}}}>
             Open the portfolio

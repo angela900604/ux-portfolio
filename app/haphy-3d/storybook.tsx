@@ -54,7 +54,7 @@ function Page({index,side}:{index:number;side:"left"|"right"}){
     <div><h2 className="story-title">Designing with curiosity.</h2><p className="story-body">I love understanding people, asking questions, and turning insights into meaningful experiences.</p><p className="story-body">User research, focus groups, interviews, usability testing, and working with engineers and product managers.</p></div>:
     <Photo src={RESEARCH_SRC} alt="Angela facilitating user research and interviews" contain/>;
   if(index===2)return left?
-    <div><h2 className="story-title">Life with Haphy.</h2><p className="story-body">Haphy Living is my little corner of creativity, inspired by my bunny and a love for thoughtful everyday objects.</p><p className="story-body flex flex-wrap gap-4"><a className="story-link" href={HAPHY_LIVING_SHOP_URL} target="_blank" rel="noopener noreferrer">Shop</a><a className="story-link" href={HAPHY_LIVING_SHOP_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></p></div>:
+    <div><h2 className="story-title">Life with Haphy.</h2><p className="story-body">HaphyLiving is my little corner of creativity, inspired by my bunny and a love for thoughtful everyday objects.</p><p className="story-body flex flex-wrap gap-4"><a className="story-link" href={HAPHY_LIVING_SHOP_URL} target="_blank" rel="noopener noreferrer">Shop</a><a className="story-link" href={HAPHY_LIVING_SHOP_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></p></div>:
     <div className="journal-gallery">{HAPHY_LIVING_PRODUCT_IMAGES.map(item=><Photo key={item.src} src={item.src} alt={item.alt} compact/>)}</div>;
   return left?
     <div><h2 className="story-title">Collecting little moments.</h2><p className="story-body">Finding inspiration in new places, different cultures, and the beauty of everyday life.</p></div>:
@@ -239,15 +239,13 @@ export function AngelasStorybook({
           .journal-page-edge.prev{left:0;background:linear-gradient(90deg,#a8814f10,transparent);}
           .journal-page-edge:disabled{visibility:hidden;}
           .journal-page-edge:focus-visible{outline:2px solid #90653b;outline-offset:-5px;}
-          .journal-edge-label{position:absolute;bottom:12px;left:3px;right:3px;text-align:center;font:500 12px/1.35 var(--font-sans),Arial,sans-serif;color:#75583e;padding:7px 3px;border-radius:5px;background:#e4d0ad9c;}
-          .journal-page-edge:hover .journal-edge-label{background:#d9bc8d;color:#45301e;}
           .journal-curl{position:absolute;top:0;right:0;width:32px;height:32px;transition:width .35s,height .35s;filter:drop-shadow(-3px 4px 3px #6b472548);}
           .journal-curl::before{content:"";position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 0);background:linear-gradient(140deg,#b79870,#f5e5c7 48%,#fff8e8 68%,#d5b98f);}
           .journal-page-edge.prev .journal-curl{left:0;right:auto;transform:scaleX(-1);}
           .journal-page-edge:hover .journal-curl,.journal-page-edge:focus-visible .journal-curl,.journal-pages:has(>.journal-sheet.left[data-page-turn]:hover) .prev .journal-curl,.journal-pages:has(>.journal-sheet.right[data-page-turn]:hover) .next .journal-curl{width:100%;height:82px;}
           .journal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 22px;border-top:1px solid #d9c4a4;background:var(--paper);border-radius:0 0 5px 5px;}
           .journal-counter{font:500 12px/1.4 var(--font-sans),Arial,sans-serif;letter-spacing:.09em;color:#80664b;font-variant-numeric:tabular-nums;}
-          @media(max-width:640px){.story-book{--edge:44px;padding:5px;}.journal-sheet{padding:10px;}.journal-sheet.left{padding-left:var(--edge);}.journal-sheet.right{padding-right:var(--edge);}.journal-content .story-body{font-size:12px;line-height:1.45;}.journal-content .story-title{font-size:1.3rem;}.journal-content .story-sub{font-size:12px;}.journal-edge-label{font-size:9px;}.journal-gallery{grid-template-columns:1fr;gap:5px;}.journal-content .story-photo img.is-compact{height:65px;}.journal-content .story-photo img.is-contain{max-height:42vh;}}
+          @media(max-width:640px){.story-book{--edge:44px;padding:5px;}.journal-sheet{padding:10px;}.journal-sheet.left{padding-left:var(--edge);}.journal-sheet.right{padding-right:var(--edge);}.journal-content .story-body{font-size:12px;line-height:1.45;}.journal-content .story-title{font-size:1.3rem;}.journal-content .story-sub{font-size:12px;}.journal-gallery{grid-template-columns:1fr;gap:5px;}.journal-content .story-photo img.is-compact{height:65px;}.journal-content .story-photo img.is-contain{max-height:42vh;}}
           @media(prefers-reduced-motion:reduce){.journal-curl{transition:none;}}
         `}</style>
         <div className="journal-content">
@@ -256,8 +254,8 @@ export function AngelasStorybook({
             <div className="journal-sheet right" data-page-turn={index<PAGE_COUNT-1&&!flip?1:undefined} inert={!!flip}><div className="journal-page-content"><Page side="right" index={flip&&flip.direction>0?flip.to:index}/></div></div>
             <div className="journal-binding" aria-hidden="true"/>
             {flip&&<SoftLeaf key={flip.from+":"+flip.to} {...flip} width={size.width} height={size.height} done={finishTurn}/>}
-            <button type="button" className="journal-page-edge prev" aria-label="Previous page" disabled={index===0||!!flip} onClick={()=>turn(-1)}><span className="journal-curl" aria-hidden="true"/><span className="journal-edge-label">Previous page</span></button>
-            <button type="button" className="journal-page-edge next" aria-label="Next page" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}><span className="journal-curl" aria-hidden="true"/><span className="journal-edge-label">Next page</span></button>
+            <button type="button" className="journal-page-edge prev" aria-label="Previous page" disabled={index===0||!!flip} onClick={()=>turn(-1)}><span className="journal-curl" aria-hidden="true"/></button>
+            <button type="button" className="journal-page-edge next" aria-label="Next page" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}><span className="journal-curl" aria-hidden="true"/></button>
           </div>
           <footer className="journal-footer"><span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span><div className="flex flex-wrap items-center gap-x-4 gap-y-1"><a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a><a className="story-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></div></footer>
         </div>

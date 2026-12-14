@@ -1,3 +1,4 @@
+import { LiveAppLink } from "../_components/LiveAppLink";
 import Image from "next/image";
 import Link from "next/link";
 import { ImageLightbox } from "@/app/components/ImageLightbox";
@@ -117,6 +118,7 @@ export default function BaskinRobbinsCaseStudy() {
                 }
                 metrics={BR_TLDR_METRICS}
               />
+              <LiveAppLink href={APP_STORE_TW} />
             </div>
 
             <div className="overflow-hidden bg-zinc-800">

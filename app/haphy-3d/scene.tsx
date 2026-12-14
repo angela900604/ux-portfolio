@@ -278,14 +278,14 @@ function Fitted({
         return ray.intersectObject(model,true).map(h=>h.point.y);
       };
       let best:{x:number;y:number;z:number;score:number}|null=null;
-      for(const x of [.09,.135,.045])for(const z of [.075]){
+      for(const x of [.15,.135,.18,.09,.045])for(const z of [.075]){
         const center=samples(x,z);
         const sides=[samples(x-.100,z),samples(x+.100,z),samples(x,z-.031),samples(x,z+.031)];
         for(const y of center){
           if(y<.74||y>.80)continue;
           if(center.some(v=>v>y+.018&&v<y+.245))continue;
           if(sides.some(list=>!list.some(v=>Math.abs(v-y)<.025)||list.some(v=>v>y+.022&&v<y+.245)))continue;
-          const score=Math.abs(y-.768)*1.8+Math.abs(x-.09)*.3+Math.abs(z-.075);
+          const score=Math.abs(y-.768)*1.8+Math.abs(x-.15)*.3+Math.abs(z-.075);
           if(!best||score<best.score)best={x,y,z,score};
         }
       }

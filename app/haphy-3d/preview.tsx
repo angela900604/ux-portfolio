@@ -13,7 +13,7 @@ const PORTFOLIO_URL = "/portfolio";
 const SHOP_URL = "https://www.etsy.com/shop/HaphyLiving";
 type Destination = {url:string;label:string};
 const WORK_DESTINATION:Destination={url:PORTFOLIO_URL,label:"My Work"};
-const SHOP_DESTINATION:Destination={url:SHOP_URL,label:"Haphy Living"};
+const SHOP_DESTINATION:Destination={url:SHOP_URL,label:"HaphyLiving"};
 
 function wideShot(mobile: boolean): CameraShot {
   return mobile

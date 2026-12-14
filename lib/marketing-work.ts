@@ -130,7 +130,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     slug: "baskin-robbins",
     href: "/case-studies/baskin-robbins",
     portfolioFocus: "product",
-    title: "Cross-market with Japan HQ · BR31 Taiwan membership app",
+    title: "Cross-market with Japan HQ · Baskin Robbins membership app",
     description:
       "Baskin-Robbins Taiwan membership app, built with Japan HQ — loyalty rebuilt around spend-based tiers for the Taiwan market.",
     disciplineTags: ["Mobile · Cross-market JP×TW"],
