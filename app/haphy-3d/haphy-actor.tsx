@@ -58,7 +58,8 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
     shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
       vec3 hp=vec3(vHaphyLocal.x/haphyHalfW,vHaphyLocal.y/0.59,vHaphyLocal.z/haphyHalfD);
       float ec=hp.x<-.052?-.319:.213;
-      float eg=exp(-pow((hp.x-ec)/.105,2.)-pow((hp.y-.791)/.065,2.))*smoothstep(.39,.63,hp.z);
+      vec2 ed=vec2((hp.x-ec)/.105,(hp.y-.791)/.065);
+      float eg=exp(-dot(ed,ed))*smoothstep(.39,.63,hp.z);
       vec3 raw=diffuseColor.rgb;
       float lum=dot(raw,vec3(.2126,.7152,.0722));
       float eye=eg*(1.-smoothstep(.06,.24,lum));
