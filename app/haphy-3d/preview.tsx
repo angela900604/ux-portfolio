@@ -295,14 +295,14 @@ export default function Preview() {
           flex-shrink: 0;
           font: 600 clamp(14px, 1.25vw, 19px)/1.15 Inter, sans-serif;
           text-decoration: none;
-          box-shadow: 0 2px 8px #38221155, 0 3px 16px #ffb85c38;
+          box-shadow: 0 2px 8px #38221133;
           transition: transform 160ms ease, box-shadow 160ms ease;
           cursor: pointer;
         }
         .haphy-label:hover, .haphy-label:focus-visible {
           outline: none;
           transform: translateY(-2px);
-          box-shadow: 0 0 0 2px #e8c47a, 0 0 22px rgba(232, 196, 122, 0.85);
+          box-shadow: 0 0 0 2px #e8c47a, 0 4px 12px #38221133;
         }
         .haphy-label-quiet {
           opacity: 1;

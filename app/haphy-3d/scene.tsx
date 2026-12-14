@@ -182,21 +182,29 @@ function flameTexture() {
 function GoldenContour({ book, hot, reduced }: { book: boolean; hot: boolean; reduced: boolean }) {
   const glow = useRef<Mesh>(null);
   const curve = useMemo(() => {
-    const w = book ? 0.148 : 0.142;
-    const h = book ? 0.127 : 0.155;
-    const r = 0.018;
+    const w = book ? 0.148 : 0.119;
+    const h = book ? 0.127 : 0.132;
+    const r = 0.007;
     const coords = [[-w+r,-h], [w-r,-h], [w,-h+r], [w,h-r], [w-r,h], [-w+r,h], [-w,h-r], [-w,-h+r]];
-    return new CatmullRomCurve3(coords.map(([x,y]) => new Vector3(x,y,0)), true, "centripetal", 0.15);
+    return new CatmullRomCurve3(coords.map(([x,y]) => new Vector3(x,y,0)), true, "centripetal", 0.12);
   }, [book]);
   useFrame(({ clock }) => {
     const material = glow.current?.material as MeshStandardMaterial | undefined;
-    if (material) material.emissiveIntensity = hot ? 5 : reduced ? 3.2 : 3.4 + Math.sin(clock.elapsedTime * 1.8) * 0.4;
+    if (material) material.emissiveIntensity = hot ? 2.0 : reduced ? 1.25 : 1.35 + Math.sin(clock.elapsedTime * 1.8) * 0.12;
   });
   return (
-    <mesh ref={glow} position={book ? [0, 0.073, 0] : [0, 0.16, 0.075]} rotation={book ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} raycast={() => {}}>
-      <tubeGeometry args={[curve, 64, hot ? 0.004 : 0.003, 6, true]} />
-      <meshStandardMaterial color="#ffe0a0" emissive="#ffb846" emissiveIntensity={1.5} toneMapped={false} />
-    </mesh>
+    <group position={book ? [0, 0.073, 0] : [0, 0.16, 0.075]} rotation={book ? [-Math.PI / 2, 0, 0] : [0, 0, 0]}>
+      <mesh ref={glow} raycast={() => {}}>
+        <tubeGeometry args={[curve, 64, 0.0015, 6, true]} />
+        <meshStandardMaterial color="#ffe9bf" emissive="#ffc477" emissiveIntensity={1.35} toneMapped={false} />
+      </mesh>
+      {(book ? [[-0.175,0.10,-0.65],[-0.12,0.16,-0.30]] : [[0.15,0.155,-0.6],[0.19,0.115,-1.05]]).map(([x,y,angle],i)=>(
+        <mesh key={i} position={[x,y,0.005]} rotation={[0,0,angle]} raycast={()=>{}}>
+          <capsuleGeometry args={[0.0023,0.022,4,8]} />
+          <meshStandardMaterial color="#fff2ce" emissive="#ffc477" emissiveIntensity={1.65} toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -310,7 +318,7 @@ function Fitted({
       <primitive object={model} />
       {tree && <FairyLights positions={fairyLights} reduced={reduced} />}
       {onClick && <GoldenContour book={book} hot={active} reduced={reduced} />}
-      {active ? <pointLight color="#f0c56a" intensity={emphasize ? 0.55 : 0.22} distance={0.7} position={[0, 0.12, 0.12]} /> : null}
+      {active ? <pointLight color="#f0c56a" intensity={emphasize ? 0.12 : 0.06} distance={0.7} position={[0, 0.12, 0.12]} /> : null}
     </group>
   );
 }
@@ -538,7 +546,7 @@ export function ChristmasRoom({
       />
       <directionalLight position={[2.4, 1.5, -0.8]} intensity={0.36} color="#ffc49a" />
       <pointLight position={[0.05, 1.35, 1.35]} intensity={0.75} color="#ffe4c4" distance={2.8} decay={2} />
-      <pointLight position={[-1.58, 1.12, 0.71]} intensity={0.65} color="#ffc07c" distance={1.6} decay={2} />
+      <pointLight position={[-1.58, 1.12, 0.71]} intensity={0.20} color="#ffc07c" distance={1.6} decay={2} />
       <pointLight position={[1.18, 0.65, 1.42]} intensity={0.85} color="#ffb96e" distance={1.7} decay={2} />
       <pointLight position={[WINDOW_VIEW.x, WINDOW_VIEW.y, -1.55]} intensity={0.38} color="#b7c8e4" distance={2.2} decay={2} />
       <Environment frames={1} resolution={256} environmentIntensity={0.62}>
@@ -561,7 +569,7 @@ export function ChristmasRoom({
         <circleGeometry args={[RUG.radius, 64]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <group position={[0.09,0,0.17]}><GiftCluster /></group>
+      <group position={[-0.12,0,0.17]}><GiftCluster /></group>
       {has("round-wooden-coffee-table.glb") && (
         <>
           <BunnyMug position={[1.24, 0.44, 1.56]} />
@@ -607,7 +615,7 @@ export function ChristmasRoom({
         <Fitted url="/haphy-3d/files/decorated-christmas-tree.glb" {...PLACED.tree} reduced={reduced} />
       )}
       {/* Keep baked tree ornaments; unanchored procedural bulbs can float outside the branches. */}
-      <pointLight position={[-0.78, 0.95, -0.86]} color="#ffc58a" intensity={0.7} distance={2.0} decay={2} />
+      <pointLight position={[-1.03, 0.95, -0.86]} color="#ffc58a" intensity={0.7} distance={2.0} decay={2} />
       {has("round-wooden-coffee-table.glb") && (
         <Fitted url="/haphy-3d/files/round-wooden-coffee-table.glb" {...PLACED.table} />
       )}
@@ -656,7 +664,7 @@ export function ChristmasRoom({
         {mobile ? null : (
           <N8AO halfRes quality="medium" aoRadius={0.22} intensity={0.72} distanceFalloff={0.8} color="#2a1c16" />
         )}
-        <Bloom intensity={0.85} luminanceThreshold={0.77} luminanceSmoothing={0.35} mipmapBlur />
+        <Bloom intensity={0.58} luminanceThreshold={0.9} luminanceSmoothing={0.28} mipmapBlur />
         {mobile || reduced ? null : <DepthOfField focusDistance={0.145} focalLength={0.032} bokehScale={1.2} />}
         <HueSaturation hue={0.0} saturation={0.015} />
         <BrightnessContrast brightness={0.025} contrast={0.045} />

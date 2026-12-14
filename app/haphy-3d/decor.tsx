@@ -613,7 +613,7 @@ export function FramePortrait() {
   const [x,y,z] = PLACED.frame.position;
   const yaw = PLACED.frame.rotation[1];
   return <mesh position={[x+Math.sin(yaw)*0.058,y+0.16,z+Math.cos(yaw)*0.058]} rotation={PLACED.frame.rotation}>
-    <planeGeometry args={[0.144,0.176]} /><meshStandardMaterial map={map} roughness={0.8} />
+    <planeGeometry args={[0.144,0.176]} /><meshBasicMaterial map={map} color="#e6d2b7" toneMapped={false} />
   </mesh>;
 }
 function scrapbookCover() {
