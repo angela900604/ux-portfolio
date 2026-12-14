@@ -13,7 +13,7 @@ const PORTFOLIO_TAB = "ycnangela-portfolio";
 function wideShot(mobile: boolean): CameraShot {
   return mobile
     ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 46 }
-    : { position: [0.04, 1.53, 3.15], target: [-0.04, 0.79, -0.12], fov: 47 };
+    : { position: [0.28, 1.86, 3.72], target: [-0.03, 0.58, -0.18], fov: 42 };
 }
 const FRAME_SHOT: CameraShot = {
   position: [-0.68, 1.13, 1.65],
@@ -292,16 +292,16 @@ export default function Preview() {
           align-items: center;
           gap: 6px;
           border: 1px solid #8b5b35;
-          background: rgba(255, 246, 232, 0.94);
+          background: #fff0d9;
           color: #5c4030;
           border-radius: 999px;
-          padding: 9px 16px;
+          padding: 12px 20px;
           white-space: nowrap;
           width: max-content;
           flex-shrink: 0;
-          font: 600 14px/1 Inter, sans-serif;
+          font: 600 clamp(14px, 1.25vw, 19px)/1.15 Inter, sans-serif;
           text-decoration: none;
-          box-shadow: 0 3px 0 #805631, 0 6px 22px #ffb85c40;
+          box-shadow: 0 2px 8px #38221155, 0 3px 16px #ffb85c38;
           transition: transform 160ms ease, box-shadow 160ms ease;
           cursor: pointer;
         }
@@ -311,7 +311,7 @@ export default function Preview() {
           box-shadow: 0 0 0 2px #e8c47a, 0 0 22px rgba(232, 196, 122, 0.85);
         }
         .haphy-label-quiet {
-          opacity: 0.88;
+          opacity: 1;
         }
         .haphy-label-quiet:hover, .haphy-label-quiet:focus-visible {
           opacity: 1;
@@ -446,8 +446,8 @@ export default function Preview() {
       <Canvas
         frameloop={panel === "about" ? "never" : "always"}
         shadows="soft"
-        camera={{ position: [0.04, 1.82, 3.36], fov: 42, near: 0.08, far: 24 }}
-        gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.16 }}
+        camera={{ position: [0.28, 1.86, 3.72], fov: 42, near: 0.08, far: 24 }}
+        gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.28 }}
       >
         <ChristmasRoom
           ready={ready}
@@ -479,7 +479,7 @@ export default function Preview() {
           aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
           onClick={toggleSound}
         >
-          {soundOn ? "♫" : "♪"}
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>{soundOn ? <><path d="M16 8a6 6 0 0 1 0 8"/><path d="M19 5a10 10 0 0 1 0 14"/></> : <path d="m16 9 5 6m0-6-5 6"/>}</svg>
         </button>
         {panel !== "about" && (
         <button
@@ -540,7 +540,7 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The burgundy scrapbook on the bookshelf opens Angela&apos;s Storybook. The picture frame is a decoration. The blue book walks Haphy to the table, closes to black, then opens ycnangelayang.com in a new tab. Page-turn sound plays only after you turn sound on.
+            The glowing portrait on the bookshelf opens Angela&apos;s Storybook. The blue book walks Haphy to the table, closes to black, then opens ycnangelayang.com in a new tab. Page-turn sound plays only after you turn sound on.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target={PORTFOLIO_TAB} rel="noreferrer">
             Open the portfolio in a new tab

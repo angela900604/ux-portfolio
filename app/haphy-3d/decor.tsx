@@ -226,6 +226,31 @@ function portraitTexture() {
   return texture;
 }
 
+// Near-camera props establish the reference's layered, cinematic room framing.
+export function CinematicForeground() {
+  const wood = useMemo(() => woodTexture(), []);
+  return <group position={[-1.20, 0, 2.45]} rotation={[0, 0.27, 0]}>
+    <mesh position={[0,0.39,0]} castShadow receiveShadow>
+      <cylinderGeometry args={[0.36,0.36,0.055,40]} />
+      <meshStandardMaterial map={wood} color="#a97849" roughness={0.42} />
+    </mesh>
+    {[-0.2,0.2].map(x=><mesh key={x} position={[x,0.18,0]}><cylinderGeometry args={[0.035,0.045,0.36,12]} /><meshStandardMaterial color="#694429" roughness={0.58}/></mesh>)}
+    {[0,1].map(i=><group key={i} position={[0.09,0.44+i*0.047,0.02]} rotation={[0,i*0.24,0]}>
+      <mesh><boxGeometry args={[0.28,0.038,0.21]}/><meshStandardMaterial color="#d8c3a3" roughness={0.85}/></mesh>
+      {[-1,1].map(side=><mesh key={side} position={[0,side*0.022,0]}><boxGeometry args={[0.30,0.008,0.23]}/><meshStandardMaterial color={i===0?"#704331":"#394d56"} roughness={0.68}/></mesh>)}
+    </group>)}
+    <group position={[-0.23,0.43,0.03]}>
+      <mesh position={[0,0.07,0]}><cylinderGeometry args={[0.09,0.065,0.14,20]}/><meshStandardMaterial color="#8a6040" roughness={0.87}/></mesh>
+      {Array.from({length:14},(_,i)=>{
+        const a=i*2.39996; const r=0.09+(i%4)*0.025;
+        return <mesh key={i} position={[Math.cos(a)*r,0.18+(i%5)*0.058,Math.sin(a)*r]} rotation={[0.45*Math.sin(a),a,0.7*Math.cos(a)]} scale={[0.075,0.115,0.012]}>
+          <sphereGeometry args={[1,8,6]}/><meshStandardMaterial color={i%2?"#496537":"#304923"} roughness={0.85}/>
+        </mesh>;
+      })}
+    </group>
+  </group>;
+}
+
 export function RoomShell() {
   const wood = useMemo(() => woodTexture(), []);
   const woodNormal = useMemo(() => woodNormalMap(), []);
@@ -237,11 +262,11 @@ export function RoomShell() {
         <meshStandardMaterial
           map={wood}
           normalMap={woodNormal}
-          normalScale={[0.23, 0.23]}
-          color="#e5bd91"
-          roughness={0.42}
+          normalScale={[0.36, 0.36]}
+          color="#edc8a0"
+          roughness={0.31}
           metalness={0.02}
-          envMapIntensity={0.40}
+          envMapIntensity={0.72}
         />
       </mesh>
       <mesh position={[-2.45, 1.25, -0.15]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
@@ -265,7 +290,7 @@ export function RoomShell() {
 }
 
 function RugPile({ mobile }: { mobile: boolean }) {
-  const count = mobile ? 6500 : 22000;
+  const count = mobile ? 8500 : 32000;
   const tufts = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const mesh = tufts.current;
@@ -282,11 +307,11 @@ function RugPile({ mobile }: { mobile: boolean }) {
     for (let i = 0; i < count; i++) {
       const angle = i * golden + random() * 0.10;
       const radius = RUG.radius * 0.984 * Math.sqrt((i + 0.5) / count);
-      const length = 0.011 + random() * 0.012;
-      const width = 0.005 + random() * 0.004;
+      const length = 0.015 + random() * 0.017;
+      const width = 0.0035 + random() * 0.004;
       const yaw = random() * Math.PI * 2;
-      dummy.position.set(Math.cos(angle) * radius, 0.026 + random() * 0.005, Math.sin(angle) * radius);
-      dummy.rotation.set(1.03 + random() * 0.40, yaw, 0, "YXZ");
+      dummy.position.set(Math.cos(angle) * radius, 0.030 + random() * 0.009, Math.sin(angle) * radius);
+      dummy.rotation.set(0.54 + random() * 0.65, yaw, 0, "YXZ");
       dummy.scale.set(width, length, width);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
@@ -587,8 +612,8 @@ export function FramePortrait() {
   const map = useMemo(() => portraitTexture(), []);
   const [x,y,z] = PLACED.frame.position;
   const yaw = PLACED.frame.rotation[1];
-  return <mesh position={[x+Math.sin(yaw)*0.039,y+0.12,z+Math.cos(yaw)*0.039]} rotation={PLACED.frame.rotation}>
-    <planeGeometry args={[0.108,0.132]} /><meshStandardMaterial map={map} roughness={0.8} />
+  return <mesh position={[x+Math.sin(yaw)*0.058,y+0.16,z+Math.cos(yaw)*0.058]} rotation={PLACED.frame.rotation}>
+    <planeGeometry args={[0.144,0.176]} /><meshStandardMaterial map={map} roughness={0.8} />
   </mesh>;
 }
 function scrapbookCover() {

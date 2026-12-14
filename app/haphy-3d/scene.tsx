@@ -39,8 +39,8 @@ import {
   BunnyMug,
   CandleLantern,
   CreamRug,
-  AboutScrapbook,
   ShelfDisplay,
+  CinematicForeground,
   fiberNormal,
   WickFlame,
   FramePortrait,
@@ -182,18 +182,18 @@ function flameTexture() {
 function GoldenContour({ book, hot, reduced }: { book: boolean; hot: boolean; reduced: boolean }) {
   const glow = useRef<Mesh>(null);
   const curve = useMemo(() => {
-    const w = book ? 0.148 : 0.163;
-    const h = book ? 0.127 : 0.173;
+    const w = book ? 0.148 : 0.142;
+    const h = book ? 0.127 : 0.155;
     const r = 0.018;
     const coords = [[-w+r,-h], [w-r,-h], [w,-h+r], [w,h-r], [w-r,h], [-w+r,h], [-w,h-r], [-w,-h+r]];
     return new CatmullRomCurve3(coords.map(([x,y]) => new Vector3(x,y,0)), true, "centripetal", 0.15);
   }, [book]);
   useFrame(({ clock }) => {
     const material = glow.current?.material as MeshStandardMaterial | undefined;
-    if (material) material.emissiveIntensity = hot ? 5 : reduced ? 2.2 : 2.5 + Math.sin(clock.elapsedTime * 1.8) * 0.35;
+    if (material) material.emissiveIntensity = hot ? 5 : reduced ? 3.2 : 3.4 + Math.sin(clock.elapsedTime * 1.8) * 0.4;
   });
   return (
-    <mesh ref={glow} position={book ? [0, 0.073, 0] : [0, 0.17, 0.068]} rotation={book ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} raycast={() => {}}>
+    <mesh ref={glow} position={book ? [0, 0.073, 0] : [0, 0.16, 0.075]} rotation={book ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} raycast={() => {}}>
       <tubeGeometry args={[curve, 64, hot ? 0.004 : 0.003, 6, true]} />
       <meshStandardMaterial color="#ffe0a0" emissive="#ffb846" emissiveIntensity={1.5} toneMapped={false} />
     </mesh>
@@ -243,8 +243,8 @@ function Fitted({
         mesh.receiveShadow = true;
         const material = mesh.material as MeshStandardMaterial;
         if (material?.isMeshStandardMaterial) {
-          material.envMapIntensity = material.metalness > 0.45 ? 0.8 : 0.35;
-          if (material.metalness < 0.25 && material.roughness < 0.45) material.roughness = 0.58;
+          material.envMapIntensity = material.metalness > 0.45 ? 1.05 : 0.58;
+          if (material.metalness < 0.25 && material.roughness < 0.45) material.roughness = 0.48;
           if (material.normalMap) material.normalScale.set(0.65, 0.65);
           if (chair) {
             material.roughness = Math.max(material.roughness, 0.86);
@@ -352,7 +352,7 @@ function Fire({ reduced }: { reduced: boolean }) {
     if (!mat || reduced) return;
     mat.uniforms.uTime.value += delta;
     if (light.current) {
-      light.current.intensity = 0.95 + Math.sin(mat.uniforms.uTime.value * 11) * 0.16 + Math.sin(mat.uniforms.uTime.value * 23) * 0.05;
+      light.current.intensity = 2.0 + Math.sin(mat.uniforms.uTime.value * 11) * 0.28 + Math.sin(mat.uniforms.uTime.value * 23) * 0.05;
     }
     const attr = embers.getAttribute("position") as BufferAttribute;
     const speeds = embers.userData.speeds as Float32Array;
@@ -383,7 +383,7 @@ function Fire({ reduced }: { reduced: boolean }) {
       <points geometry={embers}>
         <pointsMaterial color="#ffb15a" size={0.012} transparent opacity={0.7} depthWrite={false} sizeAttenuation />
       </points>
-      <pointLight ref={light} color="#ffc48a" intensity={reduced ? 0.9 : 0.95} distance={2.4} decay={2} position={[0, 0.06, 0.21]} />
+      <pointLight ref={light} color="#ffb66e" intensity={reduced ? 1.8 : 2.0} distance={3.1} decay={2} position={[0, 0.06, 0.21]} />
       </group>
     </group>
   );
@@ -517,13 +517,13 @@ export function ChristmasRoom({
     <>
       <color attach="background" args={["#1b1614"]} />
       <fog attach="fog" args={["#1b1614", 10, 18]} />
-      <hemisphereLight args={["#ffe6c8", "#765644", 0.43]} />
-      <ambientLight intensity={0.11} color="#fff1e0" />
-      <directionalLight position={[-1.1, 2.4, -2.4]} intensity={0.42} color="#b9d4f4" />
+      <hemisphereLight args={["#fff0d8", "#7e5845", 0.56]} />
+      <ambientLight intensity={0.15} color="#fff1e0" />
+      <directionalLight position={[-1.1, 2.4, -2.4]} intensity={0.68} color="#b9d4f4" />
       <directionalLight
         position={[-1.2, 3.2, 2.2]}
-        intensity={1.32}
-        color="#ffe1b5"
+        intensity={1.52}
+        color="#ffdfb7"
         castShadow
         shadow-mapSize={mobile ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
@@ -536,16 +536,19 @@ export function ChristmasRoom({
         shadow-camera-top={4}
         shadow-camera-bottom={-4}
       />
-      <directionalLight position={[2.4, 1.5, -0.8]} intensity={0.22} color="#ffc49a" />
-      <pointLight position={[0.05, 1.35, 1.35]} intensity={1.05} color="#ffe4c4" distance={2.4} decay={2} />
+      <directionalLight position={[2.4, 1.5, -0.8]} intensity={0.36} color="#ffc49a" />
+      <pointLight position={[0.05, 1.35, 1.35]} intensity={0.75} color="#ffe4c4" distance={2.8} decay={2} />
+      <pointLight position={[-1.58, 1.12, 0.71]} intensity={0.65} color="#ffc07c" distance={1.6} decay={2} />
+      <pointLight position={[1.18, 0.65, 1.42]} intensity={0.85} color="#ffb96e" distance={1.7} decay={2} />
       <pointLight position={[WINDOW_VIEW.x, WINDOW_VIEW.y, -1.55]} intensity={0.38} color="#b7c8e4" distance={2.2} decay={2} />
-      <Environment frames={1} resolution={256} environmentIntensity={0.42}>
+      <Environment frames={1} resolution={256} environmentIntensity={0.62}>
         <Lightformer intensity={1.6} color="#ffd8b4" position={[1.8, 1.1, -1.2]} scale={[1.8, 1.1, 1]} />
         <Lightformer intensity={1.15} color="#a9c0de" position={[-0.8, 1.7, -2.2]} scale={[1.4, 1.2, 1]} />
         <Lightformer intensity={0.4} color="#fff4ea" position={[0, 2.5, 1.2]} scale={[3.2, 0.5, 1]} />
       </Environment>
       <CameraRig shot={shot} reduced={reduced} />
       <RoomShell />
+      {!mobile && <CinematicForeground />}
       <CreamRug mobile={mobile} />
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
@@ -585,13 +588,12 @@ export function ChristmasRoom({
       )}
       {has("vintage-wooden-bookshelf.glb") && <ShelfDisplay />}
       {has("vintage-wooden-bookshelf.glb") && has("ornate-golden-picture-frame.glb") && (
-        <><Fitted url="/haphy-3d/files/ornate-golden-picture-frame.glb" {...PLACED.frame} /><FramePortrait /></>
-      )}
-      {has("vintage-wooden-bookshelf.glb") && (
         <group onClick={(event)=>{event.stopPropagation();onFrame();}}
           onPointerOver={(event)=>{event.stopPropagation();setFrameHot(true);document.body.style.cursor="pointer";}}
           onPointerOut={()=>{setFrameHot(false);document.body.style.cursor="auto";}}>
-          <AboutScrapbook hot={frameHot} reduced={reduced} />
+          <Fitted url="/haphy-3d/files/ornate-golden-picture-frame.glb" {...PLACED.frame}
+            reduced={reduced} emphasize={frameHot} onClick={(event)=>{event.stopPropagation();onFrame();}} />
+          <FramePortrait />
         </group>
       )}
       {has("red-brick-fireplace.glb") && (
@@ -605,7 +607,7 @@ export function ChristmasRoom({
         <Fitted url="/haphy-3d/files/decorated-christmas-tree.glb" {...PLACED.tree} reduced={reduced} />
       )}
       {/* Keep baked tree ornaments; unanchored procedural bulbs can float outside the branches. */}
-      <pointLight position={[-0.78, 0.95, -0.86]} color="#ffc58a" intensity={0.32} distance={1.7} decay={2} />
+      <pointLight position={[-0.78, 0.95, -0.86]} color="#ffc58a" intensity={0.7} distance={2.0} decay={2} />
       {has("round-wooden-coffee-table.glb") && (
         <Fitted url="/haphy-3d/files/round-wooden-coffee-table.glb" {...PLACED.table} />
       )}
@@ -634,10 +636,10 @@ export function ChristmasRoom({
           onArrive={onHaphyArrive}
         />
       )}
-      <ContactShadows position={[0, 0.008, 0.15]} opacity={0.32} scale={8} blur={2.6} far={3.2} color="#1c120e" />
+      <ContactShadows position={[0, 0.008, 0.15]} opacity={0.43} scale={8} blur={3.0} far={3.2} color="#1c120e" />
       {showLabels && (
         <>
-          <Html position={[ABOUT_BOOK.position[0]+0.20,ABOUT_BOOK.position[1]+0.30,ABOUT_BOOK.position[2]+0.08]} center zIndexRange={[20, 0]}>
+          <Html position={[ABOUT_BOOK.position[0]+0.39,ABOUT_BOOK.position[1]+0.26,ABOUT_BOOK.position[2]+0.08]} center zIndexRange={[20, 0]}>
             <button type="button" className={frameHot ? "haphy-label" : "haphy-label haphy-label-quiet"} onClick={onFrame}>
               <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg> About Me
             </button>
@@ -654,10 +656,10 @@ export function ChristmasRoom({
         {mobile ? null : (
           <N8AO halfRes quality="medium" aoRadius={0.22} intensity={0.72} distanceFalloff={0.8} color="#2a1c16" />
         )}
-        <Bloom intensity={0.52} luminanceThreshold={0.86} luminanceSmoothing={0.28} mipmapBlur />
-        {mobile || reduced ? null : <DepthOfField focusDistance={0.09} focalLength={0.022} bokehScale={0.42} />}
+        <Bloom intensity={0.85} luminanceThreshold={0.77} luminanceSmoothing={0.35} mipmapBlur />
+        {mobile || reduced ? null : <DepthOfField focusDistance={0.145} focalLength={0.032} bokehScale={1.2} />}
         <HueSaturation hue={0.0} saturation={0.015} />
-        <BrightnessContrast brightness={0.015} contrast={0.075} />
+        <BrightnessContrast brightness={0.025} contrast={0.045} />
         <Vignette eskil={false} offset={0.22} darkness={0.24} />
       </EffectComposer>
     </>

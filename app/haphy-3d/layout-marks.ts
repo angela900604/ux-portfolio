@@ -12,18 +12,18 @@
  * haphy     1.832 x 1.900 x 1.716  (feet at y = 0)
  */
 
-export const RUG = { x: 0.05, z: 0.55, radius: 1.22 };
-export const HAPHY_HOME = { x: 0.02, z: 0.48 };
+export const RUG = { x: -0.06, z: 0.43, radius: 1.17 };
+export const HAPHY_HOME = { x: -0.06, z: 0.43 };
 export const ABOUT_SPOT = { x: -0.66, z: 0.43 };
 export const WORK_SPOT = { x: 0.40, z: 0.94 };
 
-export const HAPHY_SCALE = 0.59 / 1.9;
+export const HAPHY_SCALE = 0.55 / 1.9;
 /** Rest pose faces the table and fireplace, about 40 degrees to the right of the camera. */
-export const HAPHY_YAW = 0.28;
+export const HAPHY_YAW = 0.72;
 
 export const PLACED = {
   bookshelf: { position: [-1.68, 0, 0.16] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number], scale: 1.78 / 1.904 },
-  frame: { position: [-1.83, 0.88, 0.43] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number], scale: 0.24 / 1.906 },
+  frame: { position: [-1.52, 0.88, 0.48] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number], scale: 0.32 / 1.906 },
   tree: { position: [-0.69, 0, -0.89] as [number, number, number], rotation: [0, 0.15, 0] as [number, number, number], scale: 1.65 / 1.896 },
   window: { position: [0.10, 0.44, -1.87] as [number, number, number], rotation: [0, 0, 0] as [number, number, number], scale: 1.35 / 1.666 },
   fireplace: { position: [1.12, 0, -1.27] as [number, number, number], rotation: [0, -0.18, 0] as [number, number, number], scale: 1.45 / 1.554 },
@@ -34,7 +34,7 @@ export const PLACED = {
 
 /** Glass opening. Snow lives behind this plane, outside the room. */
 export const WINDOW_VIEW = { x: 0.10, y: 1.10, z: -1.79, w: 0.73, h: 0.92 };
-export const ABOUT_BOOK = { position: [-1.45, 0.88, 0.37] as [number, number, number], rotation: [0, 0.42, 0] as [number, number, number] };
+export const ABOUT_BOOK = PLACED.frame; // Legacy storybook camera anchor; the portrait is the entry.
 
 export const OBSTACLES: { x: number; z: number; r: number }[] = [
   { x: -1.68, z: 0.16, r: 0.58 },
