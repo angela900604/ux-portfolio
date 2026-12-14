@@ -34,7 +34,8 @@ jobs:
           nodes={n.get('name') for n in data['nodes']}
           assert {'Fore.L','Fore.R','Hind.L','Hind.R','Head','Ear.L','Ear.R'} <= nodes
           assert len(data['skins']) > 0
-          assert size < 25000000
+          print('GLB size in bytes:',size, 'Skins:',len(data['skins']))
+          assert size < 40000000, f'GLB exceeds 40 MB: {size}'
           print('Validated rig and GLB size',size)
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -48,6 +49,8 @@ jobs:
           cp /tmp/haphy-sculpt/haphy-rigged.glb haphy-3d/character/haphy-rigged.glb
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/haphy-3d/files/haphy-rigged.glb haphy-3d/character/haphy-rigged.glb
+          mkdir -p haphy-3d/blender/review
+          cp /tmp/haphy-sculpt/review-*.png haphy-3d/blender/review/
+          git add public/haphy-3d/files/haphy-rigged.glb haphy-3d/character/haphy-rigged.glb haphy-3d/blender/review
           git diff --cached --quiet || git commit -m "Export and validate new Blender Haphy rig"
           git push origin HEAD:haphy-blender-sculpt

@@ -85,7 +85,7 @@ def color_mesh(o,part):
 def fuzz(o,part,b,count,length):
     mesh=o.data;mesh.calc_loop_triangles()
     tris=list(mesh.loop_triangles);areas=[t.area for t in tris]
-    selected=random.choices(tris,weights=areas,k=count)
+    selected=random.choices(tris,weights=areas,k=max(1, int(count*.55)))
     verts=[];faces=[];colors=[]
     for t in selected:
         vs=[mesh.vertices[i] for i in t.vertices]
@@ -178,8 +178,8 @@ bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',use_selection=True,ex
 assert os.path.getsize(out)>100000
 # Neutral front and three-quarter review renders.
 scene=bpy.context.scene
-scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=True
-scene.render.resolution_x=720;scene.render.resolution_y=720;scene.render.resolution_percentage=100
+scene.render.engine='CYCLES';scene.cycles.samples=16;scene.cycles.use_denoising=True
+scene.render.resolution_x=640;scene.render.resolution_y=640;scene.render.resolution_percentage=100
 scene.world.color=(.25,.25,.25)
 floor=material('Review backdrop',(.48,.45,.43),.9)
 bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.004));bpy.context.object.data.materials.append(floor)
