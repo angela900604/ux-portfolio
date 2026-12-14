@@ -1,10 +1,9 @@
 "use client";
 
-import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { Box3, Bone, Group, Mesh, Quaternion, Vector3 } from "three";
-import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
+import { Box3, Group, Mesh, Object3D, Quaternion, Vector3 } from "three";
+import { buildHaphy } from "./haphy-reference-model";
 import { HAPHY_HOME, HAPHY_YAW, clampToRug, insideRug, pushOutOfObstacles } from "./layout-marks";
 
 const AXIS_X = new Vector3(1, 0, 0);
@@ -14,7 +13,6 @@ const AXIS_Z = new Vector3(0, 0, 1);
 type Spot = { x: number; z: number };
 
 export function HaphyActor({
-  url,
   target,
   reduced,
   onArrive,
@@ -24,11 +22,10 @@ export function HaphyActor({
   reduced: boolean;
   onArrive: () => void;
 }) {
-  const { scene } = useGLTF(url);
-  const model = useMemo(() => cloneSkinned(scene), [scene]);
+  const model = useMemo(() => buildHaphy(), []);
   const actor = useRef<Group>(null);
   const body = useRef<Group>(null);
-  const bones = useRef<Record<string, Bone>>({});
+  const bones = useRef<Record<string, Object3D>>({});
   const rest = useRef<Record<string, Quaternion>>({});
   const pos = useRef({ ...HAPHY_HOME, yaw: HAPHY_YAW });
   const hop = useRef(0);
@@ -46,8 +43,8 @@ export function HaphyActor({
         obj.castShadow = true;
         obj.receiveShadow = true;
       }
-      if ((obj as Bone).isBone) {
-        const bone = obj as Bone;
+      if (obj.userData.haphyJoint === true) {
+        const bone = obj;
         found[bone.name] = bone;
         rests[bone.name] = bone.quaternion.clone();
       }
@@ -60,7 +57,7 @@ export function HaphyActor({
     parent?.remove(model);
     model.updateMatrixWorld(true);
     const raw = new Box3().setFromObject(model);
-    const scale = 0.55 / Math.max(0.01, raw.getSize(new Vector3()).y);
+    const scale = 0.59 / Math.max(0.01, raw.getSize(new Vector3()).y);
     model.scale.setScalar(scale);
     model.updateMatrixWorld(true);
     const fitted = new Box3().setFromObject(model);
@@ -195,7 +192,7 @@ export function HaphyActor({
     // A seated lop has two narrow forelegs beneath the chest and two broader
     // hind feet beneath the haunches. The sculpt has an independent joint for each.
     pose("Chest", crouch * 0.065 - lift * 0.035, 0, 0);
-    pose("Head", -0.025 + breath - crouch * 0.045 + lift * 0.035, idleLook, 0);
+    pose("Head", -0.015 + breath - crouch * 0.045 + lift * 0.035, idleLook, 0);
     pose("Fore.L", -reach * 0.23 + land * 0.09, 0, 0);
     pose("Fore.R", -reach * 0.23 + land * 0.09, 0, 0);
     pose("Hind.L", crouch * 0.12 - lift * 0.15, 0, 0);
