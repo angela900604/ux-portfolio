@@ -23,7 +23,6 @@ import {
   LinearFilter,
   DoubleSide,
   Mesh,
-  CatmullRomCurve3,
   MeshStandardMaterial,
   NoColorSpace,
   PerspectiveCamera,
@@ -43,7 +42,7 @@ import {
   CinematicForeground,
   fiberNormal,
   WickFlame,
-  FramePortrait,
+  AboutScrapbook,
   GiftCluster,
   WindowNight,
   RoomShell,
@@ -179,35 +178,6 @@ function flameTexture() {
   return texture;
 }
 
-function GoldenContour({ book, hot, reduced }: { book: boolean; hot: boolean; reduced: boolean }) {
-  const glow=useRef<MeshStandardMaterial>(null);
-  const accents=useMemo(()=>{
-    const w=book?0.148:0.119, h=book?0.127:0.132;
-    // Short highlights hug two real corners rather than a floating rectangle.
-    const corners=book
-      ? [[[-w+0.045,h],[-w+0.006,h],[-w,h-0.006],[-w,h-0.037]],[[w-0.038,-h],[w-0.005,-h],[w,-h+0.006],[w,-h+0.031]]]
-      : [[[w-0.035,h],[w-0.006,h],[w,h-0.006],[w,h-0.032]],[[-w+0.030,-h],[-w+0.005,-h],[-w,-h+0.006],[-w,-h+0.025]]];
-    return corners.map(points=>new CatmullRomCurve3(points.map(([x,y])=>new Vector3(x,y,0))));
-  },[book]);
-  useFrame(({clock})=>{
-    if(glow.current) glow.current.emissiveIntensity=hot?1.65:reduced?0.95:1.05+Math.sin(clock.elapsedTime*1.35)*0.07;
-  });
-  return (
-    <group position={book?[0,0.071,0]:[0,0.16,0.075]} rotation={book?[-Math.PI/2,0,0]:[0,0,0]}>
-      {accents.map((curve,i)=><mesh key={i} raycast={()=>{}}>
-        <tubeGeometry args={[curve,20,0.0013,6,false]} />
-        <meshStandardMaterial color="#f8dca6" emissive="#f4b968" emissiveIntensity={hot?1.5:0.85} toneMapped={false}/>
-      </mesh>)}
-      {(book?[[-0.17,0.10,-0.72],[-0.115,0.157,-0.30]]:[[0.148,0.146,-0.65],[0.18,0.108,-1.05]]).map(([x,y,angle],i)=>(
-        <mesh key={i} position={[x,y,0.006]} rotation={[0,0,angle]} raycast={()=>{}}>
-          <capsuleGeometry args={[0.0025,0.025,4,8]}/>
-          <meshStandardMaterial ref={i===0?glow:undefined} color="#ffe3ac" emissive="#ffca84" emissiveIntensity={hot?1.65:1.0} toneMapped={false}/>
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 function FairyLights({ positions, reduced }: { positions: [number,number,number][]; reduced: boolean }) {
   const materials = useMemo(()=>[0,1,2].map(i=>new MeshStandardMaterial({color:"#ffe8b8",emissive:i===1?"#ffd28a":"#ffb74e",emissiveIntensity:2.3,toneMapped:false})),[]);
   useFrame(({clock})=>{ if(!reduced) materials.forEach((material,i)=>{material.emissiveIntensity=2.1+Math.sin(clock.elapsedTime*(1.4+i*.28)+i*2.1)*0.65;}); });
@@ -237,7 +207,15 @@ function Fitted({
   reduced?: boolean;
 }) {
   const { scene } = useGLTF(url);
-  const model = useMemo(() => cloneSkinned(scene), [scene]);
+  const model = useMemo(() => {
+    const copy = cloneSkinned(scene);
+    // Interactive materials must be instance-local: never brighten shared GLTF assets.
+    if(onClick) copy.traverse(obj=>{
+      const mesh=obj as Mesh;
+      if(mesh.isMesh) mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>m.clone()):mesh.material.clone();
+    });
+    return copy;
+  }, [scene, Boolean(onClick)]);
   const [hot, setHot] = useState(false);
   const chair = url.includes("armchair");
   const tree = url.includes("christmas-tree");
@@ -293,7 +271,19 @@ function Fitted({
   }, [model, scale, chair, textile, tree]);
 
   const active = Boolean(onClick) && (hot || emphasize);
-  const book = url.includes("hardcover-book");
+  useFrame((_,dt)=>{
+    if(!onClick)return;
+    const amount=active?.16:.055;
+    model.traverse(obj=>{
+      const mesh=obj as Mesh;
+      if(!mesh.isMesh)return;
+      for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
+        if(!(m instanceof MeshStandardMaterial))continue;
+        m.emissive.set("#d9c5a9");
+        m.emissiveIntensity=reduced?amount:m.emissiveIntensity+(amount-m.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));
+      }
+    });
+  });
 
   return (
     <group
@@ -317,8 +307,7 @@ function Fitted({
     >
       <primitive object={model} />
       {tree && <FairyLights positions={fairyLights} reduced={reduced} />}
-      {onClick && <GoldenContour book={book} hot={active} reduced={reduced} />}
-      {active ? <pointLight color="#f0c56a" intensity={emphasize ? 0.08 : 0.04} distance={0.7} position={[0, 0.12, 0.12]} /> : null}
+      {onClick && <pointLight color="#fff0d7" intensity={active?.10:.035} distance={0.48} decay={2} position={[0,0.14,0.12]} />}
     </group>
   );
 }
@@ -405,7 +394,7 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
     for (let i = 0; i < count; i += 1) {
       positions[i * 3] = WINDOW_VIEW.x + (Math.random() - 0.5) * WINDOW_VIEW.w * 0.94;
       positions[i * 3 + 1] = WINDOW_VIEW.y + (Math.random() - 0.5) * WINDOW_VIEW.h * 0.94;
-      positions[i * 3 + 2] = WINDOW_VIEW.z - 0.012 + Math.random() * 0.016;
+      positions[i * 3 + 2] = WINDOW_VIEW.z + 0.006 + Math.random() * 0.022;
       speeds[i] = 0.15 + Math.random() * 0.45;
     }
     geometry.setAttribute("position", new BufferAttribute(positions, 3));
@@ -517,6 +506,9 @@ export function ChristmasRoom({
 }) {
   const has = (file: string) => ready.includes(file);
   const [frameHot, setFrameHot] = useState(false);
+  const [workHot,setWorkHot]=useState(false);
+  const [giftHot,setGiftHot]=useState(false);
+  const openShop=()=>window.open("https://www.etsy.com/shop/HaphyLiving","_blank","noopener,noreferrer");
   const [haphyTarget,setHaphyTarget]=useState<{x:number;z:number}|null>(null);
   return (
     <>
@@ -562,7 +554,13 @@ export function ChristmasRoom({
         <circleGeometry args={[RUG.radius,64]}/>
         <meshBasicMaterial transparent opacity={0} depthWrite={false}/>
       </mesh>
-      <group position={[-0.12,0,0.17]}><GiftCluster /></group>
+      <group name="haphy-shop-gifts" position={[-0.12,0,0.17]}
+        onClick={event=>{if(!showLabels)return;event.stopPropagation();openShop();}}
+        onPointerOver={event=>{if(!showLabels)return;event.stopPropagation();setGiftHot(true);document.body.style.cursor="pointer";}}
+        onPointerOut={()=>{setGiftHot(false);document.body.style.cursor="auto";}}>
+        <GiftCluster hot={giftHot&&showLabels} />
+        <pointLight position={[-0.65,.28,-.48]} color="#fff0d7" intensity={giftHot&&showLabels?.11:.045} distance={.65} decay={2}/>
+      </group>
       {has("round-wooden-coffee-table.glb") && (
         <>
           <BunnyMug position={[1.24, 0.44, 1.56]} />
@@ -588,13 +586,12 @@ export function ChristmasRoom({
         <Fitted url="/haphy-3d/files/vintage-wooden-bookshelf.glb" {...PLACED.bookshelf} />
       )}
       {has("vintage-wooden-bookshelf.glb") && <ShelfDisplay />}
-      {has("vintage-wooden-bookshelf.glb") && has("ornate-golden-picture-frame.glb") && (
-        <group onClick={(event)=>{event.stopPropagation();onFrame();}}
-          onPointerOver={(event)=>{event.stopPropagation();setFrameHot(true);document.body.style.cursor="pointer";}}
+      {has("vintage-wooden-bookshelf.glb") && (
+        <group name="haphy-about-journal"
+          onClick={event=>{if(!showLabels)return;event.stopPropagation();onFrame();}}
+          onPointerOver={event=>{if(!showLabels)return;event.stopPropagation();setFrameHot(true);document.body.style.cursor="pointer";}}
           onPointerOut={()=>{setFrameHot(false);document.body.style.cursor="auto";}}>
-          <Fitted url="/haphy-3d/files/ornate-golden-picture-frame.glb" {...PLACED.frame}
-            reduced={reduced} emphasize={frameHot} onClick={(event)=>{event.stopPropagation();onFrame();}} />
-          <FramePortrait />
+          <AboutScrapbook hot={frameHot&&showLabels} reduced={reduced} />
         </group>
       )}
       {has("red-brick-fireplace.glb") && (
@@ -618,7 +615,9 @@ export function ChristmasRoom({
           {...PLACED.book}
           reduced={reduced}
           emphasize={emphasizeBook}
+          onHover={setWorkHot}
           onClick={(event) => {
+            if(!showLabels)return;
             event.stopPropagation();
             onBook();
           }}
@@ -637,19 +636,20 @@ export function ChristmasRoom({
         />
       )}
       <ContactShadows position={[0, 0.008, 0.15]} opacity={0.43} scale={8} blur={3.0} far={3.2} color="#1c120e" />
-      {showLabels && (
-        <>
-          <Html position={[ABOUT_BOOK.position[0]+0.43,ABOUT_BOOK.position[1]+0.28,ABOUT_BOOK.position[2]+0.08]} center zIndexRange={[20, 0]}>
-            <button type="button" className={frameHot ? "haphy-label haphy-label-about is-hot" : "haphy-label haphy-label-about"} onClick={onFrame}>
-              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.35"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg> About Me
-            </button>
-          </Html>
-          <Html position={[0.99, 0.70, 1.40]} center zIndexRange={[20, 0]}>
-            <button type="button" className="haphy-label" onClick={onBook} aria-label="My Work, opens the portfolio">
-              <svg aria-hidden="true" width="20" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.35"><path d="M3 5h7l3 3h8v12H3z"/><path d="M3 20l3-10h16l-3 10z" fill="#f4d8a4"/></svg> My Work
-            </button>
-          </Html>
-        </>
+      {showLabels && frameHot && has("vintage-wooden-bookshelf.glb") && (
+        <Html position={[ABOUT_BOOK.position[0],ABOUT_BOOK.position[1]+.39,ABOUT_BOOK.position[2]+.04]} center zIndexRange={[20,0]} style={{pointerEvents:"none"}}>
+          <span className="haphy-object-tooltip" role="tooltip">About Me</span>
+        </Html>
+      )}
+      {showLabels && workHot && (
+        <Html position={[0.99,.70,1.40]} center zIndexRange={[20,0]} style={{pointerEvents:"none"}}>
+          <span className="haphy-object-tooltip" role="tooltip">My Work</span>
+        </Html>
+      )}
+      {showLabels && giftHot && (
+        <Html position={[-.77,.38,-.35]} center zIndexRange={[20,0]} style={{pointerEvents:"none"}}>
+          <span className="haphy-object-tooltip" role="tooltip">Haphy Living <span aria-hidden="true">↗</span></span>
+        </Html>
       )}
       <EffectComposer multisampling={mobile ? 0 : 4} enableNormalPass={false}>
         {mobile ? <SMAA /> : null}

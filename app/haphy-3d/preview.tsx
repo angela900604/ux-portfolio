@@ -142,7 +142,6 @@ export default function Preview() {
       [
         "haphy-multiview-v2.glb",
         "vintage-wooden-bookshelf.glb",
-        "ornate-golden-picture-frame.glb",
         "red-brick-fireplace.glb",
         "cream-fabric-armchair.glb",
         "decorated-christmas-tree.glb",
@@ -250,6 +249,7 @@ export default function Preview() {
           transition:transform 160ms ease,box-shadow 160ms ease,background 160ms ease;
           cursor:pointer;
         }
+        .haphy-object-tooltip { pointer-events:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; background:#f8ecd8; color:#503a2d; border:1px solid #b49a7d; border-radius:8px; padding:6px 12px; font:500 17px/1.25 var(--font-serif-display),Georgia,serif; box-shadow:0 3px 14px #25150c26; }
         .haphy-label svg { flex-shrink:0; width:18px; height:18px; }
         .haphy-label:hover,.haphy-label.is-hot {
           transform:translateY(-2px); background:#fff8e9; box-shadow:0 4px 12px #38221130;
@@ -400,7 +400,7 @@ export default function Preview() {
           mobile={mobile}
           onFrame={beginAbout}
           onBook={beginWork}
-          showLabels={!panel && veil === 0 && !portfolioPrompt}
+          showLabels={!busy && !panel && veil === 0 && !portfolioPrompt}
           allowHaphyMove={!busy && !panel && veil === 0 && !portfolioPrompt}
           emphasizeBook={bookGlow}
         />
@@ -437,6 +437,7 @@ export default function Preview() {
         <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL}>
           Skip to portfolio
         </a>
+        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href="https://www.etsy.com/shop/HaphyLiving" target="_blank" rel="noopener noreferrer">Shop ↗</a>
       </div>
       )}
 
@@ -474,7 +475,7 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The glowing portrait on the bookshelf opens Angela&apos;s Storybook. The blue book brings the camera to the table, fades to black, then opens the portfolio. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Page-turn sound plays only after you turn sound on.
+            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents under the tree open the Haphy Living Etsy shop in a new tab. The blue book brings the camera to the table, fades to black, then opens the portfolio. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Page-turn sound plays only after you turn sound on.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL}>
             Open the portfolio

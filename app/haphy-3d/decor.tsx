@@ -383,19 +383,21 @@ function Gift({
   color,
   ribbon,
   rotation = 0,
+  hot = false,
 }: {
   position: [number, number, number];
   size: [number, number, number];
   color: string;
   ribbon: string;
   rotation?: number;
+  hot?: boolean;
 }) {
   const [w, h, d] = size;
   return (
     <group position={position} rotation={[0, rotation, 0]}>
       <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
-        <meshStandardMaterial color={color} roughness={0.78} />
+        <meshStandardMaterial color={color} roughness={0.78} emissive={color} emissiveIntensity={hot?.18:.075} />
       </mesh>
       <mesh position={[0, h / 2, 0]} castShadow>
         <boxGeometry args={[w * 0.12, h + 0.01, d + 0.01]} />
@@ -429,12 +431,12 @@ function Gift({
   );
 }
 
-export function GiftCluster() {
+export function GiftCluster({hot=false}:{hot?:boolean}) {
   return (
     <group>
-      <Gift position={[-0.91, 0, -0.55]} size={[0.28, 0.22, 0.26]} color="#f0e2c8" ribbon="#8d1f2a" rotation={0.4} />
-      <Gift position={[-0.62, 0, -0.48]} size={[0.22, 0.16, 0.2]} color="#6e2a32" ribbon="#d7c39a" rotation={-0.5} />
-      <Gift position={[-0.38, 0, -0.75]} size={[0.24, 0.16, 0.2]} color="#2f4a34" ribbon="#c4a574" rotation={0.2} />
+      <Gift hot={hot} position={[-0.91, 0, -0.55]} size={[0.28, 0.22, 0.26]} color="#f0e2c8" ribbon="#8d1f2a" rotation={0.4} />
+      <Gift hot={hot} position={[-0.62, 0, -0.48]} size={[0.22, 0.16, 0.2]} color="#6e2a32" ribbon="#d7c39a" rotation={-0.5} />
+      <Gift hot={hot} position={[-0.38, 0, -0.75]} size={[0.24, 0.16, 0.2]} color="#2f4a34" ribbon="#c4a574" rotation={0.2} />
     </group>
   );
 }
@@ -602,10 +604,11 @@ export function SnowGlobe({ position }: { position: [number, number, number] }) 
 
 export function WindowNight() {
   const forest = useTexture("/haphy-3d/winter-forest.jpg");
+  // The view is behind the fitted frame/curtains, in front of the back wall (-2.15).
   return <group position={[WINDOW_VIEW.x, WINDOW_VIEW.y, WINDOW_VIEW.z]}>
-    <mesh position={[0,0,-0.025]}><planeGeometry args={[WINDOW_VIEW.w,WINDOW_VIEW.h]} /><meshBasicMaterial map={forest} color="#a9c7df" toneMapped={false} /></mesh>
-    <mesh position={[0,0,0.03]}><boxGeometry args={[0.016,WINDOW_VIEW.h,0.025]} /><meshStandardMaterial color="#694529" roughness={0.72} /></mesh>
-    <mesh position={[0,0,0.03]}><boxGeometry args={[WINDOW_VIEW.w,0.018,0.025]} /><meshStandardMaterial color="#694529" roughness={0.72} /></mesh>
+    <mesh raycast={()=>{}}><planeGeometry args={[WINDOW_VIEW.w,WINDOW_VIEW.h]} /><meshBasicMaterial map={forest} color="#a9c7df" toneMapped={false} /></mesh>
+    <mesh position={[0,0,.045]} raycast={()=>{}}><boxGeometry args={[.016,WINDOW_VIEW.h,.016]} /><meshStandardMaterial color="#694529" roughness={.72}/></mesh>
+    <mesh position={[0,0,.045]} raycast={()=>{}}><boxGeometry args={[WINDOW_VIEW.w,.018,.016]} /><meshStandardMaterial color="#694529" roughness={.72}/></mesh>
   </group>;
 }
 export function FramePortrait() {
@@ -617,13 +620,24 @@ export function FramePortrait() {
   </mesh>;
 }
 function scrapbookCover() {
-  const canvas = document.createElement("canvas");
-  canvas.width=256; canvas.height=320;
-  const ctx=canvas.getContext("2d"); if(!ctx) return null;
-  ctx.fillStyle="#713f35";ctx.fillRect(0,0,256,320);
-  ctx.strokeStyle="#c8a56d";ctx.lineWidth=3;ctx.strokeRect(12,12,232,296);ctx.strokeRect(20,20,216,280);
-  ctx.fillStyle="#f3d4a3";ctx.textAlign="center";ctx.font="italic 31px Georgia";ctx.fillText("Angela's",128,126);
-  ctx.font="24px Georgia";ctx.fillText("STORYBOOK",128,161);ctx.font="17px Georgia";ctx.fillText("A little about me",128,203);
+  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=640;
+  const ctx=canvas.getContext("2d");if(!ctx)return null;
+  const bg=ctx.createLinearGradient(0,0,512,640);bg.addColorStop(0,"#9b6655");bg.addColorStop(.55,"#764b40");bg.addColorStop(1,"#57372e");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,512,640);
+  let seed=17;
+  for(let i=0;i<12500;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%512;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%640;ctx.fillStyle=i%2?"#f4d4b00b":"#27150b10";ctx.fillRect(x,y,2,1);}
+  ctx.strokeStyle="#b58b68";ctx.lineWidth=2;ctx.strokeRect(26,25,460,590);
+  ctx.fillStyle="#e8d4b6";ctx.fillRect(103,127,306,285);
+  ctx.fillStyle="#cbb09b";ctx.fillRect(118,142,276,220);
+  ctx.fillStyle="#b19b8b";ctx.beginPath();ctx.ellipse(256,274,74,52,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#eee3d1";ctx.beginPath();ctx.ellipse(256,228,51,43,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#94877e";ctx.beginPath();ctx.ellipse(209,241,20,51,-.23,0,Math.PI*2);ctx.ellipse(303,241,20,51,.23,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#50413a";ctx.beginPath();ctx.arc(241,224,4,0,Math.PI*2);ctx.arc(271,224,4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#b97872";ctx.beginPath();ctx.ellipse(256,242,6,4,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#77604b";ctx.font="italic 21px Georgia";ctx.textAlign="center";ctx.fillText("little moments",256,392);
+  ctx.fillStyle="#ead8bb";ctx.font="italic 44px Georgia";ctx.fillText("Angela's",256,476);
+  ctx.font="26px Georgia";ctx.fillText("PHOTO JOURNAL",256,518);
+  ctx.font="18px Georgia";ctx.fillText("memories & stories",256,558);
   const texture=new CanvasTexture(canvas);texture.colorSpace=SRGBColorSpace;return texture;
 }
 export function ShelfDisplay() {
@@ -633,20 +647,23 @@ export function ShelfDisplay() {
     {[-0.22,0.22].map(x=><mesh key={x} position={[x,-0.078,-0.06]} castShadow><boxGeometry args={[0.035,0.12,0.13]} /><meshStandardMaterial color="#624022" roughness={0.8} /></mesh>)}
   </group>;
 }
-export function AboutScrapbook({ hot, reduced }: {hot:boolean;reduced:boolean}) {
+export function AboutScrapbook({hot,reduced}:{hot:boolean;reduced:boolean}) {
   const cover=useMemo(()=>scrapbookCover(),[]);
-  const glow=useRef<Mesh>(null);
-  useFrame(({clock})=>{
-    const material=glow.current?.material as import("three").MeshStandardMaterial | undefined;
-    if(material) material.emissiveIntensity=hot?5:reduced?2:2.5+0.35*Math.sin(clock.elapsedTime*1.6);
+  const coverMesh=useRef<Mesh>(null);
+  useFrame((_,dt)=>{
+    const material=coverMesh.current?.material as import("three").MeshStandardMaterial|undefined;
+    if(material){const goal=hot?.16:.055;material.emissiveIntensity=reduced?goal:material.emissiveIntensity+(goal-material.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));}
   });
   return <group position={ABOUT_BOOK.position} rotation={ABOUT_BOOK.rotation}>
-    <mesh position={[0,0.12,0]} castShadow receiveShadow><boxGeometry args={[0.19,0.24,0.041]} /><meshStandardMaterial color="#ead6ae" roughness={0.95} /></mesh>
-    {[-1,1].map(side=><mesh key={side} position={[0,0.125,side*0.027]} castShadow><boxGeometry args={[0.204,0.25,0.012]} /><meshStandardMaterial color="#713f35" roughness={0.86} /></mesh>)}
-    <mesh position={[-0.095,0.125,0]} castShadow><boxGeometry args={[0.023,0.25,0.064]} /><meshStandardMaterial color="#502a23" roughness={0.8} /></mesh>
-    <mesh position={[0,0.125,0.034]}><planeGeometry args={[0.202,0.248]} /><meshStandardMaterial map={cover??undefined} roughness={0.86} /></mesh>
-    {[-1,1].map(side=><mesh key={side} position={[side*0.106,0.125,0.037]}><boxGeometry args={[0.004,0.254,0.005]} /><meshStandardMaterial color="#ffdb94" emissive="#ffb74e" emissiveIntensity={hot?5:2.5} toneMapped={false} /></mesh>)}
-    {[-1,1].map(side=><mesh key={side} position={[0,0.125+side*0.128,0.037]} ref={side===1?glow:undefined}><boxGeometry args={[0.214,0.004,0.005]} /><meshStandardMaterial color="#ffdb94" emissive="#ffb74e" emissiveIntensity={hot?5:2.5} toneMapped={false} /></mesh>)}
+    <group rotation={[-.07,0,-.045]} position={[0,.009,0]}>
+      <mesh position={[0,.152,0]} castShadow receiveShadow><boxGeometry args={[.227,.294,.056]}/><meshStandardMaterial color="#e5d1af" roughness={.95}/></mesh>
+      {Array.from({length:12},(_,i)=><mesh key={i} position={[.114,.025+i*.022,0]}><boxGeometry args={[.0015,.0012,.055]}/><meshStandardMaterial color="#ad967b" roughness={1}/></mesh>)}
+      {[-1,1].map(side=><mesh key={side} position={[0,.155,side*.034]} castShadow><boxGeometry args={[.244,.310,.012]}/><meshStandardMaterial color="#70483b" roughness={.88}/></mesh>)}
+      <mesh position={[-.120,.155,0]} castShadow><boxGeometry args={[.023,.310,.080]}/><meshStandardMaterial color="#533329" roughness={.82}/></mesh>
+      <mesh ref={coverMesh} position={[0,.155,.0405]}><planeGeometry args={[.242,.308]}/><meshStandardMaterial map={cover??undefined} roughness={.91} emissive="#d9c5a9" emissiveIntensity={.055}/></mesh>
+      <mesh position={[.055,.025,-.003]}><boxGeometry args={[.016,.047,.004]}/><meshStandardMaterial color="#9b514b" roughness={.9}/></mesh>
+    </group>
+    <pointLight position={[0,.21,.16]} color="#fff0d7" intensity={hot?.095:.035} distance={.48} decay={2}/>
   </group>;
 }
 function steamTexture() {

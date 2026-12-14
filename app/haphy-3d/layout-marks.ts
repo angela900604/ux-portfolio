@@ -33,8 +33,8 @@ export const PLACED = {
 };
 
 /** Glass opening. Snow lives behind this plane, outside the room. */
-export const WINDOW_VIEW = { x: -0.20, y: 1.10, z: -1.79, w: 0.73, h: 0.92 };
-export const ABOUT_BOOK = PLACED.frame; // Legacy storybook camera anchor; the portrait is the entry.
+export const WINDOW_VIEW = { x: -0.20, y: 1.10, z: -2.105, w: 0.73, h: 0.92 };
+export const ABOUT_BOOK = { position: PLACED.frame.position, rotation: PLACED.frame.rotation }; // Journal on the existing shelf.
 
 export const OBSTACLES: { x: number; z: number; r: number }[] = [
   { x: -1.68, z: 0.16, r: 0.58 },
