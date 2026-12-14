@@ -499,11 +499,8 @@ export function ChristmasRoom({
   shot,
   reduced,
   mobile,
-  haphyTarget,
-  onHaphyArrive,
   onFrame,
   onBook,
-  onRug,
   showLabels,
   emphasizeBook,
 }: {
@@ -511,11 +508,8 @@ export function ChristmasRoom({
   shot: CameraShot;
   reduced: boolean;
   mobile: boolean;
-  haphyTarget: { x: number; z: number } | null;
-  onHaphyArrive: () => void;
   onFrame: () => void;
   onBook: () => void;
-  onRug: (point: { x: number; z: number }) => void;
   showLabels: boolean;
   emphasizeBook: boolean;
 }) {
@@ -558,17 +552,6 @@ export function ChristmasRoom({
       <RoomShell />
       {!mobile && <CinematicForeground />}
       <CreamRug mobile={mobile} />
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[RUG.x, 0.03, RUG.z]}
-        onClick={(event) => {
-          event.stopPropagation();
-          onRug({ x: event.point.x, z: event.point.z });
-        }}
-      >
-        <circleGeometry args={[RUG.radius, 64]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
       <group position={[-0.12,0,0.17]}><GiftCluster /></group>
       {has("round-wooden-coffee-table.glb") && (
         <>
@@ -636,12 +619,10 @@ export function ChristmasRoom({
       )}
       {has("wooden-window-and-curtains.glb") && <WindowNight />}
       {has("wooden-window-and-curtains.glb") && <Snow count={reduced ? 42 : mobile ? 70 : 120} reduced={reduced} />}
-      {has("haphy-rigged.glb") && (
+      {has("haphy-meshy-seated.glb") && (
         <HaphyActor
-          url="/haphy-3d/files/haphy-rigged.glb?v=blender-8a9edf3"
-          target={haphyTarget}
+          url="/haphy-3d/files/haphy-meshy-seated.glb?v=60d2169"
           reduced={reduced}
-          onArrive={onHaphyArrive}
         />
       )}
       <ContactShadows position={[0, 0.008, 0.15]} opacity={0.43} scale={8} blur={3.0} far={3.2} color="#1c120e" />

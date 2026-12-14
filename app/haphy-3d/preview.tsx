@@ -3,7 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACESFilmicToneMapping } from "three";
-import { ABOUT_BOOK, ABOUT_SPOT, HAPHY_HOME, WORK_SPOT, insideRug } from "./layout-marks";
+import { ABOUT_BOOK } from "./layout-marks";
 import { CameraShot, ChristmasRoom } from "./scene";
 import { AngelasStorybook } from "./storybook";
 
@@ -26,7 +26,7 @@ const BOOK_SHOT: CameraShot = {
 };
 
 type Panel = "about" | "info" | null;
-type Phase = "idle" | "hop" | "zoom";
+type Phase = "idle" | "zoom";
 
 function startCrackle() {
   const ctx = new AudioContext();
@@ -60,12 +60,10 @@ export default function Preview() {
   const [panel, setPanel] = useState<Panel>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [shot, setShot] = useState<CameraShot>(wideShot(false));
-  const [haphyTarget, setHaphyTarget] = useState<{ x: number; z: number } | null>(null);
   const [soundOn, setSoundOn] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [reduced, setReduced] = useState(false);
   const stopAudio = useRef<(() => void) | null>(null);
-  const intent = useRef<"about" | "work" | "walk" | null>(null);
   const workTimers = useRef<number[]>([]);
   const [veil, setVeil] = useState(0);
   const [bookGlow, setBookGlow] = useState(false);
@@ -118,7 +116,6 @@ export default function Preview() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      intent.current = null;
       for (const timer of workTimers.current) window.clearTimeout(timer);
       workTimers.current = [];
       setVeil(0);
@@ -126,7 +123,6 @@ export default function Preview() {
       setPortfolioPrompt(false);
       setPanel(null);
       setShot(wideShot(mobile));
-      setHaphyTarget({ ...HAPHY_HOME });
       setPhase("idle");
     };
     window.addEventListener("keydown", onKey);
@@ -144,7 +140,7 @@ export default function Preview() {
   const missing = useMemo(
     () =>
       [
-        "haphy-rigged.glb",
+        "haphy-meshy-seated.glb",
         "vintage-wooden-bookshelf.glb",
         "ornate-golden-picture-frame.glb",
         "red-brick-fireplace.glb",
@@ -158,11 +154,9 @@ export default function Preview() {
   );
 
   function backToRoom() {
-    intent.current = null;
     setPanel(null);
     setPhase("idle");
     setShot(wideShot(mobile));
-    setHaphyTarget({ ...HAPHY_HOME });
   }
 
   function clearWorkTimers() {
@@ -175,7 +169,6 @@ export default function Preview() {
     setBookGlow(false);
     setPortfolioPrompt(false);
     setShot(wideShot(mobileRef.current));
-    setHaphyTarget({ ...HAPHY_HOME });
     setPhase("idle");
   }
 
@@ -198,8 +191,6 @@ export default function Preview() {
   }
 
   function openNow() {
-    intent.current = null;
-    setHaphyTarget(null);
     setPhase("idle");
     setShot(FRAME_SHOT);
     setPanel("about");
@@ -207,64 +198,30 @@ export default function Preview() {
 
   function beginAbout() {
     if (busy || panel === "about") return;
-    if (reduced || !ready.includes("haphy-rigged.glb")) {
-      openNow();
-      return;
-    }
-    intent.current = "about";
+    if (reduced) { openNow(); return; }
+    clearWorkTimers();
     setPanel(null);
-    setPhase("hop");
-    setHaphyTarget({ ...ABOUT_SPOT });
+    setPhase("zoom");
+    setShot(FRAME_SHOT);
+    workTimers.current.push(window.setTimeout(() => {
+      setPanel("about");
+      setPhase("idle");
+    }, 1400));
   }
 
   function beginWork() {
     if (busy || veil > 0) return;
     setPortfolioPrompt(false);
     setPanel(null);
-    if (reduced || !ready.includes("haphy-rigged.glb")) {
+    if (reduced) {
       if (!openPortfolio()) setPortfolioPrompt(true);
       return;
     }
     clearWorkTimers();
-    intent.current = "work";
-    setPhase("hop");
-    setHaphyTarget({ ...WORK_SPOT });
-    const safety = window.setTimeout(() => {
-      intent.current = null;
-      setPhase("zoom");
-      setShot(BOOK_SHOT);
-      setBookGlow(true);
-      workTimers.current.push(window.setTimeout(closeAndOpen, 1100));
-    }, 5600);
-    workTimers.current.push(safety);
-  }
-
-  function onHaphyArrive() {
-    const next = intent.current;
-    if (next === "work") {
-      intent.current = null;
-      clearWorkTimers();
-      setPhase("zoom");
-      setShot(BOOK_SHOT);
-      setBookGlow(true);
-      const hold = window.setTimeout(() => closeAndOpen(), 1100);
-      workTimers.current.push(hold);
-      return;
-    }
-    if (next !== "about") {
-      intent.current = null;
-      setPhase("idle");
-      setHaphyTarget(null);
-      return;
-    }
-    intent.current = null;
     setPhase("zoom");
-    setShot(FRAME_SHOT);
-    workTimers.current.push(window.setTimeout(() => {
-      setPanel("about");
-      setPhase("idle");
-      setHaphyTarget(null);
-    }, 1400));
+    setShot(BOOK_SHOT);
+    setBookGlow(true);
+    workTimers.current.push(window.setTimeout(closeAndOpen, 1100));
   }
 
   function toggleSound() {
@@ -441,19 +398,10 @@ export default function Preview() {
           shot={shot}
           reduced={reduced}
           mobile={mobile}
-          haphyTarget={haphyTarget}
-          onHaphyArrive={onHaphyArrive}
           onFrame={beginAbout}
           onBook={beginWork}
           showLabels={!panel && veil === 0 && !portfolioPrompt}
           emphasizeBook={bookGlow}
-          onRug={(point) => {
-            if (busy || panel || !ready.includes("haphy-rigged.glb")) return;
-            if (!insideRug(point.x, point.z)) return;
-            intent.current = "walk";
-            setPhase("hop");
-            setHaphyTarget(point);
-          }}
         />
       </Canvas>
       </div>
@@ -525,7 +473,7 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The glowing portrait on the bookshelf opens Angela&apos;s Storybook. The blue book walks Haphy to the table, closes to black, then opens the portfolio. Page-turn sound plays only after you turn sound on.
+            The glowing portrait on the bookshelf opens Angela&apos;s Storybook. The blue book brings the camera to the table, fades to black, then opens the portfolio. Haphy stays seated and breathes gently. Page-turn sound plays only after you turn sound on.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL}>
             Open the portfolio

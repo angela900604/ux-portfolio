@@ -1,212 +1,81 @@
 "use client";
-
+import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
-import { Box3, Group, Mesh, Object3D, Quaternion, Vector3 } from "three";
-import { buildHaphy } from "./haphy-reference-model";
-import { HAPHY_HOME, HAPHY_YAW, clampToRug, insideRug, pushOutOfObstacles } from "./layout-marks";
+import { useMemo, useRef } from "react";
+import { Box3, BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
+import { HAPHY_HOME, HAPHY_YAW } from "./layout-marks";
 
-const AXIS_X = new Vector3(1, 0, 0);
-const AXIS_Y = new Vector3(0, 1, 0);
-const AXIS_Z = new Vector3(0, 0, 1);
+const smooth = (a:number,b:number,x:number) => {
+  const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
+  return t*t*(3-2*t);
+};
 
-type Spot = { x: number; z: number };
-
-export function HaphyActor({
-  target,
-  reduced,
-  onArrive,
-}: {
-  url: string;
-  target: Spot | null;
-  reduced: boolean;
-  onArrive: () => void;
-}) {
-  const model = useMemo(() => buildHaphy(), []);
-  const actor = useRef<Group>(null);
-  const body = useRef<Group>(null);
-  const bones = useRef<Record<string, Object3D>>({});
-  const rest = useRef<Record<string, Quaternion>>({});
-  const pos = useRef({ ...HAPHY_HOME, yaw: HAPHY_YAW });
-  const hop = useRef(0);
-  const stride = useRef<{ from: Spot; to: Spot } | null>(null);
-  const time = useRef(0);
-  const arrived = useRef<Spot | null>(null);
-  const bendQ = useRef(new Quaternion());
-
-
-  useLayoutEffect(() => {
-    const found: Record<string, Object3D> = {};
-    const rests: Record<string, Quaternion> = {};
-    model.traverse((obj) => {
-      if ((obj as Mesh).isMesh) {
-        obj.castShadow = !obj.name.includes('combed plush fur');
-        obj.receiveShadow = true;
+// Preserve the supplied mesh and texture. Idle animation uses tiny, localized
+// morph offsets, never a replacement primitive or a whole-character bounce.
+export function HaphyActor({url,reduced}:{url:string;reduced:boolean}) {
+  const {scene}=useGLTF(url);
+  const elapsed=useRef(0);
+  const prepared=useMemo(()=>{
+    const source=scene.clone(true);
+    source.updateMatrixWorld(true);
+    const bounds=new Box3().setFromObject(source);
+    const size=bounds.getSize(new Vector3());
+    const center=bounds.getCenter(new Vector3());
+    if(!Number.isFinite(size.y)||size.y<1e-5) throw new Error("Invalid Haphy model bounds");
+    const scale=.59/size.y;
+    const normalize=new Matrix4().makeTranslation(-center.x,-bounds.min.y,-center.z);
+    normalize.premultiply(new Matrix4().makeScale(scale,scale,scale));
+    const result=new Group();
+    const meshes:Mesh[]=[];
+    source.traverse(obj=>{
+      if(!(obj as Mesh).isMesh)return;
+      const original=obj as Mesh;
+      const geometry=original.geometry.clone();
+      geometry.applyMatrix4(new Matrix4().multiplyMatrices(normalize,original.matrixWorld));
+      const pos=geometry.attributes.position;
+      const breath=new Float32Array(pos.count*3);
+      const ears=new Float32Array(pos.count*3);
+      const halfW=Math.max(size.x*scale/2,.01);
+      const halfD=Math.max(size.z*scale/2,.01);
+      for(let i=0;i<pos.count;i++){
+        const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+        const nx=x/halfW,ny=y/.59,nz=z/halfD;
+        const chest=smooth(.22,.36,ny)*(1-smooth(.53,.64,ny))*(1-.65*smooth(.58,.96,Math.abs(nx)));
+        // Paws, seat and head stay planted. Breathing stays in the thorax.
+        breath[i*3]=x*.008*chest;
+        breath[i*3+1]=.0018*chest;
+        breath[i*3+2]=.0033*Math.max(.15,Math.abs(nz))*Math.sign(z||1)*chest;
+        const side=Math.sign(x||1);
+        const ear=smooth(.64,.86,Math.abs(nx))*smooth(.43,.51,ny)*(1-smooth(.79,.91,ny))*smooth(-.05,.30,nz);
+        const tip=1-smooth(.5,.90,ny);
+        ears[i*3]=side*.008*ear*tip;
+        ears[i*3+1]=-.002*ear*tip;
+        ears[i*3+2]=.007*ear*tip;
       }
-      if (obj.userData.haphyJoint === true) {
-        const bone = obj;
-        found[bone.name] = bone;
-        rests[bone.name] = bone.quaternion.clone();
-      }
+      geometry.morphTargetsRelative=true;
+      geometry.morphAttributes.position=[new BufferAttribute(breath,3),new BufferAttribute(ears,3)];
+      geometry.computeBoundingBox(); geometry.computeBoundingSphere();
+      const materials=(Array.isArray(original.material)?original.material:[original.material]).map(m=>{
+        const copy=m.clone();
+        if(copy instanceof MeshStandardMaterial){copy.normalScale.set(.45,.45);copy.metalness=0;copy.roughness=.9;}
+        return copy;
+      });
+      const mesh=new Mesh(geometry,Array.isArray(original.material)?materials:materials[0]);
+      mesh.name=original.name;mesh.castShadow=true;mesh.receiveShadow=true;
+      mesh.updateMorphTargets();result.add(mesh);meshes.push(mesh);
     });
-    bones.current = found;
-    rest.current = rests;
-    model.position.set(0, 0, 0);
-    model.scale.setScalar(1);
-    const parent = model.parent;
-    parent?.remove(model);
-    model.updateMatrixWorld(true);
-    const raw = new Box3().setFromObject(model);
-    const scale = 0.59 / Math.max(0.01, raw.getSize(new Vector3()).y);
-    model.scale.setScalar(scale);
-    model.updateMatrixWorld(true);
-    const fitted = new Box3().setFromObject(model);
-    const measured = fitted.getSize(new Vector3()).y;
-    model.position.set(-(fitted.min.x + fitted.max.x) / 2, -fitted.min.y, -(fitted.min.z + fitted.max.z) / 2);
-    model.updateMatrixWorld(true);
-    parent?.add(model);
-    if (typeof window !== "undefined") {
-      (window as Window & { __haphy?: { measured: number; scale: number } }).__haphy = {
-        measured,
-        scale,
-      };
+    return {model:result,meshes};
+  },[scene]);
+  useFrame((_,dt)=>{
+    elapsed.current+=Math.min(dt,.05);
+    const t=elapsed.current;
+    const b=reduced?0:(1-Math.cos(t*2.2))*.5;
+    const e=reduced?0:Math.sin(t*1.1)*.24+Math.pow(Math.max(0,Math.sin(t*.67)),20)*.64;
+    for(const mesh of prepared.meshes){
+      if(mesh.morphTargetInfluences){mesh.morphTargetInfluences[0]=b;mesh.morphTargetInfluences[1]=e;}
     }
-  }, [model]);
-
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    time.current += dt;
-    const actorGroup = actor.current;
-    const bodyGroup = body.current;
-    if (!actorGroup || !bodyGroup) return;
-
-    if (!Number.isFinite(pos.current.x) || !Number.isFinite(pos.current.z)) {
-      pos.current.x = HAPHY_HOME.x;
-      pos.current.z = HAPHY_HOME.z;
-      hop.current = 0;
-      stride.current = null;
-    }
-
-    const settleAt = (point: Spot) => {
-      pos.current.x = point.x;
-      pos.current.z = point.z;
-      hop.current = 0;
-      stride.current = null;
-    };
-    let moving = false;
-    if (reduced && target) {
-      settleAt(target);
-      if (arrived.current !== target) {
-        arrived.current = target;
-        onArrive();
-      }
-    } else if (target) {
-      const destination = clampToRug(target.x, target.z);
-      if (stride.current) {
-        // Complete the whole stride, including the landing, before starting another.
-        moving = true;
-        hop.current = Math.min(1, hop.current + dt / 0.57);
-        const flight = Math.max(0, Math.min(1, (hop.current - 0.17) / 0.65));
-        const progress = flight * flight * (3 - 2 * flight);
-        const { from, to } = stride.current;
-        pos.current.x = from.x + (to.x - from.x) * progress;
-        pos.current.z = from.z + (to.z - from.z) * progress;
-        if (hop.current >= 1) settleAt(to);
-      } else {
-        const dx = destination.x - pos.current.x;
-        const dz = destination.z - pos.current.z;
-        const dist = Math.hypot(dx, dz);
-        if (dist < 0.035) {
-          const home = Math.hypot(target.x - HAPHY_HOME.x, target.z - HAPHY_HOME.z) < 0.02;
-          const desired = home ? HAPHY_YAW : pos.current.yaw;
-          const angle = Math.atan2(Math.sin(desired-pos.current.yaw), Math.cos(desired-pos.current.yaw));
-          pos.current.yaw += angle * (1-Math.exp(-dt*7));
-          if (Math.abs(angle) < 0.06 && arrived.current !== target) {
-            arrived.current = target;
-            onArrive();
-          }
-        } else {
-          const yaw = Math.atan2(dx,dz);
-          const angle = Math.atan2(Math.sin(yaw-pos.current.yaw),Math.cos(yaw-pos.current.yaw));
-          pos.current.yaw += angle * (1-Math.exp(-dt*8));
-          if (Math.abs(angle) < 0.18) {
-            const step = Math.min(dist, 0.20);
-            const pushed = pushOutOfObstacles(pos.current.x+dx/dist*step, pos.current.z+dz/dist*step);
-            const next = insideRug(pushed.x,pushed.z) ? pushed : clampToRug(pushed.x,pushed.z);
-            const clearance = Math.hypot(next.x-pos.current.x,next.z-pos.current.z);
-            const remaining = Math.hypot(destination.x-next.x,destination.z-next.z);
-            if (clearance < 0.009 || remaining >= dist-0.004) {
-              // A blocked rug click should finish gracefully instead of hopping in place.
-              if (arrived.current !== target) { arrived.current=target; onArrive(); }
-            } else {
-              stride.current={from:{x:pos.current.x,z:pos.current.z},to:next};
-              hop.current=0;
-              moving=true;
-            }
-          }
-        }
-      }
-    } else {
-      hop.current=0;
-      stride.current=null;
-      arrived.current=null;
-    }
-
-    const now=time.current;
-    const t=hop.current;
-    const pulse=(start:number,end:number)=>t>start&&t<end?Math.sin((t-start)/(end-start)*Math.PI):0;
-    const crouch=pulse(0,0.23);
-    const lift=pulse(0.17,0.82);
-    const reach=pulse(0.19,0.67);
-    const land=pulse(0.72,1);
-    const breath=reduced||moving?0:Math.sin(now*1.45)*0.009;
-    const idleLook=reduced||moving?0:Math.sin(now*0.43)*0.045;
-
-    actorGroup.position.set(pos.current.x, 0.047+lift*0.065,pos.current.z);
-    actorGroup.rotation.y=pos.current.yaw;
-    bodyGroup.position.y=0;
-    bodyGroup.rotation.x=crouch*0.035-reach*0.055+land*0.035;
-    bodyGroup.scale.set(1+crouch*0.012,1+breath-crouch*0.016+lift*0.012,1+reach*0.017);
-
-    const pose = (name: string, rotX: number, rotY: number, rotZ: number) => {
-      const key = bones.current[name] ? name : name.replace(/\./g, "");
-      const bone = bones.current[key];
-      const base = rest.current[key];
-      if (!bone || !base) return;
-      bone.quaternion.copy(base);
-      if (rotY) {
-        bendQ.current.setFromAxisAngle(AXIS_Y, rotY);
-        bone.quaternion.multiply(bendQ.current);
-      }
-      if (rotX) {
-        bendQ.current.setFromAxisAngle(AXIS_X, rotX);
-        bone.quaternion.multiply(bendQ.current);
-      }
-      if (rotZ) {
-        bendQ.current.setFromAxisAngle(AXIS_Z, rotZ);
-        bone.quaternion.multiply(bendQ.current);
-      }
-    };
-
-    const ear = reduced ? 0 : Math.sin(now * 0.85) * 0.022;
-    // A seated lop has two narrow forelegs beneath the chest and two broader
-    // hind feet beneath the haunches. The sculpt has an independent joint for each.
-    pose("Chest", crouch * 0.065 - lift * 0.035, 0, 0);
-    pose("Head", -0.015 + breath - crouch * 0.045 + lift * 0.035, idleLook, 0);
-    pose("Fore.L", -reach * 0.23 + land * 0.09, 0, 0);
-    pose("Fore.R", -reach * 0.23 + land * 0.09, 0, 0);
-    pose("Hind.L", crouch * 0.12 - lift * 0.15, 0, 0);
-    pose("Hind.R", crouch * 0.12 - lift * 0.15, 0, 0);
-    pose("Ear.L", lift * 0.065, 0, ear + lift * 0.045);
-    pose("Ear.R", lift * 0.065, 0, -ear - lift * 0.045);
   });
-
-  return (
-    <group ref={actor}>
-      <group ref={body}>
-        <primitive object={model} />
-
-      </group>
-    </group>
-  );
+  return <group position={[HAPHY_HOME.x,.047,HAPHY_HOME.z]} rotation={[0,HAPHY_YAW,0]}>
+    <primitive object={prepared.model}/>
+  </group>;
 }
