@@ -49,30 +49,21 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       totalEmissiveRadiance+=diffuseColor.rgb*(.12*(1.-eye));
     `);
   };
-  material.customProgramCacheKey=()=>"haphy-rump-v9";
+  material.customProgramCacheKey=()=>"haphy-rump-v10";
 }
 
-// Closed, continuous hind limb. A broad folded thigh tapers into the
-// low, forward-facing hock and paw, with the heel embedded in the rump.
-// No cropped front-foot triangles, exposed upper edges, or disconnected toes.
+// The original haunch forms the upper thigh. Add only the closed, rounded
+// hock and elongated foot below it, with the heel buried in the existing fur.
 function hindLimb(side:number){
-  const g=new SphereGeometry(1,64,48);
+  const g=new SphereGeometry(1,64,40);
   const p=g.getAttribute("position"),uv=g.getAttribute("uv");
   for(let i=0;i<p.count;i++){
-    const sx=p.getX(i),sy=p.getY(i),sz=p.getZ(i);
-    const t=(sy+1)*.5;
-    const ring=Math.sqrt(Math.max(0,1-sy*sy));
-    const top=.066+.137*bell(t,.34,.32);
-    const width=.049+.020*bell(t,.34,.31);
-    const floor=.003+.026*(1-smooth(0,.19,t));
-    const radius=top*.5;
-    // A single closed loft: round at the hip, flatter on the underside,
-    // narrower toward the toes and subtly turned inward from the front.
-    const x=sx*width+side*(.010*bell(t,.34,.34)-.015*smooth(.60,1,t));
-    let y=floor+ring*radius-sz*radius;
-    y+=.0015*Math.sin(sx*19+sy*8)*Math.sin(sz*17)*ring;
-    const z=-.106+.238*t;
-    p.setXYZ(i,x,y,z);
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const toe=smooth(.18,.92,z);
+    const fur=1+.014*Math.sin(x*23+y*17)*Math.cos(z*21);
+    const toes=.0017*toe*Math.cos(x*10)*(1-smooth(.45,.9,Math.abs(x)));
+    p.setXYZ(i,x*(.055-.005*toe)*fur-side*.009*toe,
+      .037+y*(.035-.004*toe)*fur,z*.099+toes);
     uv.setXY(i,.563629+(uv.getX(i)-.5)*.020,.130864+(uv.getY(i)-.5)*.020);
   }
   g.computeVertexNormals();
@@ -145,11 +136,11 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       for(let i=0;i<p.count;i++){
         const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
         const low=1-smooth(.145,.235,y);
-        const compression=(1-smooth(-.294,-.133,z))*low;
+        const compression=(1-smooth(-.294,.018,z))*low;
         // Monotonic depth compression: no abrupt contour clamp or folded
         // triangles. Retain the rounded side haunch and floor contact.
-        const tuck=(1-smooth(-.065,.060,z))*(1-smooth(.055,.190,y));
-        p.setXYZ(i,x*(1-.17*tuck),y+.020*tuck,z+.088*compression+.025*tuck);
+        const tuck=(1-smooth(-.075,.065,z))*(1-smooth(.055,.205,y));
+        p.setXYZ(i,x*(1-.30*tuck),y+.022*tuck,z+.148*compression);
         rump[i]=(1-smooth(-.045,.070,z))*(1-smooth(.145,.255,y));
       }
       geometry.setAttribute("haphyRump",new BufferAttribute(rump,1));
@@ -200,7 +191,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
           mat.color.set("#eeeef5");mat.emissive.set("#85818b");mat.emissiveIntensity=.12;mat.normalScale.set(.30,.30);mat.roughness=.94;mat.metalness=0;mat.side=0;
         }
         const foot=new Mesh(g,mat);foot.castShadow=true;foot.receiveShadow=false;
-        const ankle=new Group();ankle.name=s<0?"Hind leg L":"Hind leg R";ankle.position.set(s*.177,0,-.060);ankle.rotation.y=-s*.085;
+        const ankle=new Group();ankle.name=s<0?"Hind leg L":"Hind leg R";ankle.position.set(s*.181,0,-.025);ankle.rotation.y=-s*.085;
         ankle.add(foot);result.add(ankle);hindFeet.push(ankle);
       }
       // A separate compact cottontail with the original white-fur material.
@@ -273,7 +264,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
     for(let i=0;i<prepared.hindFeet.length;i++){
       const ankle=prepared.hindFeet[i],s=i===0?-1:1;
       const push=stride?bump(stride.t,.03,.43):0;
-      ankle.position.set(s*(.177+.006*crouch),.014*tuck+.008*push,-.060-.024*push+.025*tuck);
+      ankle.position.set(s*(.181+.004*crouch),.012*tuck+.006*push,-.025-.021*push+.024*tuck);
       ankle.rotation.set(-.14*push+.18*tuck,-s*.085,0);
     }
     for(const tail of prepared.tails){tail.position.y=.122+.008*tuck-.004*crouch;tail.rotation.x=.14*reach-.10*tuck;}
