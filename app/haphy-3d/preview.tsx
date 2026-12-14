@@ -8,6 +8,10 @@ import { CameraShot, ChristmasRoom } from "./scene";
 import { AngelasStorybook } from "./storybook";
 
 const PORTFOLIO_URL = "/portfolio";
+const SHOP_URL = "https://www.etsy.com/shop/HaphyLiving";
+type Destination = {url:string;label:string};
+const WORK_DESTINATION:Destination={url:PORTFOLIO_URL,label:"My Work"};
+const SHOP_DESTINATION:Destination={url:SHOP_URL,label:"Haphy Living"};
 
 function wideShot(mobile: boolean): CameraShot {
   return mobile
@@ -36,7 +40,7 @@ export default function Preview() {
   const workPending = useRef(false);
   const [veil, setVeil] = useState(0);
   const [bookGlow, setBookGlow] = useState(false);
-  const [portfolioPrompt, setPortfolioPrompt] = useState(false);
+  const [portfolioPrompt, setPortfolioPrompt] = useState<Destination|null>(null);
   const mobileRef = useRef(mobile);
   mobileRef.current = mobile;
   const busy = phase !== "idle";
@@ -90,7 +94,7 @@ export default function Preview() {
       workPending.current = false;
       setVeil(0);
       setBookGlow(false);
-      setPortfolioPrompt(false);
+      setPortfolioPrompt(null);
       setPanel(null);
       setShot(wideShot(mobile));
       setPhase("idle");
@@ -137,7 +141,7 @@ export default function Preview() {
     workPending.current = false;
     setVeil(0);
     setBookGlow(false);
-    setPortfolioPrompt(false);
+    setPortfolioPrompt(null);
     setShot(wideShot(mobileRef.current));
     setPhase("idle");
   }
@@ -166,31 +170,35 @@ export default function Preview() {
     }, 1400));
   }
 
-  function beginWork() {
-    if (busy || panel || portfolioPrompt || workPending.current) return;
+  function beginExternal(destination:Destination) {
+    if (busy || panel === "about" || portfolioPrompt || workPending.current) return;
     workPending.current = true;
     clearWorkTimers();
+    setPanel(null);
     setPhase("work");
     setVeil(1);
-    // Open only once the room has faded to black. A short delay generally
-    // retains transient user activation; strict popup policies get a real link.
+    // The fade must complete before opening the new browsing context.
+    // If a browser rejects delayed popups, offer a real, destination-specific link.
     workTimers.current.push(window.setTimeout(() => {
       let opened = false;
       try {
         const next = window.open("about:blank", "_blank");
         if (next && !next.closed) {
           next.opener = null;
-          next.location.replace(new URL(PORTFOLIO_URL, window.location.href).href);
+          next.location.replace(new URL(destination.url, window.location.href).href);
           opened = true;
         }
-      } catch { /* The black-screen fallback is usable with popup blocking. */ }
+      } catch { /* The fallback remains accessible if popup creation is blocked. */ }
       if (!opened) {
-        setPortfolioPrompt(true);
+        setPortfolioPrompt(destination);
         return;
       }
-      workTimers.current.push(window.setTimeout(restoreRoom, 250));
-    }, reduced ? 0 : 740));
+      workTimers.current.push(window.setTimeout(restoreRoom, 220));
+    }, reduced ? 0 : 780));
   }
+
+  function beginWork(){beginExternal(WORK_DESTINATION);}
+  function beginShop(){beginExternal(SHOP_DESTINATION);}
 
   function toggleSound() { setSoundOn(on=>!on); }
 
@@ -362,6 +370,7 @@ export default function Preview() {
           onFrame={beginAbout}
           onJournalPosition={position=>{journalPosition.current=position;}}
           onBook={beginWork}
+          onShop={beginShop}
           showLabels={!busy && !panel && veil === 0 && !portfolioPrompt}
           allowHaphyMove={!busy && !panel && veil === 0 && !portfolioPrompt}
           emphasizeBook={bookGlow}
@@ -403,10 +412,10 @@ export default function Preview() {
         <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
           About
         </button>
-        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
+        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginWork();}}>
           Skip to portfolio
         </a>
-        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href="https://www.etsy.com/shop/HaphyLiving" target="_blank" rel="noopener noreferrer">Shop ↗</a>
+        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={SHOP_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginShop();}}>Shop ↗</a>
       </div>
       )}
 
@@ -424,13 +433,13 @@ export default function Preview() {
       {portfolioPrompt && (
         <div className="absolute inset-0 z-50 grid place-items-center px-6 text-center">
           <div className="max-w-sm space-y-4">
-            <p className="text-sm text-[#f6efe4]">Open the portfolio in a new tab.</p>
+            <p className="text-sm text-[#f6efe4]">Open {portfolioPrompt.label} in a new tab.</p>
             <a
               className="haphy-label"
-              href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer"
-              onClick={() => window.setTimeout(restoreRoom, 400)}
+              href={portfolioPrompt.url} target="_blank" rel="noopener noreferrer"
+              onClick={() => window.setTimeout(restoreRoom, 220)}
             >
-              Open portfolio
+              Open {portfolioPrompt.label}
             </a>
             <button type="button" className="block mx-auto text-sm text-[#f6efe4] underline" onClick={restoreRoom}>Back to room</button>
           </div>
@@ -445,9 +454,9 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents under the tree open the Haphy Living Etsy shop in a new tab. The blue book fades the room to black before opening the portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the music control to open the YouTube player.
+            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents and blue book fade the room to black before opening the Haphy Living shop or portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the music control to open the YouTube player.
           </p>
-          <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
+          <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginWork();}}>
             Open the portfolio
           </a>
         </div>

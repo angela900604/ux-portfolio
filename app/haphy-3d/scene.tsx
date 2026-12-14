@@ -523,6 +523,7 @@ export function ChristmasRoom({
   onFrame,
   onJournalPosition,
   onBook,
+  onShop,
   showLabels,
   emphasizeBook,
   allowHaphyMove,
@@ -534,6 +535,7 @@ export function ChristmasRoom({
   onFrame: () => void;
   onJournalPosition?: (position:[number,number,number])=>void;
   onBook: () => void;
+  onShop: () => void;
   showLabels: boolean;
   emphasizeBook: boolean;
   allowHaphyMove: boolean;
@@ -544,7 +546,7 @@ export function ChristmasRoom({
   useLayoutEffect(()=>{if(journalPosition)onJournalPosition?.(journalPosition);},[journalPosition,onJournalPosition]);
   const [workHot,setWorkHot]=useState(false);
   const [giftHot,setGiftHot]=useState(false);
-  const openShop=()=>window.open("https://www.etsy.com/shop/HaphyLiving","_blank","noopener,noreferrer");
+
   const [haphyTarget,setHaphyTarget]=useState<{x:number;z:number}|null>(null);
   return (
     <>
@@ -591,7 +593,7 @@ export function ChristmasRoom({
         <meshBasicMaterial transparent opacity={0} depthWrite={false}/>
       </mesh>
       <group name="haphy-shop-gifts" position={[-0.12,0,0.17]}
-        onClick={event=>{if(!showLabels)return;event.stopPropagation();openShop();}}
+        onClick={event=>{if(!showLabels)return;event.stopPropagation();onShop();}}
         onPointerOver={event=>{if(!showLabels)return;event.stopPropagation();setGiftHot(true);document.body.style.cursor="pointer";}}
         onPointerOut={()=>{setGiftHot(false);document.body.style.cursor="auto";}}>
         <GiftCluster hot={giftHot&&showLabels} />
@@ -691,7 +693,7 @@ export function ChristmasRoom({
         <Html position={[-.77,.37,-.35]} center zIndexRange={[20,0]}>
           <div className="haphy-hotspot-wrap" onPointerEnter={()=>setGiftHot(true)} onPointerLeave={()=>setGiftHot(false)}>
             {giftHot&&<span className="haphy-object-tooltip" role="tooltip">Haphy Living ↗</span>}
-            <button className="haphy-hotspot" aria-label="Open Haphy Living shop in a new tab" onClick={openShop}/>
+            <button className="haphy-hotspot" aria-label="Open Haphy Living shop in a new tab" onClick={onShop}/>
           </div>
         </Html>
       )}
