@@ -8,9 +8,9 @@ import {
 // Articulated groups share the existing actor's pose names.
 type Paint = (p: Vector3, n: Vector3) => Color;
 type Deform = (p: Vector3, n: Vector3) => void;
-const grey = new Color("#9c9eac");
-const ivory = new Color("#fff2df");
-const peach = new Color("#bd8b76");
+const grey = new Color("#a9a9b9");
+const ivory = new Color("#fff5e8");
+const peach = new Color("#bd907d");
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.max(0, Math.min(1, (v-a)/(b-a)));
   return t*t*(3-2*t);
@@ -18,17 +18,18 @@ const smooth = (a: number, b: number, v: number) => {
 const paintGrey: Paint = () => grey.clone();
 const paintIvory: Paint = () => ivory.clone();
 const headPaint: Paint = (p) => {
-  const lower = 1-smooth(1.12,1.43,p.y);
-  const stripe = 0.13+0.13*lower;
-  const blaze = (1-smooth(stripe-0.035,stripe+0.065,Math.abs(p.x)))*smooth(-0.08,0.22,p.z);
-  const muzzle = (1-smooth(1.16,1.29,p.y))*smooth(0.18,0.40,p.z);
+  // Wide ivory forehead tapers towards the bridge, then opens into both cheeks.
+  const lower = 1-smooth(1.23,1.43,p.y);
+  const stripe = .125+.045*smooth(1.36,1.63,p.y)+.22*lower;
+  const blaze = (1-smooth(stripe-.025,stripe+.055,Math.abs(p.x)))*smooth(-.1,.26,p.z);
+  const muzzle = (1-smooth(1.24,1.38,p.y))*smooth(.21,.46,p.z)*(1-smooth(.31,.44,Math.abs(p.x)));
   return grey.clone().lerp(ivory,Math.max(blaze,muzzle));
 };
 const bodyPaint: Paint = (p) => {
   const bib = (1-smooth(0.16,0.29,Math.abs(p.x)))*smooth(0.13,0.35,p.z)*smooth(0.27,0.51,p.y);
   return grey.clone().lerp(ivory,bib);
 };
-const forePaint: Paint = (p) => grey.clone().lerp(ivory,1-smooth(0.32,0.54,p.y));
+const forePaint: Paint = (p) => grey.clone().lerp(ivory,1-smooth(.35,.60,p.y));
 
 export function buildHaphy() {
   const root = new Group();
@@ -85,80 +86,91 @@ export function buildHaphy() {
     geo.setAttribute("color",new Float32BufferAttribute(colors,3));geo.computeVertexNormals();
     geo.computeBoundingBox();geo.computeBoundingSphere();
     const base=new Mesh(geo,skin);base.name=name;base.castShadow=true;base.receiveShadow=true;parent.add(base);
-    const verts:number[]=[],cols:number[]=[],idx:number[]=[];
+    const verts:number[]=[],cols:number[]=[],normals:number[]=[],idx:number[]=[];
     for(let i=0;i<count;i++){
       const y=rnd()*2-1,theta=rnd()*Math.PI*2,r=Math.sqrt(1-y*y);
       const n=V(r*Math.cos(theta),y,r*Math.sin(theta));const p=surface(n);
       if(p.y<0.035||skip?.(p))continue;
       const nor=normal(n);
-      const flow=V((rnd()-.5)*.45,-1,(rnd()-.5)*.38);
+      const flow=V((rnd()-.5)*.80,-1,(rnd()-.5)*.55);
       flow.addScaledVector(nor,-flow.dot(nor));
       if(flow.lengthSq()<.00001)flow.set(1,0,0).addScaledVector(nor,-nor.x);
       flow.normalize();
       const side=nor.clone().cross(flow).normalize();
-      const len=length*(.65+rnd()*.70),w=len*(.065+rnd()*.08);
+      const len=length*(.65+rnd()*.70),w=len*(.038+rnd()*.035);
       const q=p.clone().sub(pivot).addScaledVector(nor,-.001);
-      const mid=q.clone().addScaledVector(nor,len*.38).addScaledVector(flow,len*.36);
-      const tip=q.clone().addScaledVector(nor,len*.48).addScaledVector(flow,len*.94);
-      const c=paint(p,nor).multiplyScalar(.79+rnd()*.32);
+      const mid=q.clone().addScaledVector(nor,len*.56).addScaledVector(flow,len*.27);
+      const tip=q.clone().addScaledVector(nor,len*.68).addScaledVector(flow,len*.88);
+      const c=paint(p,nor).multiplyScalar(.91+rnd()*.16);
       const k=verts.length/3;
-      for(const [v,shade] of [[q.clone().addScaledVector(side,w),.82],[q.clone().addScaledVector(side,-w),.82],[mid.clone().addScaledVector(side,w*.52),1.05],[mid.clone().addScaledVector(side,-w*.52),1.05],[tip,1.13]] as [Vector3,number][]){
-        verts.push(v.x,v.y,v.z);cols.push(c.r*shade,c.g*shade,c.b*shade);
+      for(const [v,shade] of [[q.clone().addScaledVector(side,w),.94],[q.clone().addScaledVector(side,-w),.94],[mid.clone().addScaledVector(side,w*.52),1.02],[mid.clone().addScaledVector(side,-w*.52),1.02],[tip,1.06]] as [Vector3,number][]){
+        verts.push(v.x,v.y,v.z);cols.push(c.r*shade,c.g*shade,c.b*shade);normals.push(nor.x,nor.y,nor.z);
       }
       idx.push(k,k+1,k+3,k,k+3,k+2,k+2,k+3,k+4);
     }
-    const fg=new BufferGeometry();fg.setAttribute("position",new Float32BufferAttribute(verts,3));fg.setAttribute("color",new Float32BufferAttribute(cols,3));fg.setIndex(idx);fg.computeVertexNormals();fg.computeBoundingSphere();
+    const fg=new BufferGeometry();fg.setAttribute("position",new Float32BufferAttribute(verts,3));fg.setAttribute("color",new Float32BufferAttribute(cols,3));fg.setIndex(idx);fg.setAttribute("normal",new Float32BufferAttribute(normals,3));fg.computeBoundingSphere();
     const fuzz=new Mesh(fg,fibers);fuzz.name=name+" / combed plush fur";parent.add(fuzz);
   }
   const zero=V(0,0,0);
-  furShape(root,zero,"Rounded body",V(0,.50,-.04),V(.44,.49,.38),bodyPaint,7000,.038);
-  furShape(chest,chestPivot,"Soft white bib",V(0,.67,.15),V(.32,.36,.28),bodyPaint,5000,.046);
+  furShape(root,zero,"Rounded body",V(0,.48,-.045),V(.46,.47,.40),bodyPaint,10000,.047);
+  furShape(chest,chestPivot,"Soft white bib",V(0,.66,.17),V(.34,.37,.29),bodyPaint,8500,.063);
   // The continuous cheek/muzzle deformation avoids visible glued-on muzzle balls.
-  furShape(head,headPivot,"Round lop face",V(0,1.25,.11),V(.425,.407,.355),headPaint,10500,.032,0,(p,n)=>{
+  furShape(head,headPivot,"Broad sculpted Holland lop face",V(0,1.27,.13),V(.455,.367,.35),headPaint,17000,.043,0,(p,n)=>{
+    // Wide lower face and two rounded muzzle lobes integrated in one continuous surface.
+    const low=Math.exp(-Math.pow((p.y-1.16)/.16,2));
+    p.x*=1+.16*low;
     if(n.z>0){
-      const cheek=Math.exp(-Math.pow((Math.abs(p.x)-.16)/.17,2)-Math.pow((p.y-1.13)/.13,2));
-      p.z+=.12*cheek*smooth(0,.55,n.z);
-      p.x*=1+.065*cheek;
+      const cheek=Math.exp(-Math.pow((Math.abs(p.x)-.17)/.16,2)-Math.pow((p.y-1.18)/.115,2));
+      const bridge=Math.exp(-Math.pow(p.x/.11,2)-Math.pow((p.y-1.28)/.12,2));
+      p.z+=(.185*cheek+.063*bridge)*smooth(0,.55,n.z);
     }
-  },p=>Math.abs(Math.abs(p.x)-.245)<.083&&Math.abs(p.y-1.35)<.10&&p.z>.31||Math.abs(p.x)<.07&&Math.abs(p.y-1.19)<.045&&p.z>.40);
+  },p=>Math.abs(Math.abs(p.x)-.275)<.075&&Math.abs(p.y-1.365)<.09&&p.z>.31||Math.abs(p.x)<.055&&Math.abs(p.y-1.235)<.04&&p.z>.45);
   for(const s of [-1,1]){
     const suffix=s<0?"L":"R";
-    const hip=V(s*.30,.37,-.05),fore=V(s*.19,.51,.26),earBase=V(s*.35,1.48,.05);
+    const hip=V(s*.30,.37,-.05),fore=V(s*.19,.53,.26),earBase=V(s*.36,1.52,.05);
     const hind=joint("Hind."+suffix,hip);
     const leg=joint("Fore."+suffix,fore,chest,chestPivot);
     const ear=joint("Ear."+suffix,earBase,head,headPivot);
-    furShape(hind,hip,"Rounded haunch "+suffix,V(s*.32,.34,-.045),V(.235,.32,.32),paintGrey,4200,.038);
-    furShape(hind,hip,"Tucked hind paw "+suffix,V(s*.35,.105,.08),V(.155,.095,.24),paintGrey,1200,.021);
+    furShape(hind,hip,"Rounded haunch "+suffix,V(s*.34,.34,-.035),V(.245,.33,.35),paintGrey,6900,.05);
+    furShape(hind,hip,"Tucked hind paw "+suffix,V(s*.34,.105,-.035),V(.165,.105,.20),paintGrey,2300,.037);
     // The front paws extend in front of the chest and are independent of the haunches.
-    furShape(leg,fore,"White foreleg "+suffix,V(s*.18,.30,.31),V(.107,.24,.13),forePaint,2500,.028);
-    furShape(leg,fore,"White front paw "+suffix,V(s*.18,.115,.42),V(.135,.108,.17),paintIvory,2300,.023,0,(p,n)=>{
-      if(n.z>.25){const toe=Math.cos((p.x-s*.18)*65);p.z+=.007*toe*smooth(.25,.7,n.z);}
+    // One uninterrupted foreleg surface: broader rounded foot, taper at wrist, shoulder blends into bib.
+    furShape(leg,fore,"Continuous white foreleg and toes "+suffix,V(s*.18,.286,.36),V(.126,.278,.145),forePaint,6300,.038,0,(p,n)=>{
+      const foot=1-smooth(.12,.27,p.y);
+      p.x=s*.18+(p.x-s*.18)*(1+.28*foot);
+      p.z+=.11*foot;
+      if(n.z>.2&&p.y<.19){
+        const toe=Math.cos((p.x-s*.18)*65);
+        p.z+=.009*toe*smooth(.2,.7,n.z)*(1-smooth(.12,.19,p.y));
+      }
     });
     // Lop ears bow outward, with a rounded tip and peach inner velvet.
-    furShape(ear,earBase,"Floppy ear "+suffix,V(s*.465,1.12,.085),V(.155,.405,.105),(p,n)=>{
-      const inner=smooth(.075,.16,p.z)*smooth(.25,.8,n.z)*smooth(.78,.90,p.y)*(1-smooth(1.43,1.51,p.y));
-      return grey.clone().lerp(peach,inner*.85);
-    },6200,.029,s*.30,(p,n)=>{p.z+=.10*(1-smooth(.76,1.46,p.y))+.035*Math.abs(n.x);});
+    furShape(ear,earBase,"Wide grey lop ear "+suffix,V(s*.495,1.12,.10),V(.168,.433,.125),(p,n)=>{
+      // Only the medial edge shows a slim peach lining, the broad exterior stays grey.
+      const medial=smooth(.17,.90,-s*n.x);
+      const inner=medial*smooth(.0,.75,n.z)*smooth(.73,.91,p.y)*(1-smooth(1.39,1.49,p.y));
+      return grey.clone().lerp(peach,inner*.92);
+    },10000,.043,s*.37,(p,n)=>{p.z+=.13*(1-smooth(.74,1.48,p.y))+.035*Math.abs(n.x);});
     // Dark brown iris, dark pupil and small catchlights; not oversized black beads.
-    const ex=s*.245,ey=1.35,ez=.389;
-    solid(head,headPivot,"Dark eye rim "+suffix,V(ex,ey,ez),V(.076,.090,.047),dark,0,s*.24);
-    solid(head,headPivot,"Warm iris "+suffix,V(ex+s*.007,ey,ez+.028),V(.061,.073,.033),iris,0,s*.24);
-    solid(head,headPivot,"Dark pupil "+suffix,V(ex+s*.006,ey+.002,ez+.052),V(.046,.058,.023),dark,0,s*.24);
-    solid(head,headPivot,"Eye catchlight "+suffix,V(ex-.014,ey+.028,ez+.072),V(.012,.014,.005),shine);
-    solid(head,headPivot,"Eye catchlight small "+suffix,V(ex+.020,ey-.023,ez+.070),V(.004,.005,.003),shine);
+    const ex=s*.275,ey=1.365,ez=.377;
+    solid(head,headPivot,"Dark eye rim "+suffix,V(ex,ey,ez),V(.064,.084,.039),dark,0,s*.24);
+    solid(head,headPivot,"Warm iris "+suffix,V(ex+s*.007,ey,ez+.019),V(.052,.070,.027),iris,0,s*.24);
+    solid(head,headPivot,"Dark pupil "+suffix,V(ex+s*.006,ey+.002,ez+.039),V(.040,.056,.018),dark,0,s*.24);
+    solid(head,headPivot,"Eye catchlight "+suffix,V(ex-.012,ey+.026,ez+.056),V(.009,.011,.004),shine);
+    solid(head,headPivot,"Eye catchlight small "+suffix,V(ex+.017,ey-.022,ez+.054),V(.003,.004,.002),shine);
   }
   furShape(root,zero,"Fluffy cream tail",V(.09,.27,-.39),V(.17,.16,.16),paintIvory,2700,.046);
-  solid(head,headPivot,"Soft pink nose",V(0,1.195,.535),V(.056,.030,.028),nose);
-  solid(head,headPivot,"Nose center",V(0,1.179,.540),V(.023,.025,.022),nose);
+  solid(head,headPivot,"Soft pink nose",V(0,1.245,.590),V(.053,.027,.023),nose);
+  solid(head,headPivot,"Nose center",V(0,1.230,.594),V(.020,.021,.020),nose);
   function line(name:string,points:Vector3[],radius:number,mat:MeshStandardMaterial){
     const tube=new TubeGeometry(new CatmullRomCurve3(points.map(p=>p.clone().sub(headPivot))),20,radius,5,false);
     const m=new Mesh(tube,mat);m.name=name;head.add(m);
   }
-  line("Philtrum",[V(0,1.172,.553),V(0,1.146,.554),V(0,1.121,.548)],.004,mouth);
+  line("Philtrum",[V(0,1.218,.607),V(0,1.190,.592),V(0,1.160,.572)],.003,mouth);
   for(const s of [-1,1]){
-    line("Natural mouth",[V(0,1.121,.548),V(s*.031,1.109,.548),V(s*.061,1.114,.540)],.003,mouth);
+    line("Natural mouth",[V(0,1.160,.572),V(s*.029,1.148,.572),V(s*.052,1.150,.566)],.0025,mouth);
     for(let i=0;i<4;i++){
-      line("Fine whisker",[V(s*.17,1.14+i*.024,.51),V(s*.32,1.13+i*.035,.57),V(s*.53,1.10+i*.052,.49)],.0011,whisker);
+      line("Fine whisker",[V(s*.21,1.15+i*.023,.577),V(s*.36,1.15+i*.035,.60),V(s*.59,1.12+i*.052,.50)],.0011,whisker);
     }
   }
   return root;
