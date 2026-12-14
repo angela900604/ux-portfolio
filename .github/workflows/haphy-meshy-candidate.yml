@@ -7,6 +7,7 @@ on:
     branches: [haphy-3d]
     paths:
       - haphy-3d/references/Haphy_reference_neutral.jpg
+      - .github/workflows/haphy-meshy-candidate.yml
 
 permissions:
   contents: write
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   generate:
-    if: github.actor == github.repository_owner
+    if: github.repository == 'angela900604/ux-portfolio' && github.ref == 'refs/heads/haphy-3d'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -44,9 +45,10 @@ jobs:
             if (e.code !== 'ENOENT') throw e;
           }
           const bytes = await fs.readFile(reference);
-          if (bytes.length < 4096 || bytes.length > 20 * 1024 * 1024 ||
-              bytes[0] !== 0xff || bytes[1] !== 0xd8)
-            throw new Error('Invalid JPEG reference. No request submitted.');
+          const mime = bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? 'image/png' :
+            bytes[0] === 0xff && bytes[1] === 0xd8 ? 'image/jpeg' : null;
+          if (bytes.length < 4096 || bytes.length > 20 * 1024 * 1024 || !mime)
+            throw new Error('Invalid PNG/JPEG reference. No request submitted.');
           const api = 'https://api.meshy.ai/openapi/v2';
           const headers = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
           async function request(route, options = {}) {
@@ -58,7 +60,7 @@ jobs:
           if (!Number.isFinite(balance.balance) || balance.balance < 35)
             throw new Error('Unable to confirm at least 35 available credits; no request submitted.');
           const input = {
-            image_url: 'data:image/jpeg;base64,' + bytes.toString('base64'),
+            image_url: 'data:' + mime + ';base64,' + bytes.toString('base64'),
             ai_model: 'meshy-7.5',
             geometry_resolution: '2k',
             should_texture: true,
