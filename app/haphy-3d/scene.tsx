@@ -38,7 +38,6 @@ import {
   BunnyMug,
   CandleLantern,
   CreamRug,
-  ShelfDisplay,
   CinematicForeground,
   fiberNormal,
   WickFlame,
@@ -194,6 +193,7 @@ function Fitted({
   onClick,
   emphasize = false,
   onHover,
+  onShelfReady,
   reduced = false,
 }: {
   url: string;
@@ -204,6 +204,7 @@ function Fitted({
   onClick?: (event: { stopPropagation: () => void }) => void;
   emphasize?: boolean;
   onHover?: (hot: boolean) => void;
+  onShelfReady?: (position:[number,number,number])=>void;
   reduced?: boolean;
 }) {
   const { scene } = useGLTF(url);
@@ -267,13 +268,46 @@ function Fitted({
       }
       setFairyLights(lights);
     }
+    if(onShelfReady){
+      // Raycast the fitted furniture, not a synthetic shelf. Pick a flat
+      // supporting patch and enough vertical clearance for the upright journal.
+      model.updateMatrixWorld(true);
+      const ray=new Raycaster();
+      const samples=(x:number,z:number)=>{
+        ray.set(new Vector3(x,2.2,z),new Vector3(0,-1,0));
+        return ray.intersectObject(model,true).map(h=>h.point.y);
+      };
+      let best:{x:number;y:number;z:number;score:number}|null=null;
+      for(const x of [-.26,-.10,.08,.24])for(const z of [.065,.12]){
+        const center=samples(x,z);
+        const sides=[samples(x-.075,z),samples(x+.075,z),samples(x,z-.028),samples(x,z+.028)];
+        for(const y of center){
+          if(y<.46||y>1.80)continue;
+          if(center.some(v=>v>y+.012&&v<y+.25))continue;
+          if(sides.some(list=>!list.some(v=>Math.abs(v-y)<.018)||list.some(v=>v>y+.02&&v<y+.25)))continue;
+          const score=Math.abs(y-.98)*1.8+Math.abs(x-.10)*.3+Math.abs(z-.10);
+          if(!best||score<best.score)best={x,y,z,score};
+        }
+      }
+      // If the shelves are full, use a real top-facing hit on the upper board.
+      if(!best){
+        const y=samples(0,.02)[0];
+        if(Number.isFinite(y))best={x:0,y,z:.02,score:10};
+      }
+      if(best){
+        const local=new Vector3(best.x,best.y+.003,best.z);
+        local.applyAxisAngle(new Vector3(0,1,0),rotation[1]);
+        local.add(new Vector3(...position));
+        onShelfReady([local.x,local.y,local.z]);
+      }
+    }
     parent?.add(model);
-  }, [model, scale, chair, textile, tree]);
+  }, [model, scale, chair, textile, tree, onShelfReady, position[0], position[1], position[2], rotation[1]]);
 
   const active = Boolean(onClick) && (hot || emphasize);
   useFrame((_,dt)=>{
     if(!onClick)return;
-    const amount=active?.15:.075;
+    const amount=active?.48:.27;
     model.traverse(obj=>{
       const mesh=obj as Mesh;
       if(!mesh.isMesh)return;
@@ -307,7 +341,7 @@ function Fitted({
     >
       <primitive object={model} />
       {tree && <FairyLights positions={fairyLights} reduced={reduced} />}
-      {onClick && <pointLight color="#fff0d7" intensity={active?.08:.03} distance={0.48} decay={2} position={[0,0.14,0.12]} />}
+      {onClick && <pointLight color="#fff0d7" intensity={active?.20:.10} distance={0.48} decay={2} position={[0,0.14,0.12]} />}
     </group>
   );
 }
@@ -489,6 +523,7 @@ export function ChristmasRoom({
   reduced,
   mobile,
   onFrame,
+  onJournalPosition,
   onBook,
   showLabels,
   emphasizeBook,
@@ -499,6 +534,7 @@ export function ChristmasRoom({
   reduced: boolean;
   mobile: boolean;
   onFrame: () => void;
+  onJournalPosition?: (position:[number,number,number])=>void;
   onBook: () => void;
   showLabels: boolean;
   emphasizeBook: boolean;
@@ -506,6 +542,8 @@ export function ChristmasRoom({
 }) {
   const has = (file: string) => ready.includes(file);
   const [frameHot, setFrameHot] = useState(false);
+  const [journalPosition,setJournalPosition]=useState<[number,number,number]|null>(null);
+  useLayoutEffect(()=>{if(journalPosition)onJournalPosition?.(journalPosition);},[journalPosition,onJournalPosition]);
   const [workHot,setWorkHot]=useState(false);
   const [giftHot,setGiftHot]=useState(false);
   const openShop=()=>window.open("https://www.etsy.com/shop/HaphyLiving","_blank","noopener,noreferrer");
@@ -559,7 +597,7 @@ export function ChristmasRoom({
         onPointerOver={event=>{if(!showLabels)return;event.stopPropagation();setGiftHot(true);document.body.style.cursor="pointer";}}
         onPointerOut={()=>{setGiftHot(false);document.body.style.cursor="auto";}}>
         <GiftCluster hot={giftHot&&showLabels} />
-        <pointLight position={[-0.65,.28,-.48]} color="#fff0d7" intensity={giftHot&&showLabels?.08:.03} distance={.65} decay={2}/>
+        <pointLight position={[-0.65,.28,-.48]} color="#fff0d7" intensity={giftHot&&showLabels?.20:.10} distance={.65} decay={2}/>
       </group>
       {has("round-wooden-coffee-table.glb") && (
         <>
@@ -583,15 +621,14 @@ export function ChristmasRoom({
         </mesh>
       </group>
       {has("vintage-wooden-bookshelf.glb") && (
-        <Fitted url="/haphy-3d/files/vintage-wooden-bookshelf.glb" {...PLACED.bookshelf} />
+        <Fitted url="/haphy-3d/files/vintage-wooden-bookshelf.glb" {...PLACED.bookshelf} onShelfReady={setJournalPosition} />
       )}
-      {has("vintage-wooden-bookshelf.glb") && <ShelfDisplay />}
-      {has("vintage-wooden-bookshelf.glb") && (
+      {has("vintage-wooden-bookshelf.glb") && journalPosition && (
         <group name="haphy-about-journal"
           onClick={event=>{if(!showLabels)return;event.stopPropagation();onFrame();}}
           onPointerOver={event=>{if(!showLabels)return;event.stopPropagation();setFrameHot(true);document.body.style.cursor="pointer";}}
           onPointerOut={()=>{setFrameHot(false);document.body.style.cursor="auto";}}>
-          <AboutScrapbook hot={frameHot&&showLabels} reduced={reduced} />
+          <AboutScrapbook position={journalPosition} hot={frameHot&&showLabels} reduced={reduced} />
         </group>
       )}
       {has("red-brick-fireplace.glb") && (
@@ -636,19 +673,28 @@ export function ChristmasRoom({
         />
       )}
       <ContactShadows position={[0, 0.008, 0.15]} opacity={0.43} scale={8} blur={3.0} far={3.2} color="#1c120e" />
-      {showLabels && frameHot && has("vintage-wooden-bookshelf.glb") && (
-        <Html position={[ABOUT_BOOK.position[0],ABOUT_BOOK.position[1]+.39,ABOUT_BOOK.position[2]+.04]} center zIndexRange={[20,0]} style={{pointerEvents:"none"}}>
-          <span className="haphy-object-tooltip" role="tooltip">About Me</span>
+      {showLabels && journalPosition && (
+        <Html position={[journalPosition[0],journalPosition[1]+.29,journalPosition[2]+.04]} center zIndexRange={[20,0]}>
+          <div className="haphy-hotspot-wrap" onPointerEnter={()=>setFrameHot(true)} onPointerLeave={()=>setFrameHot(false)}>
+            {frameHot&&<span className="haphy-object-tooltip" role="tooltip">About Me</span>}
+            <button className="haphy-hotspot" aria-label="Open About Me" onClick={onFrame}/>
+          </div>
         </Html>
       )}
-      {showLabels && workHot && (
-        <Html position={[0.99,.70,1.40]} center zIndexRange={[20,0]} style={{pointerEvents:"none"}}>
-          <span className="haphy-object-tooltip" role="tooltip">My Work</span>
+      {showLabels && has("vintage-blue-gold-hardcover-book.glb") && (
+        <Html position={[.99,.61,1.40]} center zIndexRange={[20,0]}>
+          <div className="haphy-hotspot-wrap" onPointerEnter={()=>setWorkHot(true)} onPointerLeave={()=>setWorkHot(false)}>
+            {workHot&&<span className="haphy-object-tooltip" role="tooltip">My Work</span>}
+            <button className="haphy-hotspot" aria-label="Open My Work in a new tab" onClick={onBook}/>
+          </div>
         </Html>
       )}
-      {showLabels && giftHot && (
-        <Html position={[-.77,.38,-.35]} center zIndexRange={[20,0]} style={{pointerEvents:"none"}}>
-          <span className="haphy-object-tooltip" role="tooltip">Haphy Living <span aria-hidden="true">↗</span></span>
+      {showLabels && (
+        <Html position={[-.77,.37,-.35]} center zIndexRange={[20,0]}>
+          <div className="haphy-hotspot-wrap" onPointerEnter={()=>setGiftHot(true)} onPointerLeave={()=>setGiftHot(false)}>
+            {giftHot&&<span className="haphy-object-tooltip" role="tooltip">Haphy Living ↗</span>}
+            <button className="haphy-hotspot" aria-label="Open Haphy Living shop in a new tab" onClick={openShop}/>
+          </div>
         </Html>
       )}
       <EffectComposer multisampling={mobile ? 0 : 4} enableNormalPass={false}>

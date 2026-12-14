@@ -56,7 +56,7 @@ function Photo({
 }: {
   src: string;
   alt: string;
-  caption: string;
+  caption?: string;
   contain?: boolean;
   compact?: boolean;
 }) {
@@ -65,7 +65,7 @@ function Photo({
       <div className="story-photo">
         <img src={src} alt={alt} className={contain ? "is-contain" : compact ? "is-compact" : undefined} />
       </div>
-      <figcaption className="story-caption">{caption}</figcaption>
+      {caption && <figcaption className="story-caption">{caption}</figcaption>}
     </figure>
   );
 }
@@ -77,7 +77,6 @@ function Page({ index }: { index: number }) {
         <Photo
           src={PROFILE_SRC}
           alt="Angela Yang — profile photo"
-          caption="Vancouver"
           contain
         />
         <div>
@@ -106,7 +105,6 @@ function Page({ index }: { index: number }) {
         <Photo
           src={RESEARCH_SRC}
           alt="Collage: Angela facilitating user research—in group sessions, one-on-one interviews, and conversations with participants across ages and contexts."
-          caption="User research"
           contain
         />
       </div>
@@ -275,7 +273,7 @@ export function AngelasStorybook({
       >
         <div className="story-spine" aria-hidden="true" />
         <style>{`
-          .story-book { --paper:#f3e6d0; --edge:clamp(40px,7vw,88px); }
+          .story-book { --paper:#f3e6d0; --edge:clamp(64px,8vw,100px); }
           .journal-content { position:relative; display:flex; min-width:0; min-height:0; flex:1; flex-direction:column; }
           .journal-pages { position:relative; flex:1; min-height:0; perspective:1700px; isolation:isolate; }
           .journal-sheet { position:absolute; inset:0; display:flex; flex-direction:column; min-height:0; padding:25px var(--edge); background:radial-gradient(ellipse at 92% 12%,#fff8e847,transparent 52%),linear-gradient(90deg,#9d74451c 0%,transparent 4%,transparent 96%,#d6bd902d),var(--paper); }
@@ -288,8 +286,13 @@ export function AngelasStorybook({
           .journal-page-edge.next { right:0; }
           .journal-page-edge.prev { left:0; }
           .journal-page-edge:disabled { visibility:hidden; }
+          .journal-edge-label { position:absolute; bottom:14px; left:3px;right:3px;text-align:center;font:500 12px/1.35 var(--font-sans),Arial,sans-serif;color:#75583e; padding:7px 3px;border-radius:5px;background:#e4d0ad9c;transition:background .2s; }
+          .journal-page-edge:hover .journal-edge-label,.journal-page-edge:focus-visible .journal-edge-label { background:#d9bc8d;color:#45301e; }
+          .journal-leaf .journal-sheet::after { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 30%,#8c68482b 82%,#fff8e4 99%);opacity:.25; }
+          .journal-page-edge.next { background:linear-gradient(270deg,#a8814f12,transparent 65%); }
+          .journal-page-edge.prev { background:linear-gradient(90deg,#a8814f12,transparent 65%); }
           .journal-page-edge:focus-visible { outline:2px solid #90653b; outline-offset:-5px; }
-          .journal-curl { position:absolute;top:0;right:0;width:10px;height:10px;transform-origin:top right;transition:width .24s ease,height .24s ease,filter .24s ease;filter:drop-shadow(-3px 4px 3px #6b472548); }
+          .journal-curl { position:absolute;top:0;right:0;width:34px;height:34px;transform-origin:top right;transition:width .36s ease,height .36s ease,filter .36s ease;filter:drop-shadow(-3px 4px 3px #6b472548); }
           .journal-curl::before { content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 100%,0 100%);transform:rotate(180deg);background:linear-gradient(140deg,#c0a27b 0%,#e9d3b0 42%,#fff6df 70%,#e4cba5 100%); }
           .journal-page-edge.prev .journal-curl { left:0;right:auto;transform:scaleX(-1);transform-origin:center; }
           .journal-page-edge:hover .journal-curl,.journal-page-edge:focus-visible .journal-curl { width:min(94px,100%);height:94px;filter:drop-shadow(-5px 6px 4px #6b472570); }
@@ -302,7 +305,7 @@ export function AngelasStorybook({
           .journal-content .story-photo { border:0;box-shadow:none;border-radius:0;background:transparent; }
           .journal-content .story-photo img.is-contain { background:transparent; }
           .journal-content .story-photo-wrap::before { width:26%;height:13px;top:3px;left:37%; }
-          @media(max-width:640px){.story-book{--edge:39px;}.journal-sheet{padding:15px var(--edge);}.journal-footer{padding:10px 16px;}.journal-page-edge:hover .journal-curl{height:60px;}.journal-content .story-title{font-size:1.6rem;}.journal-scroll>div{justify-content:flex-start;}}
+          @media(max-width:640px){.story-book{--edge:52px;}.journal-sheet{padding:15px var(--edge);}.journal-footer{padding:10px 16px;}.journal-page-edge:hover .journal-curl{height:60px;}.journal-content .story-title{font-size:1.6rem;}.journal-edge-label{font-size:10px;}.journal-scroll>div{justify-content:flex-start;}}
           @media(prefers-reduced-motion:reduce){.journal-curl{transition:none;}}
         `}</style>
         <div className="journal-content">
@@ -312,16 +315,16 @@ export function AngelasStorybook({
             </div>
             {flip && (
               <motion.div key={flip.from+":"+flip.to} className="journal-leaf" aria-hidden="true" inert
-                initial={{rotateY:flip.direction>0?0:-180}}
-                animate={{rotateY:flip.direction>0?-180:0}}
-                transition={{duration:.78,ease:[.42,.08,.22,1]}}
+                initial={{rotateY:flip.direction>0?0:-180,skewY:0}}
+                animate={{rotateY:flip.direction>0?[0,-24,-92,-155,-180]:[-180,-155,-92,-24,0],skewY:[0,1.4,2.1,.8,0]}}
+                transition={{duration:1.5,ease:[.42,.04,.24,1]}}
                 onAnimationComplete={finishTurn}>
                 <div className="journal-sheet"><div className="journal-scroll"><div><Page index={flip.direction>0?flip.from:flip.to}/></div></div></div>
                 <div className="journal-leaf-back"/>
               </motion.div>
             )}
-            <button type="button" className="journal-page-edge prev" aria-label="Previous page" disabled={index===0||!!flip} onClick={()=>turn(-1)}><span className="journal-curl" aria-hidden="true"/></button>
-            <button type="button" className="journal-page-edge next" aria-label="Next page" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}><span className="journal-curl" aria-hidden="true"/></button>
+            <button type="button" className="journal-page-edge prev" aria-label="Previous page" disabled={index===0||!!flip} onClick={()=>turn(-1)}><span className="journal-curl" aria-hidden="true"/><span className="journal-edge-label">Previous page</span></button>
+            <button type="button" className="journal-page-edge next" aria-label="Next page" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}><span className="journal-curl" aria-hidden="true"/><span className="journal-edge-label">Next page</span></button>
           </div>
           <footer className="journal-footer">
             <span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span>

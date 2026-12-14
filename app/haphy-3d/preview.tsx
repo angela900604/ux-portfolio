@@ -23,33 +23,6 @@ const FRAME_SHOT: CameraShot = {
 type Panel = "about" | "info" | null;
 type Phase = "idle" | "zoom";
 
-function startCrackle() {
-  const ctx = new AudioContext();
-  const seconds = 2;
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i += 1) {
-    const noise = Math.random() * 2 - 1;
-    data[i] = Math.random() > 0.985 ? noise : noise * 0.03;
-  }
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  source.loop = true;
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = 900;
-  const gain = ctx.createGain();
-  gain.gain.value = 0.08;
-  source.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-  source.start();
-  return () => {
-    source.stop();
-    void ctx.close();
-  };
-}
-
 export default function Preview() {
   const [ready, setReady] = useState<string[]>([]);
   const [panel, setPanel] = useState<Panel>(null);
@@ -58,7 +31,7 @@ export default function Preview() {
   const [soundOn, setSoundOn] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const stopAudio = useRef<(() => void) | null>(null);
+  const journalPosition = useRef<[number,number,number]>(ABOUT_BOOK.position);
   const workTimers = useRef<number[]>([]);
   const [veil, setVeil] = useState(0);
   const [bookGlow, setBookGlow] = useState(false);
@@ -126,7 +99,6 @@ export default function Preview() {
 
   useEffect(
     () => () => {
-      stopAudio.current?.();
       for (const timer of workTimers.current) window.clearTimeout(timer);
     },
     [],
@@ -166,19 +138,24 @@ export default function Preview() {
     setPhase("idle");
   }
 
+  function journalShot():CameraShot {
+    const [x,y,z]=journalPosition.current;
+    return {...FRAME_SHOT,position:[x+.78,y+.32,z+1.12],target:[x,y+.12,z]};
+  }
   function openNow() {
     setPhase("idle");
-    setShot(FRAME_SHOT);
+    setShot(journalShot());
     setPanel("about");
   }
 
   function beginAbout() {
     if (busy || panel === "about") return;
+    setSoundOn(false); // Do not play the YouTube player behind the reading overlay.
     if (reduced) { openNow(); return; }
     clearWorkTimers();
     setPanel(null);
     setPhase("zoom");
-    setShot(FRAME_SHOT);
+    setShot(journalShot());
     workTimers.current.push(window.setTimeout(() => {
       setPanel("about");
       setPhase("idle");
@@ -191,16 +168,7 @@ export default function Preview() {
     window.open(PORTFOLIO_URL,"_blank","noopener,noreferrer");
   }
 
-  function toggleSound() {
-    if (soundOn) {
-      stopAudio.current?.();
-      stopAudio.current = null;
-      setSoundOn(false);
-      return;
-    }
-    stopAudio.current = startCrackle();
-    setSoundOn(true);
-  }
+  function toggleSound() { setSoundOn(on=>!on); }
 
   return (
     <div className="relative h-dvh w-screen">
@@ -217,6 +185,7 @@ export default function Preview() {
           transition:transform 160ms ease,box-shadow 160ms ease,background 160ms ease;
           cursor:pointer;
         }
+        .haphy-hotspot {width:26px;height:26px;border:0;border-radius:50%;background:#fff3d9a6;box-shadow:0 0 14px 4px #fff0d466;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .2s,background .2s; } .haphy-hotspot::after{content:"";width:7px;height:7px;border-radius:50%;background:#fffaf0;box-shadow:0 0 7px #fff;} .haphy-hotspot:hover,.haphy-hotspot:focus-visible{transform:scale(1.15);background:#fff4df;outline:1px solid #fff8e9;outline-offset:3px;} .haphy-hotspot-wrap{position:relative;display:grid;justify-items:center;gap:6px;}.haphy-hotspot-wrap .haphy-object-tooltip{position:absolute;bottom:34px;}
         .haphy-object-tooltip { pointer-events:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; background:#f8ecd8; color:#503a2d; border:1px solid #b49a7d; border-radius:8px; padding:6px 12px; font:500 17px/1.25 var(--font-serif-display),Georgia,serif; box-shadow:0 3px 14px #25150c26; }
         .haphy-label svg { flex-shrink:0; width:18px; height:18px; }
         .haphy-label:hover,.haphy-label.is-hot {
@@ -367,6 +336,7 @@ export default function Preview() {
           reduced={reduced}
           mobile={mobile}
           onFrame={beginAbout}
+          onJournalPosition={position=>{journalPosition.current=position;}}
           onBook={beginWork}
           showLabels={!busy && !panel && veil === 0 && !portfolioPrompt}
           allowHaphyMove={!busy && !panel && veil === 0 && !portfolioPrompt}
@@ -380,7 +350,7 @@ export default function Preview() {
           type="button"
           className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
           aria-pressed={soundOn}
-          aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
+          aria-label={soundOn ? "Close room music" : "Play room music"}
           onClick={toggleSound}
         >
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>{soundOn ? <><path d="M16 8a6 6 0 0 1 0 8"/><path d="M19 5a10 10 0 0 1 0 14"/></> : <path d="m16 9 5 6m0-6-5 6"/>}</svg>
@@ -397,6 +367,13 @@ export default function Preview() {
         )}
       </div>
 
+      {soundOn && panel !== "about" && (
+        <section aria-label="Room music" className="absolute right-4 top-16 z-20 w-[min(360px,calc(100vw-2rem))] rounded-xl bg-[#211710]/95 p-3 text-[#f7e7d0] shadow-xl">
+          <div className="mb-2 flex items-center justify-between text-xs"><span>Room music</span><button type="button" onClick={()=>setSoundOn(false)} aria-label="Close music player">Close</button></div>
+          <iframe title="Room music — YouTube" src="https://www.youtube-nocookie.com/embed/VT4uXq-NMxQ?autoplay=1&loop=1&playlist=VT4uXq-NMxQ&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{width:"100%",height:200,border:0,display:"block"}}/>
+          <a href="https://youtu.be/VT4uXq-NMxQ" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs underline">Open on YouTube</a>
+        </section>
+      )}
       {panel !== "about" && (
       <div className="absolute bottom-4 left-4 flex items-center gap-3">
         <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
@@ -443,7 +420,7 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents under the tree open the Haphy Living Etsy shop in a new tab. The blue book opens the portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Page-turn sound plays only after you turn sound on.
+            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents under the tree open the Haphy Living Etsy shop in a new tab. The blue book opens the portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the music control to open the YouTube player.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
             Open the portfolio
