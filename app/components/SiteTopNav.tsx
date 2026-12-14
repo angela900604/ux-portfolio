@@ -53,8 +53,8 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
 
   const navLinkClass = (href: string) => {
     const active =
-      href === "/"
-        ? pathname === "/"
+      href === "/portfolio"
+        ? pathname === "/portfolio"
         : pathname === href || pathname.startsWith(`${href}/`);
     if (isPaper) {
       return `${NAV_LINK_BASE} ${
@@ -87,7 +87,7 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
         className={`relative flex h-full w-full items-center ${SITE_GUTTER_CLASS} lg:hidden`}
       >
         <div className="relative z-[1] flex min-w-0 flex-1 justify-start">
-          <Link href="/" className={brandClass}>
+          <Link href="/portfolio" className={brandClass}>
             Angela Yang
           </Link>
         </div>
@@ -97,7 +97,7 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
         <nav
           className={`relative z-[1] flex flex-1 shrink-0 items-center justify-end ${NAV_LINKS_CLASS}`}
         >
-          <Link href="/" className={navLinkClass("/")}>
+          <Link href="/portfolio" className={navLinkClass("/portfolio")}>
             Home
           </Link>
           <Link href="/about" className={navLinkClass("/about")}>
@@ -111,7 +111,7 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
         <div
           className={`flex shrink-0 items-center border-r ${railBorderClass} ${SITE_GUTTER_CLASS} ${PORTFOLIO_LEFT_RAIL_WIDTH_CLASS}`}
         >
-          <Link href="/" className={brandClass}>
+          <Link href="/portfolio" className={brandClass}>
             Angela Yang
           </Link>
         </div>
@@ -125,7 +125,7 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
             <nav
               className={`relative z-[1] flex flex-1 shrink-0 items-center justify-end ${NAV_LINKS_CLASS}`}
             >
-              <Link href="/" className={navLinkClass("/")}>
+              <Link href="/portfolio" className={navLinkClass("/portfolio")}>
                 Home
               </Link>
               <Link href="/about" className={navLinkClass("/about")}>

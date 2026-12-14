@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Haphy 3D preview",
-  description: "Local preview of the Haphy Christmas room. This route is not the production homepage.",
+  title: "Haphy’s Christmas Room | Angela Yang",
+  description: "Explore Angela Yang’s interactive Christmas room and selected portfolio work.",
 };
 
 export default function Haphy3dLayout({ children }: { children: React.ReactNode }) {

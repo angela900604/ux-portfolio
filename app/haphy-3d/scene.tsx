@@ -645,7 +645,7 @@ export function ChristmasRoom({
             </button>
           </Html>
           <Html position={[0.93, 0.67, 1.40]} center zIndexRange={[20, 0]}>
-            <button type="button" className="haphy-label" onClick={onBook} aria-label="My Work, opens the portfolio in a new tab">
+            <button type="button" className="haphy-label" onClick={onBook} aria-label="My Work, opens the portfolio">
               <svg aria-hidden="true" width="20" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.5"><path d="M3 5h7l3 3h8v12H3z"/><path d="M3 20l3-10h16l-3 10z" fill="#f4d8a4"/></svg> My Work
             </button>
           </Html>

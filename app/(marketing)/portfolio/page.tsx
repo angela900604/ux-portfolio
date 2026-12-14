@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeSelectedWorkSection } from "./HomeSelectedWorkSection";
+import { HomeSelectedWorkSection } from "../HomeSelectedWorkSection";
 
 export const metadata: Metadata = {
   title: "Angela Yang",

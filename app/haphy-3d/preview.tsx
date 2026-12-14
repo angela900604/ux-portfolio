@@ -7,8 +7,7 @@ import { ABOUT_BOOK, ABOUT_SPOT, HAPHY_HOME, WORK_SPOT, insideRug } from "./layo
 import { CameraShot, ChristmasRoom } from "./scene";
 import { AngelasStorybook } from "./storybook";
 
-const PORTFOLIO_URL = "https://www.ycnangelayang.com/";
-const PORTFOLIO_TAB = "ycnangela-portfolio";
+const PORTFOLIO_URL = "/portfolio";
 
 function wideShot(mobile: boolean): CameraShot {
   return mobile
@@ -67,7 +66,6 @@ export default function Preview() {
   const [reduced, setReduced] = useState(false);
   const stopAudio = useRef<(() => void) | null>(null);
   const intent = useRef<"about" | "work" | "walk" | null>(null);
-  const workTab = useRef<Window | null>(null);
   const workTimers = useRef<number[]>([]);
   const [veil, setVeil] = useState(0);
   const [bookGlow, setBookGlow] = useState(false);
@@ -181,24 +179,20 @@ export default function Preview() {
     setPhase("idle");
   }
 
-  function openPortfolioTab() {
-    const existing = workTab.current;
-    if (existing && !existing.closed) {
-      existing.focus();
+  function openPortfolio() {
+    try {
+      window.location.assign(PORTFOLIO_URL);
       return true;
+    } catch {
+      return false;
     }
-    const tab = window.open(PORTFOLIO_URL, PORTFOLIO_TAB);
-    if (!tab) return false;
-    workTab.current = tab;
-    return true;
   }
 
   function closeAndOpen() {
     setVeil(1);
     setBookGlow(true);
     const fade = window.setTimeout(() => {
-      if (openPortfolioTab()) restoreRoom();
-      else setPortfolioPrompt(true);
+      if (!openPortfolio()) setPortfolioPrompt(true);
     }, 780);
     workTimers.current.push(fade);
   }
@@ -228,7 +222,7 @@ export default function Preview() {
     setPortfolioPrompt(false);
     setPanel(null);
     if (reduced || !ready.includes("haphy-rigged.glb")) {
-      if (!openPortfolioTab()) setPortfolioPrompt(true);
+      if (!openPortfolio()) setPortfolioPrompt(true);
       return;
     }
     clearWorkTimers();
@@ -498,7 +492,7 @@ export default function Preview() {
         <button type="button" className="rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
           About
         </button>
-        <a className="rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL} target={PORTFOLIO_TAB} rel="noreferrer">
+        <a className="rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL}>
           Skip to portfolio
         </a>
       </div>
@@ -518,12 +512,10 @@ export default function Preview() {
       {portfolioPrompt && (
         <div className="absolute inset-0 grid place-items-center px-6 text-center">
           <div className="max-w-sm space-y-4">
-            <p className="text-sm text-[#f6efe4]">The portfolio is ready. Open it in a new tab, then come back to the room.</p>
+            <p className="text-sm text-[#f6efe4]">Your portfolio is ready. Continue to the selected work.</p>
             <a
               className="haphy-label"
               href={PORTFOLIO_URL}
-              target={PORTFOLIO_TAB}
-              rel="noreferrer"
               onClick={() => window.setTimeout(restoreRoom, 400)}
             >
               Open portfolio
@@ -540,10 +532,10 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The glowing portrait on the bookshelf opens Angela&apos;s Storybook. The blue book walks Haphy to the table, closes to black, then opens ycnangelayang.com in a new tab. Page-turn sound plays only after you turn sound on.
+            The glowing portrait on the bookshelf opens Angela&apos;s Storybook. The blue book walks Haphy to the table, closes to black, then opens the portfolio. Page-turn sound plays only after you turn sound on.
           </p>
-          <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target={PORTFOLIO_TAB} rel="noreferrer">
-            Open the portfolio in a new tab
+          <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL}>
+            Open the portfolio
           </a>
         </div>
       )}
