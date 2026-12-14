@@ -5,7 +5,6 @@ import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Box3, Bone, Group, Mesh, Quaternion, Vector3 } from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
-import { fiberNormal } from "./decor";
 import { HAPHY_HOME, HAPHY_SCALE, HAPHY_YAW, clampToRug, insideRug, pushOutOfObstacles } from "./layout-marks";
 
 const AXIS_X = new Vector3(1, 0, 0);
@@ -34,8 +33,9 @@ export function HaphyActor({
   const pos = useRef({ ...HAPHY_HOME, yaw: HAPHY_YAW });
   const hop = useRef(0);
   const stride = useRef<{ from: Spot; to: Spot } | null>(null);
-  const frontPaws = useRef<Group>(null);
-  const pawNormal = useMemo(() => fiberNormal(), []);
+  const pawRest = useRef<Record<string, Vector3>>({});
+  const pawAxes = useRef<Record<string, Quaternion>>({});
+  const pawOffset = useRef(new Vector3());
   const time = useRef(0);
   const arrived = useRef<Spot | null>(null);
   const bendQ = useRef(new Quaternion());
@@ -68,6 +68,20 @@ export function HaphyActor({
     model.position.x -= (fitted.min.x + fitted.max.x) / 2;
     model.position.z -= (fitted.min.z + fitted.max.z) / 2;
     model.position.y -= fitted.min.y;
+    model.updateMatrixWorld(true);
+    // The GLB already has textured forepaws: joints 004/003 and 006/005.
+    // Their bind-pose front direction is approximately (0.24, 0, 0.97).
+    // Capture local joint translations and model-space axes before animation.
+    const positions: Record<string, Vector3> = {};
+    const axes: Record<string, Quaternion> = {};
+    for (const name of ["Bone_004","Bone_003","Bone_006","Bone_005"]) {
+      const bone = found[name];
+      if (!bone?.parent) continue;
+      positions[name] = bone.position.clone();
+      axes[name] = bone.parent.getWorldQuaternion(new Quaternion()).invert();
+    }
+    pawRest.current = positions;
+    pawAxes.current = axes;
     parent?.add(model);
     if (typeof window !== "undefined") {
       (window as Window & { __haphy?: { measured: number; scale: number } }).__haphy = {
@@ -166,15 +180,11 @@ export function HaphyActor({
     const breath=reduced||moving?0:Math.sin(now*1.45)*0.009;
     const idleLook=reduced||moving?0:Math.sin(now*0.43)*0.045;
 
-    actorGroup.position.set(pos.current.x, 0.040+lift*0.047,pos.current.z);
+    actorGroup.position.set(pos.current.x, 0.047+lift*0.047,pos.current.z);
     actorGroup.rotation.y=pos.current.yaw;
     bodyGroup.position.y=0;
     bodyGroup.rotation.x=crouch*0.035-reach*0.055+land*0.035;
     bodyGroup.scale.set(1+crouch*0.012,1+breath-crouch*0.016+lift*0.012,1+reach*0.017);
-    if(frontPaws.current){
-      frontPaws.current.position.set(0,reach*0.018,reach*0.025);
-      frontPaws.current.rotation.x=-reach*0.12+land*0.06;
-    }
 
     const pose = (name: string, rotX: number, rotY: number, rotZ: number) => {
       const bone = bones.current[name];
@@ -200,10 +210,24 @@ export function HaphyActor({
     pose("Bone_002", breath+crouch*0.07-lift*0.035,0,0);
     pose("Bone_008", crouch*0.065-lift*0.035,0,0);
     pose("Bone_007", crouch*0.045,0,0);
-    pose("Bone_004", 0.04-reach*0.12+land*0.045,0,0);
-    pose("Bone_006", 0.04-reach*0.12+land*0.045,0,0);
-    pose("Bone_003", 0.025+reach*0.055,0,0);
-    pose("Bone_005", 0.025+reach*0.055,0,0);
+    // Use the real skinned limbs, not detached geometry. In raw GLB units,
+    // shift the upper forelegs forward and slightly inward, then extend the
+    // distal paw joints to produce two distinct, grounded silhouettes.
+    // Converting from the model's axes to each parent's rest axes preserves
+    // the rig's original asymmetrical joint orientations and skin weights.
+    const foreleg = (name:string, x:number, y:number, z:number) => {
+      const bone=bones.current[name], base=pawRest.current[name], axes=pawAxes.current[name];
+      if(!bone||!base||!axes) return;
+      pose(name,0,0,0);
+      pawOffset.current.set(x,y,z).applyQuaternion(axes);
+      bone.position.copy(base).add(pawOffset.current);
+    };
+    // Both paws remain on the rug at rest. Lift/reach is synchronized with
+    // the existing stride rather than swinging an unbound overlay.
+    foreleg("Bone_004", -0.045+reach*0.018, reach*0.025, 0.245+reach*0.075);
+    foreleg("Bone_006",  0.135+reach*0.018, reach*0.025, 0.195+reach*0.075);
+    foreleg("Bone_003", -0.010, 0, 0.125+reach*0.035);
+    foreleg("Bone_005",  0.045, 0, 0.140+reach*0.035);
     pose("Bone_001", -0.035+breath-crouch*0.06+lift*0.025,idleLook,0);
     pose("Bone_010",0,0,ear+lift*0.045);
     pose("Bone_012",0,0,-ear-lift*0.045);
@@ -215,15 +239,7 @@ export function HaphyActor({
     <group ref={actor}>
       <group ref={body}>
         <primitive object={model} />
-        {/* Small fur-matched toe silhouettes extend the existing front legs, not a new character rig. */}
-        <group ref={frontPaws}>
-          {[-1,1].map(side=>(
-            <mesh key={side} position={[side*0.052,0.034,0.172]} rotation={[-0.10,side*0.06,side*0.04]} scale={[0.035,0.034,0.061]} castShadow receiveShadow>
-              <sphereGeometry args={[1,24,16]} />
-              <meshStandardMaterial color="#d9d0c3" roughness={0.98} normalMap={pawNormal??undefined} normalScale={[0.25,0.25]} />
-            </mesh>
-          ))}
-        </group>
+
       </group>
     </group>
   );
