@@ -40,7 +40,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       float grey=(1.-smoothstep(.36,.76,lum))*(1.-warm*.72);
       vec3 lifted=mix(raw,sqrt(max(raw,vec3(0.))),.19);
       lifted*=mix(vec3(1.0,.985,.97),vec3(.91,1.025,1.19),grey);
-      diffuseColor.rgb=mix(lifted,raw,eye*.98);\n      vec3 rumpGrey=vec3(.205,.208,.238)*(.78+.42*lum);\n      diffuseColor.rgb=mix(diffuseColor.rgb,rumpGrey,vHaphyRump*.92);
+      diffuseColor.rgb=mix(lifted,raw,eye*.98);\n      vec3 rumpGrey=vec3(.245,.224,.240)*(.88+.25*lum);\n      diffuseColor.rgb=mix(diffuseColor.rgb,rumpGrey,vHaphyRump);
     `);
     shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
       roughnessFactor=mix(max(roughnessFactor,.68),.19,eye);
@@ -49,7 +49,7 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
       totalEmissiveRadiance+=diffuseColor.rgb*(.12*(1.-eye));
     `);
   };
-  material.customProgramCacheKey=()=>"haphy-rump-v6";
+  material.customProgramCacheKey=()=>"haphy-rump-v7";
 }
 
 // Reuse the authored front-paw surface and UVs for the two hind paws.
@@ -150,9 +150,9 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       const rump=new Float32Array(p.count);
       for(let i=0;i<p.count;i++){
         const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-        const tail=(1-smooth(-.17,-.09,z))*(1-smooth(.145,.205,y));
-        const contour=-.095-.115*Math.sqrt(Math.max(0,1-Math.pow(x/.28,2)))*smooth(.015,.16,y);
-        p.setXYZ(i,x*(1-.06*tail),y+.006*tail,z+Math.max(0,contour-z)*tail);
+        const tail=(1-smooth(-.065,.055,z))*(1-smooth(.155,.235,y));
+        const contour=-.080-.128*Math.sqrt(Math.max(0,1-Math.pow(x/.265,2)))*smooth(.01,.175,y);
+        p.setXYZ(i,x*(1-.16*tail),y+.011*tail,z+Math.max(0,contour-z)*tail);
         rump[i]=tail;
       }
       geometry.setAttribute("haphyRump",new BufferAttribute(rump,1));
@@ -200,7 +200,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
         const s=k===0?-1:1;
         const mat=materials[0].clone();
         if(mat instanceof MeshStandardMaterial){
-          mat.color.set("#f0eee9");mat.normalScale.set(.24,.24);mat.roughness=.92;mat.metalness=0;
+          mat.color.set("#f7f6f4");mat.emissive.set("#b4b4c0");mat.emissiveIntensity=.09;mat.normalScale.set(.24,.24);mat.roughness=.92;mat.metalness=0;
         }
         const foot=new Mesh(g,mat);foot.castShadow=true;foot.receiveShadow=false;
         const ankle=new Group();ankle.position.set(s*.236,.001,.005);ankle.rotation.y=s*.19;
@@ -217,7 +217,7 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       }
       tuftGeometry.computeVertexNormals();
       const tm=materials[0].clone();
-      if(tm instanceof MeshStandardMaterial){tm.color.set("#fff7ec");tm.normalScale.set(.27,.27);tm.roughness=.91;tm.metalness=0;}
+      if(tm instanceof MeshStandardMaterial){tm.color.set("#f9f9ff");tm.emissive.set("#eae5e0");tm.emissiveIntensity=.10;tm.normalScale.set(.27,.27);tm.roughness=.91;tm.metalness=0;}
       const tuft=new Mesh(tuftGeometry,tm);tuft.castShadow=true;tuft.receiveShadow=false;
       const tail=new Group();tail.position.set(0,.118,-.213);tail.add(tuft);result.add(tail);tails.push(tail);
     });
