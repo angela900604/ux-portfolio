@@ -638,7 +638,7 @@ export function ChristmasRoom({
       {has("wooden-window-and-curtains.glb") && <Snow count={reduced ? 42 : mobile ? 70 : 120} reduced={reduced} />}
       {has("haphy-rigged.glb") && (
         <HaphyActor
-          url="/haphy-3d/files/haphy-rigged.glb"
+          url="/haphy-3d/files/haphy-rigged.glb?v=blender-8a9edf3"
           target={haphyTarget}
           reduced={reduced}
           onArrive={onHaphyArrive}
