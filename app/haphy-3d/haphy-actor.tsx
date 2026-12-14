@@ -3,7 +3,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { Box3, BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { HAPHY_HOME, HAPHY_YAW, RUG, OBSTACLES } from "./layout-marks";
 
 const H=.59;
@@ -50,6 +50,39 @@ function polishMaterial(material:MeshStandardMaterial,halfW:number,halfD:number)
     `);
   };
   material.customProgramCacheKey=()=>"haphy-seam-safe-v5";
+}
+
+// Reuse the authored front-paw surface and UVs for the two hind paws.
+// The open upper edge is buried inside the haunch; no visible cap or seam.
+function hindPaw(source:BufferGeometry,side:number){
+  const p=source.getAttribute("position"),n=source.getAttribute("normal"),uv=source.getAttribute("uv"),idx=source.getIndex();
+  if(!idx||!n||!uv)return null;
+  const ids:number[]=[],positions:number[]=[],normals:number[]=[],uvs:number[]=[];
+  const remap=new Map<number,number>();
+  const eligible=(i:number)=>p.getY(i)<.113&&p.getZ(i)>.122&&side*p.getX(i)>.026&&side*p.getX(i)<.19;
+  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(let i=0;i<p.count;i++)if(eligible(i)){minX=Math.min(minX,p.getX(i));maxX=Math.max(maxX,p.getX(i));minZ=Math.min(minZ,p.getZ(i));maxZ=Math.max(maxZ,p.getZ(i));minY=Math.min(minY,p.getY(i));maxY=Math.max(maxY,p.getY(i));}
+  if(!Number.isFinite(minX)||maxZ-minZ<.015)return null;
+  const cx=(minX+maxX)*.5,cz=(minZ+maxZ)*.5;
+  const sx=.106/Math.max(.035,maxX-minX),sy=.087/Math.max(.035,maxY-minY),sz=.172/Math.max(.05,maxZ-minZ);
+  const add=(i:number)=>{
+    const old=remap.get(i);if(old!==undefined)return old;
+    const id=positions.length/3;remap.set(i,id);
+    positions.push((p.getX(i)-cx)*sx,(p.getY(i)-minY)*sy,(p.getZ(i)-cz)*sz);
+    const nn=new Vector3(n.getX(i)/sx,n.getY(i)/sy,n.getZ(i)/sz).normalize();
+    normals.push(nn.x,nn.y,nn.z);uvs.push(uv.getX(i),uv.getY(i));return id;
+  };
+  for(let i=0;i<idx.count;i+=3){
+    const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);
+    if(eligible(a)&&eligible(b)&&eligible(c))ids.push(add(a),add(b),add(c));
+  }
+  if(ids.length<30)return null;
+  const g=new BufferGeometry();
+  g.setAttribute("position",new BufferAttribute(new Float32Array(positions),3));
+  g.setAttribute("normal",new BufferAttribute(new Float32Array(normals),3));
+  g.setAttribute("uv",new BufferAttribute(new Float32Array(uvs),2));
+  g.setIndex(ids);g.computeBoundingSphere();
+  return g;
 }
 
 type Spot={x:number;z:number};
@@ -104,13 +137,22 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
     const scale=H/size.y,halfW=Math.max(size.x*scale/2,.01),halfD=Math.max(size.z*scale/2,.01);
     const normalize=new Matrix4().makeTranslation(-center.x,-bounds.min.y,-center.z);
     normalize.premultiply(new Matrix4().makeScale(scale,scale,scale));
-    const result=new Group(),meshes:Mesh[]=[];
+    const result=new Group(),meshes:Mesh[]=[],hindFeet:Group[]=[];
     source.traverse(obj=>{
       if(!(obj as Mesh).isMesh)return;
       const original=obj as Mesh,geometry=original.geometry.clone();
       geometry.applyMatrix4(new Matrix4().multiplyMatrices(normalize,original.matrixWorld));
       const p=geometry.getAttribute("position");
-      // Keep all coincident UV seam vertices at their authored positions.
+      // Extract the original paw geometry before changing the rear silhouette.
+      const paws=[hindPaw(geometry,-1),hindPaw(geometry,1)];
+      // Compact the long white tail into a short round tuft. The continuous
+      // spatial mask preserves coincident UV vertices and the body connection.
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+        const tail=(1-smooth(-.235,-.170,z))*(1-smooth(.135,.19,y));
+        p.setXYZ(i,x*(1-.64*tail),y+.040*tail,z+.036*tail);
+      }
+      p.needsUpdate=true;
       const offsets=Array.from({length:9},()=>new Float32Array(p.count*3));
       const [breath,leftEar,rightEar,lookUp,lookSide,sniff,crouchPose,reachPose,tuckPose]=offsets;
       for(let i=0;i<p.count;i++){
@@ -149,8 +191,19 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
       const mesh=new Mesh(geometry,Array.isArray(original.material)?materials:materials[0]);
       mesh.name=original.name;mesh.castShadow=true;mesh.receiveShadow=false;
       mesh.updateMorphTargets();result.add(mesh);meshes.push(mesh);
+      for(let k=0;k<2;k++){
+        const g=paws[k];if(!g)continue;
+        const s=k===0?-1:1;
+        const mat=materials[0].clone();
+        if(mat instanceof MeshStandardMaterial){
+          mat.color.set("#c4c5ce");mat.normalScale.set(.24,.24);mat.roughness=.92;mat.metalness=0;
+        }
+        const foot=new Mesh(g,mat);foot.castShadow=true;foot.receiveShadow=false;
+        const ankle=new Group();ankle.position.set(s*.206,.001,-.025);ankle.rotation.y=s*.19;
+        ankle.add(foot);result.add(ankle);hindFeet.push(ankle);
+      }
     });
-    return {model:result,meshes};
+    return {model:result,meshes,hindFeet};
   },[scene]);
   useFrame((_,dt)=>{
     elapsed.current+=Math.min(dt,.10);
@@ -200,6 +253,14 @@ export function HaphyActor({url,reduced,target}:{url:string;reduced:boolean;targ
     }
     if(actor.current){actor.current.position.set(pos.current.x,BASE_Y+lift,pos.current.z);actor.current.rotation.y=yaw.current;}
     if(body.current)body.current.rotation.x=pitch;
+    // Rear ankles extend behind at takeoff, tuck forward in flight, and
+    // return to the floor at landing. The white toes never disappear in the body.
+    for(let i=0;i<prepared.hindFeet.length;i++){
+      const ankle=prepared.hindFeet[i],s=i===0?-1:1;
+      const push=stride?bump(stride.t,.03,.43):0;
+      ankle.position.set(s*(.206+.009*crouch),.001+.041*tuck+.014*push,-.025-.060*push+.052*tuck);
+      ankle.rotation.set(-.31*push+.34*tuck,s*.19,0);
+    }
     const moving=Boolean(stride||goal.current);
     const weights=[moving?0:b,moving?.32*reach:left,moving?.32*reach:right,moving?0:up,moving?0:side,moving?0:nose,crouch,reach,tuck];
     for(const mesh of prepared.meshes){const m=mesh.morphTargetInfluences;if(m)for(let i=0;i<weights.length;i++)m[i]=reduced?0:weights[i];}
