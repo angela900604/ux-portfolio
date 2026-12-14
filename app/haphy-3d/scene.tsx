@@ -304,13 +304,14 @@ function Fitted({
   const active = Boolean(onClick) && (hot || emphasize);
   useFrame((_,dt)=>{
     if(!onClick)return;
-    const amount=active?.48:.27;
+    const amount=active?.22:.105;
     model.traverse(obj=>{
       const mesh=obj as Mesh;
       if(!mesh.isMesh)return;
       for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
         if(!(m instanceof MeshStandardMaterial))continue;
-        m.emissive.set("#e2d6c8");
+        m.emissive.set("#ffffff");
+        m.emissiveMap=m.map;
         m.emissiveIntensity=reduced?amount:m.emissiveIntensity+(amount-m.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));
       }
     });
@@ -631,7 +632,7 @@ export function ChristmasRoom({
       {has("red-brick-fireplace.glb") && (
         <Fitted url="/haphy-3d/files/red-brick-fireplace.glb" {...PLACED.fireplace} />
       )}
-      {has("red-brick-fireplace.glb") && <><Fire reduced={reduced} /><group position={PLACED.fireplace.position} rotation={PLACED.fireplace.rotation}><WickFlame position={[-0.60, 1.30, 0.04]} reduced={reduced} /><WickFlame position={[0.48, 1.23, 0.04]} reduced={reduced} /></group></>}
+      {has("red-brick-fireplace.glb") && <><Fire reduced={reduced} /><group position={PLACED.fireplace.position} rotation={PLACED.fireplace.rotation}><WickFlame position={[-0.595, 1.313, -0.105]} reduced={reduced} /><WickFlame position={[0.552, 1.266, -0.093]} reduced={reduced} /></group></>}
       {has("cream-fabric-armchair.glb") && (
         <Fitted url="/haphy-3d/files/cream-fabric-armchair.glb" {...PLACED.chair} />
       )}

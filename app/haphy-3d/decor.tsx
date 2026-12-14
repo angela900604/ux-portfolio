@@ -397,7 +397,7 @@ function Gift({
     <group position={position} rotation={[0, rotation, 0]}>
       <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
-        <meshStandardMaterial color={color} roughness={0.78} emissive={color} emissiveIntensity={hot?.42:.24} />
+        <meshStandardMaterial color={color} roughness={0.78} emissive={color} emissiveIntensity={hot?.24:.11} />
       </mesh>
       <mesh position={[0, h / 2, 0]} castShadow>
         <boxGeometry args={[w * 0.12, h + 0.01, d + 0.01]} />
@@ -559,11 +559,12 @@ export function CandleLantern({ position, reduced = false }: { position: [number
 export function WickFlame({ position, reduced = false }: { position: [number, number, number]; reduced?: boolean }) {
   const ref = useRef<Mesh>(null);
   useFrame(({clock}) => { if(ref.current && !reduced) {
-    const t=clock.elapsedTime; ref.current.scale.set(0.7+Math.sin(t*11)*0.08,1.35+Math.sin(t*8)*0.22,0.7);
+    const t=clock.elapsedTime; ref.current.scale.set(0.55+Math.sin(t*11)*0.045,1.45+Math.sin(t*8)*0.14,0.55);
     ref.current.rotation.z=Math.sin(t*7)*0.10;
   }});
   return <group position={position}>
-    <mesh ref={ref} position={[0,0.012,0]} scale={[0.7,1.35,0.7]}>
+    <mesh position={[0,.004,0]}><cylinderGeometry args={[.0015,.0018,.009,6]}/><meshStandardMaterial color="#372015" roughness={.9}/></mesh>
+    <mesh ref={ref} position={[0,0.027,0]} scale={[0.55,1.45,0.55]}>
       <sphereGeometry args={[0.013,8,10]} /><meshBasicMaterial color="#ffd99b" toneMapped={false} />
     </mesh>
     <pointLight color="#ffb66b" intensity={0.19} distance={0.75} decay={2} position={[0,0.03,0.035]} />
@@ -619,7 +620,7 @@ export function FramePortrait() {
     <planeGeometry args={[0.144,0.176]} /><meshBasicMaterial map={map} color="#e6d2b7" toneMapped={false} />
   </mesh>;
 }
-function scrapbookCover() {
+function scrapbookCover(photo:CanvasImageSource) {
   const canvas=document.createElement("canvas");canvas.width=512;canvas.height=640;
   const ctx=canvas.getContext("2d");if(!ctx)return null;
   const bg=ctx.createLinearGradient(0,0,512,640);bg.addColorStop(0,"#9b6655");bg.addColorStop(.55,"#764b40");bg.addColorStop(1,"#57372e");
@@ -627,14 +628,9 @@ function scrapbookCover() {
   let seed=17;
   for(let i=0;i<12500;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%512;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%640;ctx.fillStyle=i%2?"#f4d4b00b":"#27150b10";ctx.fillRect(x,y,2,1);}
   ctx.strokeStyle="#b58b68";ctx.lineWidth=2;ctx.strokeRect(26,25,460,590);
-  ctx.fillStyle="#e8d4b6";ctx.fillRect(103,127,306,285);
-  ctx.fillStyle="#cbb09b";ctx.fillRect(118,142,276,220);
-  ctx.fillStyle="#b19b8b";ctx.beginPath();ctx.ellipse(256,274,74,52,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#eee3d1";ctx.beginPath();ctx.ellipse(256,228,51,43,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#94877e";ctx.beginPath();ctx.ellipse(209,241,20,51,-.23,0,Math.PI*2);ctx.ellipse(303,241,20,51,.23,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#50413a";ctx.beginPath();ctx.arc(241,224,4,0,Math.PI*2);ctx.arc(271,224,4,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#b97872";ctx.beginPath();ctx.ellipse(256,242,6,4,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#77604b";ctx.font="italic 21px Georgia";ctx.textAlign="center";ctx.fillText("little moments",256,392);
+  // Full portrait supplied by Angela; no white placeholder or luminous image.
+  ctx.fillStyle="#493026";ctx.fillRect(98,45,316,402);
+  ctx.drawImage(photo,106,51,300,400);
   ctx.fillStyle="#ead8bb";ctx.font="italic 44px Georgia";ctx.fillText("Angela's",256,476);
   ctx.font="26px Georgia";ctx.fillText("PHOTO JOURNAL",256,518);
   ctx.font="18px Georgia";ctx.fillText("memories & stories",256,558);
@@ -648,11 +644,12 @@ export function ShelfDisplay() {
   </group>;
 }
 export function AboutScrapbook({hot,reduced,position=ABOUT_BOOK.position}:{hot:boolean;reduced:boolean;position?:[number,number,number]}) {
-  const cover=useMemo(()=>scrapbookCover(),[]);
+  const photo=useTexture("/about/profile-v2.png");
+  const cover=useMemo(()=>scrapbookCover(photo.image as CanvasImageSource),[photo]);
   const coverMesh=useRef<Mesh>(null);
   useFrame((_,dt)=>{
     const material=coverMesh.current?.material as import("three").MeshStandardMaterial|undefined;
-    if(material){const goal=hot?.48:.27;material.emissiveIntensity=reduced?goal:material.emissiveIntensity+(goal-material.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));}
+    if(material){const goal=hot?.14:.055;material.emissiveIntensity=reduced?goal:material.emissiveIntensity+(goal-material.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));}
   });
   return <group position={position} rotation={ABOUT_BOOK.rotation} scale={.75}>
     <group position={[0,0,0]}>
@@ -660,10 +657,10 @@ export function AboutScrapbook({hot,reduced,position=ABOUT_BOOK.position}:{hot:b
       {Array.from({length:12},(_,i)=><mesh key={i} position={[.114,.025+i*.022,0]}><boxGeometry args={[.0015,.0012,.055]}/><meshStandardMaterial color="#ad967b" roughness={1}/></mesh>)}
       {[-1,1].map(side=><mesh key={side} position={[0,.155,side*.034]} castShadow><boxGeometry args={[.244,.310,.012]}/><meshStandardMaterial color="#70483b" roughness={.88}/></mesh>)}
       <mesh position={[-.120,.155,0]} castShadow><boxGeometry args={[.023,.310,.080]}/><meshStandardMaterial color="#533329" roughness={.82}/></mesh>
-      <mesh ref={coverMesh} position={[0,.155,.0405]}><planeGeometry args={[.242,.308]}/><meshStandardMaterial map={cover??undefined} roughness={.91} emissive="#e2d6c8" emissiveIntensity={.27}/></mesh>
+      <mesh ref={coverMesh} position={[0,.155,.0405]}><planeGeometry args={[.242,.308]}/><meshStandardMaterial map={cover??undefined} roughness={.91} emissive="#ffffff" emissiveMap={cover??undefined} emissiveIntensity={.055}/></mesh>
       <mesh position={[.055,.026,-.003]}><boxGeometry args={[.016,.047,.004]}/><meshStandardMaterial color="#9b514b" roughness={.9}/></mesh>
     </group>
-    <pointLight position={[0,.21,.16]} color="#fff0d7" intensity={hot?.20:.10} distance={.48} decay={2}/>
+    <pointLight position={[0,.21,.16]} color="#fff0d7" intensity={hot?.075:.025} distance={.48} decay={2}/>
   </group>;
 }
 function steamTexture() {
