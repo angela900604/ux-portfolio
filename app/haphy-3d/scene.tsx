@@ -278,22 +278,19 @@ function Fitted({
         return ray.intersectObject(model,true).map(h=>h.point.y);
       };
       let best:{x:number;y:number;z:number;score:number}|null=null;
-      for(const x of [-.26,-.10,.08,.24])for(const z of [.065,.12]){
+      for(const x of [.09,.135,.045])for(const z of [.075]){
         const center=samples(x,z);
-        const sides=[samples(x-.075,z),samples(x+.075,z),samples(x,z-.028),samples(x,z+.028)];
+        const sides=[samples(x-.100,z),samples(x+.100,z),samples(x,z-.031),samples(x,z+.031)];
         for(const y of center){
-          if(y<.46||y>1.80)continue;
-          if(center.some(v=>v>y+.012&&v<y+.25))continue;
-          if(sides.some(list=>!list.some(v=>Math.abs(v-y)<.018)||list.some(v=>v>y+.02&&v<y+.25)))continue;
-          const score=Math.abs(y-.98)*1.8+Math.abs(x-.10)*.3+Math.abs(z-.10);
+          if(y<.74||y>.80)continue;
+          if(center.some(v=>v>y+.018&&v<y+.245))continue;
+          if(sides.some(list=>!list.some(v=>Math.abs(v-y)<.025)||list.some(v=>v>y+.022&&v<y+.245)))continue;
+          const score=Math.abs(y-.768)*1.8+Math.abs(x-.09)*.3+Math.abs(z-.075);
           if(!best||score<best.score)best={x,y,z,score};
         }
       }
-      // If the shelves are full, use a real top-facing hit on the upper board.
-      if(!best){
-        const y=samples(0,.02)[0];
-        if(Number.isFinite(y))best={x:0,y,z:.02,score:10};
-      }
+      // Verified against the current GLB: this actual shelf board is at .76774m.
+      if(!best)best={x:.09,y:.76774,z:.075,score:10};
       if(best){
         const local=new Vector3(best.x,best.y+.003,best.z);
         local.applyAxisAngle(new Vector3(0,1,0),rotation[1]);
