@@ -6,6 +6,7 @@ import { ACESFilmicToneMapping } from "three";
 import { ABOUT_BOOK } from "./layout-marks";
 import { CameraShot, ChristmasRoom } from "./scene";
 import { AngelasStorybook } from "./storybook";
+import { startRoomMusic } from "./room-music";
 
 const PORTFOLIO_URL = "/portfolio";
 const SHOP_URL = "https://www.etsy.com/shop/HaphyLiving";
@@ -33,6 +34,8 @@ export default function Preview() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [shot, setShot] = useState<CameraShot>(wideShot(false));
   const [soundOn, setSoundOn] = useState(false);
+  const musicRef=useRef<ReturnType<typeof startRoomMusic>|null>(null);
+  useEffect(()=>()=>{musicRef.current?.stop();musicRef.current=null;},[]);
   const [mobile, setMobile] = useState(false);
   const [reduced, setReduced] = useState(false);
   const journalPosition = useRef<[number,number,number]>(ABOUT_BOOK.position);
@@ -158,7 +161,7 @@ export default function Preview() {
 
   function beginAbout() {
     if (busy || panel === "about") return;
-    setSoundOn(false); // Do not play the YouTube player behind the reading overlay.
+    // Keep background music playing while the journal is open.
     if (reduced) { openNow(); return; }
     clearWorkTimers();
     setPanel(null);
@@ -200,7 +203,15 @@ export default function Preview() {
   function beginWork(){beginExternal(WORK_DESTINATION);}
   function beginShop(){beginExternal(SHOP_DESTINATION);}
 
-  function toggleSound() { setSoundOn(on=>!on); }
+  function toggleSound() {
+    if(musicRef.current){musicRef.current.stop();musicRef.current=null;setSoundOn(false);return;}
+    try {
+      const music=startRoomMusic();
+      musicRef.current=music;
+      setSoundOn(true);
+      void music.ready.catch(()=>{if(musicRef.current===music){music.stop();musicRef.current=null;setSoundOn(false);}});
+    } catch {setSoundOn(false);}
+  }
 
   return (
     <div className="relative h-dvh w-screen">
@@ -383,7 +394,7 @@ export default function Preview() {
           type="button"
           className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
           aria-pressed={soundOn}
-          aria-label={soundOn ? "Close room music" : "Play room music"}
+          aria-label={soundOn ? "Pause room music" : "Play room music"}
           onClick={toggleSound}
         >
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>{soundOn ? <><path d="M16 8a6 6 0 0 1 0 8"/><path d="M19 5a10 10 0 0 1 0 14"/></> : <path d="m16 9 5 6m0-6-5 6"/>}</svg>
@@ -400,13 +411,6 @@ export default function Preview() {
         )}
       </div>
 
-      {soundOn && panel !== "about" && (
-        <section aria-label="Room music" className="absolute right-4 top-16 z-20 w-[min(360px,calc(100vw-2rem))] rounded-xl bg-[#211710]/95 p-3 text-[#f7e7d0] shadow-xl">
-          <div className="mb-2 flex items-center justify-between text-xs"><span>Room music</span><button type="button" onClick={()=>setSoundOn(false)} aria-label="Close music player">Close</button></div>
-          <iframe title="Room music — YouTube" src="https://www.youtube-nocookie.com/embed/VT4uXq-NMxQ?autoplay=1&loop=1&playlist=VT4uXq-NMxQ&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{width:"100%",height:200,border:0,display:"block"}}/>
-          <a href="https://youtu.be/VT4uXq-NMxQ" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs underline">Open on YouTube</a>
-        </section>
-      )}
       {panel !== "about" && (
       <div className="absolute bottom-4 left-4 flex items-center gap-3">
         <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
@@ -454,11 +458,12 @@ export default function Preview() {
           </button>
           <h2 className="mt-3 font-serif text-2xl text-amber-50">This room</h2>
           <p className="mt-3">
-            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents and blue book fade the room to black before opening the Haphy Living shop or portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the music control to open the YouTube player.
+            The photo journal on the bookshelf opens Angela&apos;s Storybook. The presents and blue book fade the room to black before opening the Haphy Living shop or portfolio in a new tab, leaving the room open. Click or tap the rug to guide Haphy. Haphy hops to the selected spot and rests with gentle breathing. Use the speaker button to play or stop the room’s original ambient music.
           </p>
           <a className="mt-3 inline-block text-amber-200 underline decoration-dotted" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginWork();}}>
             Open the portfolio
           </a>
+          <a className="mt-3 block text-amber-200 underline decoration-dotted" href="https://youtu.be/VT4uXq-NMxQ" target="_blank" rel="noopener noreferrer">Original music inspiration on YouTube ↗</a>
         </div>
       )}
     </div>
