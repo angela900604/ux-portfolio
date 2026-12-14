@@ -29,6 +29,40 @@ export function startRoomMusic(){
   }
   reverb.buffer=ir;reverb.connect(wet);
   const bus=ctx.createGain();bus.connect(dry);bus.connect(reverb);
+  // Independent fireplace layer: low continuous ember noise and irregular
+  // short wood pops. A long buffer avoids an obvious two-second repetition.
+  const fireSeconds=37, fireLength=Math.floor(ctx.sampleRate*fireSeconds);
+  const fireBuffer=ctx.createBuffer(1,fireLength,ctx.sampleRate);
+  const fireData=fireBuffer.getChannelData(0);
+  let low=0,slow=0;
+  for(let i=0;i<fireLength;i++){
+    const n=Math.random()*2-1;
+    low=.93*low+.07*n;
+    slow=.9994*slow+.0006*n;
+    fireData[i]=(.12*low+.32*slow+.012*n)*(.77+.23*Math.sin(i/ctx.sampleRate*.78));
+  }
+  for(let i=0;i<fireLength;){
+    i+=Math.floor(ctx.sampleRate*(.07+Math.random()*.63));
+    const duration=Math.floor(ctx.sampleRate*(.012+Math.random()*.095));
+    const amp=.15+Math.random()*.55;
+    let grain=0;
+    for(let k=0;k<duration&&i+k<fireLength;k++){
+      grain=.34*grain+.66*(Math.random()*2-1);
+      const envelope=Math.min(1,k/Math.max(1,ctx.sampleRate*.0015))*Math.exp(-k/(duration*.23));
+      fireData[i+k]+=grain*amp*envelope;
+    }
+  }
+  // Blend the endpoints for clean looping.
+  const fade=Math.floor(ctx.sampleRate*.04);
+  for(let i=0;i<fade;i++){
+    fireData[i]*=i/fade;fireData[fireLength-1-i]*=i/fade;
+  }
+  const fire=ctx.createBufferSource();fire.buffer=fireBuffer;fire.loop=true;
+  const fireHigh=ctx.createBiquadFilter();fireHigh.type="highpass";fireHigh.frequency.value=75;
+  const fireLow=ctx.createBiquadFilter();fireLow.type="lowpass";fireLow.frequency.value=3100;
+  const fireGain=ctx.createGain();fireGain.gain.value=.85;
+  fire.connect(fireHigh);fireHigh.connect(fireLow);fireLow.connect(fireGain);fireGain.connect(master);
+  let fireStarted=false;
   let stopped=false,bar=0,next=ctx.currentTime+.12;
   let timer:number|undefined;
   function note(m:number,t:number,amp:number,decay:number){
@@ -64,6 +98,7 @@ export function startRoomMusic(){
   const ready=ctx.resume().then(()=>{
     if(stopped)return;
     master.gain.setTargetAtTime(.33,ctx.currentTime,.18);
+    fire.start();fireStarted=true;
     schedule();timer=window.setInterval(schedule,180);
   });
   return {ready,stop(){
@@ -71,7 +106,7 @@ export function startRoomMusic(){
     if(timer!==undefined)window.clearInterval(timer);
     if(ctx.state==="running"){
       master.gain.setTargetAtTime(0,ctx.currentTime,.06);
-      window.setTimeout(()=>{void ctx.close().catch(()=>{});},320);
+      window.setTimeout(()=>{if(fireStarted){try{fire.stop();}catch{}}void ctx.close().catch(()=>{});},320);
     }else{void ctx.close().catch(()=>{});}
   }};
 }
