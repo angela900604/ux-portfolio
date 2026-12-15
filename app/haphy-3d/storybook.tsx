@@ -211,7 +211,7 @@ export function AngelasStorybook({
         }}
       >
         <style>{`
-          .story-book {--paper:#f3e6d0;--edge:clamp(55px,6vw,96px);width:min(1060px,100%);border-radius:12px 12px 10px 10px;padding:8px;background:#714938;overflow:visible;}
+          .story-book {--paper:var(--brand-paper);--edge:clamp(55px,6vw,96px);width:min(1060px,100%);border-radius:12px 12px 10px 10px;padding:8px;background:var(--brand-leather);overflow:visible;}
           .journal-content{position:relative;display:flex;min-width:0;min-height:0;flex:1;flex-direction:column;background:var(--paper);border-radius:5px;}
           .journal-pages{position:relative;flex:1;min-height:0;perspective:1450px;perspective-origin:50% 46%;isolation:isolate;}
           .journal-sheet{position:absolute;top:0;bottom:0;width:50%;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--paper);padding:clamp(15px,3vw,40px);overflow:hidden;}
@@ -224,8 +224,8 @@ export function AngelasStorybook({
           .journal-content .story-photo{border:0;box-shadow:none;border-radius:0;background:transparent;}
           .journal-content .story-photo img.is-contain{max-height:clamp(130px,51vh,410px);background:transparent;object-fit:contain;}
           .journal-content .story-photo img.is-compact{height:clamp(65px,18vh,150px);}
-          .journal-content .story-title{font-family:var(--font-serif),Georgia,serif;font-weight:500;font-size:clamp(1.35rem,3vw,2.45rem);}
-          .journal-content .story-sub,.journal-content .story-body,.journal-content .story-caption,.journal-content .story-link{font-family:var(--font-sans),Arial,sans-serif;font-style:normal;}
+          .journal-content .story-title{font-family:var(--brand-font-display);font-weight:500;font-size:clamp(1.35rem,3vw,2.45rem);}
+          .journal-content .story-sub,.journal-content .story-body,.journal-content .story-caption,.journal-content .story-link{font-family:var(--brand-font-body);font-style:normal;}
           .journal-content .story-sub{font-size:15px;font-weight:500;}
           .journal-binding{position:absolute;left:50%;top:0;bottom:0;width:16px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#6b492636,transparent);pointer-events:none;z-index:2;}
           .soft-leaf{position:absolute;left:50%;top:0;z-index:4;transform-style:preserve-3d;pointer-events:none;}
@@ -244,7 +244,7 @@ export function AngelasStorybook({
           .journal-page-edge.prev .journal-curl{left:0;right:auto;transform:scaleX(-1);}
           .journal-page-edge:hover .journal-curl,.journal-page-edge:focus-visible .journal-curl,.journal-pages:has(>.journal-sheet.left[data-page-turn]:hover) .prev .journal-curl,.journal-pages:has(>.journal-sheet.right[data-page-turn]:hover) .next .journal-curl{width:100%;height:82px;}
           .journal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 22px;border-top:1px solid #d9c4a4;background:var(--paper);border-radius:0 0 5px 5px;}
-          .journal-counter{font:500 12px/1.4 var(--font-sans),Arial,sans-serif;letter-spacing:.09em;color:#80664b;font-variant-numeric:tabular-nums;}
+          .journal-counter{font:500 12px/1.4 var(--brand-font-body);letter-spacing:.09em;color:#80664b;font-variant-numeric:tabular-nums;}
           @media(max-width:640px){.story-book{--edge:44px;padding:5px;}.journal-sheet{padding:10px;}.journal-sheet.left{padding-left:var(--edge);}.journal-sheet.right{padding-right:var(--edge);}.journal-content .story-body{font-size:12px;line-height:1.45;}.journal-content .story-title{font-size:1.3rem;}.journal-content .story-sub{font-size:12px;}.journal-gallery{grid-template-columns:1fr;gap:5px;}.journal-content .story-photo img.is-compact{height:65px;}.journal-content .story-photo img.is-contain{max-height:42vh;}}
           @media(prefers-reduced-motion:reduce){.journal-curl{transition:none;}}
         `}</style>

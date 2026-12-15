@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@import "./design-tokens.css";
 
 :root {
-  --background: #09090b;
-  --foreground: #fafafa;
+  --background: var(--brand-bg);
+  --foreground: var(--brand-text);
   /** Joseph Chen–style ink palette (case studies) */
   --ink: #111111;
   --ink-soft: #2e2e2e;
@@ -12,7 +13,7 @@
   --paper: #ffffff;
   --paper-soft: #f7f7f7;
   /** Soft-cursor / IDE-adjacent blue — nav hover & active (matches SoftCursor.tsx) */
-  --nav-accent-blue: #7186b9;
+  --nav-accent-blue: var(--brand-accent-hover);
 }
 
 @theme inline {

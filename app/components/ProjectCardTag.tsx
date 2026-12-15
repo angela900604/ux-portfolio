@@ -53,7 +53,7 @@ export function HomeProjectCategoryBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full border border-zinc-700 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-500 ${className}`.trim()}
+      className={`inline-flex items-center whitespace-nowrap rounded-[var(--brand-radius-pill)] border border-zinc-700 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 ${className}`.trim()}
     >
       {children}
     </span>

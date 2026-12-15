@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { HaphyMark } from "@/app/components/HaphyMark";
 import Link from "next/link";
 import { EInvoiceHomeProjectCover } from "@/app/components/EInvoiceHomeProjectCover";
 import { MinaHomeProjectCover } from "@/app/components/MinaHomeProjectCover";
@@ -42,6 +43,7 @@ export function MarketingSelectedWorkGrid({
   items: readonly MarketingWorkItem[];
 }) {
   return (
+    <>
     <ul className="mt-10 grid grid-cols-1 items-stretch gap-x-8 gap-y-16 font-sans sm:grid-cols-2 sm:gap-y-20">
       {items.map((item, i) => (
         <li key={item.slug} className="min-h-0">
@@ -50,8 +52,8 @@ export function MarketingSelectedWorkGrid({
             delay={0.05 + i * 0.05}
             eager={i < 2}
           >
-            <Link href={item.href} className="group flex h-full flex-col">
-              <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-zinc-800">
+            <Link href={item.href} className="group flex h-full flex-col rounded-[var(--brand-radius-md)]">
+              <div className="relative aspect-[16/9] overflow-hidden brand-media bg-zinc-900">
                 <CoverMedia item={item} priority={i < 2} />
               </div>
 
@@ -63,7 +65,7 @@ export function MarketingSelectedWorkGrid({
                 </div>
 
                 <h3
-                  className={`${MARKETING_SECTION_TITLE_CLASS} transition-colors group-hover:text-zinc-400`}
+                  className={`${MARKETING_SECTION_TITLE_CLASS} transition-colors group-hover:text-[var(--brand-accent-hover)]`}
                 >
                   {item.title}
                 </h3>
@@ -73,5 +75,7 @@ export function MarketingSelectedWorkGrid({
         </li>
       ))}
     </ul>
+    <div className="mt-14 flex items-center justify-center gap-4 opacity-80" aria-hidden="true"><span className="h-px w-10 bg-[var(--brand-line)]"/><HaphyMark/><span className="h-px w-10 bg-[var(--brand-line)]"/></div>
+    </>
   );
 }

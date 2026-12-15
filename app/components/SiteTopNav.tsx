@@ -10,7 +10,7 @@ const HOVER_NAV = "transition hover:text-[color:var(--nav-accent-blue)]";
 
 /** Joseph Chen–style nav: 12px uppercase links with wide tracking. */
 const NAV_LINKS_CLASS =
-  "flex items-center gap-6 text-[12px] font-medium uppercase tracking-[0.16em] sm:gap-8";
+  "flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.16em] sm:gap-8";
 
 const NAV_LINK_BASE =
   "inline-flex min-h-[44px] items-center px-1 transition-opacity";
@@ -45,7 +45,7 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
   const isPaper = theme === "paper";
 
   const brandTypography =
-    "text-[12px] font-medium uppercase tracking-[0.16em]";
+    "font-serif text-[clamp(1rem,2.3vw,1.4rem)] font-medium normal-case tracking-normal whitespace-nowrap";
 
   const brandClass = isPaper
     ? `${NAV_LINK_BASE} ${brandTypography} text-ink transition hover:opacity-80`
@@ -66,13 +66,13 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
     return `${NAV_LINK_BASE} ${
       active
         ? "opacity-100 text-zinc-200"
-        : `opacity-80 text-zinc-500 hover:opacity-100 ${HOVER_NAV}`
+        : `opacity-100 text-zinc-500 hover:opacity-100 ${HOVER_NAV}`
     }`;
   };
 
   const headerClass = isPaper
     ? "fixed top-0 left-0 right-0 z-[60] flex h-14 items-center border-b border-ink-line bg-paper/90 backdrop-blur-md"
-    : "fixed top-0 left-0 right-0 z-[60] flex h-14 items-center border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-md";
+    : "fixed top-0 left-0 right-0 z-[60] flex h-14 items-center border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-md";
 
   const clockClass = isPaper
     ? "pointer-events-none absolute left-1/2 top-1/2 z-0 hidden max-w-[min(100%,14rem)] -translate-x-1/2 -translate-y-1/2 truncate text-center text-[10px] font-medium uppercase leading-tight tracking-[0.18em] text-ink-muted sm:block sm:max-w-none sm:text-[11px] sm:tracking-[0.2em]"

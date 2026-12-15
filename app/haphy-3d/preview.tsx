@@ -232,10 +232,10 @@ export default function Preview() {
       <style>{`
         .haphy-label {
           display:inline-flex; align-items:center; justify-content:center; gap:8px;
-          border:1px solid #906d4f; background:#fff1dc; color:#563d2c;
-          border-radius:999px; padding:9px 17px; min-height:44px;
+          border:1px solid var(--brand-line-strong); background:var(--brand-paper-light); color:var(--brand-paper-ink);
+          border-radius:var(--brand-radius-pill); padding:9px 17px; min-height:44px;
           white-space:nowrap; width:max-content; flex-shrink:0;
-          font-family:var(--font-serif-display), Georgia, serif;
+          font-family:var(--brand-font-display);
           font-size:clamp(19px,1.5vw,23px); font-weight:500; line-height:1.05;
           letter-spacing:0.012em; text-decoration:none;
           box-shadow:0 3px 9px #38221124;
@@ -243,16 +243,16 @@ export default function Preview() {
           cursor:pointer;
         }
         .haphy-hotspot {width:26px;height:26px;border:0;border-radius:50%;background:#fff3d9a6;box-shadow:0 0 14px 4px #fff0d466;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .2s,background .2s; } .haphy-hotspot::after{content:"";width:7px;height:7px;border-radius:50%;background:#fffaf0;box-shadow:0 0 7px #fff;} .haphy-hotspot:hover,.haphy-hotspot:focus-visible{transform:scale(1.15);background:#fff4df;outline:1px solid #fff8e9;outline-offset:3px;} .haphy-hotspot-wrap{position:relative;display:grid;justify-items:center;gap:6px;}.haphy-hotspot-wrap .haphy-object-tooltip{position:absolute;bottom:34px;}
-        .haphy-object-tooltip { pointer-events:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; background:#f8ecd8; color:#503a2d; border:1px solid #b49a7d; border-radius:8px; padding:6px 12px; font:500 17px/1.25 var(--font-serif-display),Georgia,serif; box-shadow:0 3px 14px #25150c26; }
+        .haphy-object-tooltip { pointer-events:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; background:var(--brand-paper); color:var(--brand-paper-ink); border:1px solid var(--brand-line-strong); border-radius:var(--brand-radius-sm); padding:6px 12px; font:500 17px/1.25 var(--font-serif-display),Georgia,serif; box-shadow:0 3px 14px #25150c26; }
         .haphy-label svg { flex-shrink:0; width:18px; height:18px; }
         .haphy-label:hover,.haphy-label.is-hot {
-          transform:translateY(-2px); background:#fff8e9; box-shadow:0 4px 12px #38221130;
+          transform:translateY(-2px); background:var(--brand-paper-hover); box-shadow:0 4px 12px #38221130;
         }
         .haphy-label:focus-visible { outline:2px solid #e7bf82; outline-offset:3px; }
-        .haphy-room-control { color:#fae8cb; border-color:#f4d6a270; background:#2b1a10a6; }
+        .haphy-room-control { color:var(--brand-text); border-color:color-mix(in srgb,var(--brand-accent) 55%,transparent); background:color-mix(in srgb,var(--brand-bg) 76%,transparent); }
         .haphy-room-control:focus { outline:none; }
-        .haphy-room-control:focus-visible { outline:2px solid #efcb8c; outline-offset:3px; }
-        .haphy-room-link { font-family:var(--font-sans),sans-serif; font-size:12px; letter-spacing:0.01em; }
+        .haphy-room-control:focus-visible { outline:2px solid var(--brand-focus); outline-offset:3px; }
+        .haphy-room-link { font-family:var(--brand-font-body); font-size:12px; letter-spacing:0.01em; }
         @media(prefers-reduced-motion:reduce){.haphy-label{transition:none;}}
         .haphy-stage {
           height: 100%;
@@ -271,8 +271,8 @@ export default function Preview() {
             radial-gradient(ellipse at 18% 0%, rgba(255, 252, 245, 0.7), transparent 42%),
             radial-gradient(ellipse at 90% 100%, rgba(150, 104, 58, 0.08), transparent 46%),
             repeating-linear-gradient(0deg, #73522b04 0px, #73522b04 1px, transparent 1px, transparent 5px),
-            #f3e6d0;
-          color: #3c2a1e;
+            var(--brand-paper);
+          color: var(--brand-paper-ink);
           box-shadow:
             0 24px 60px rgba(28, 14, 8, 0.45),
             inset 0 0 0 1px rgba(196, 163, 106, 0.45);
@@ -291,18 +291,18 @@ export default function Preview() {
           box-shadow: inset -6px 0 10px rgba(0, 0, 0, 0.28);
         }
         .story-title {
-          font-family: var(--font-serif), "Iowan Old Style", serif;
+          font-family: var(--brand-font-display);
           font-size: clamp(1.7rem, 3vw, 2.5rem);
           font-weight: 500;
           line-height: 1.05;
-          color: #3a2618;
+          color: var(--brand-paper-ink);
         }
         .story-sub {
           margin-top: 0.45rem;
-          font-family: var(--font-serif), "Iowan Old Style", serif;
+          font-family: var(--brand-font-display);
           font-style: italic;
           font-size: 1.15rem;
-          color: #6d513c;
+          color: var(--brand-paper-muted);
         }
         .story-body {
           margin-top: 0.8rem;
