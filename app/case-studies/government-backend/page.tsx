@@ -57,35 +57,7 @@ function Metric({ children }: { children: ReactNode }) {
 export default function GovernmentBackendCaseStudy() {
   return (
     <article className="min-h-screen">
-      <header className="border-b border-zinc-800">
-        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
-          <div
-            className={`${CASE_STUDY_BODY_GRID} min-w-0 space-y-10 sm:space-y-12`}
-          >
-            <div>
-              <GovernmentBackendHeroTldr />
-            </div>
-
-            <div className="overflow-hidden">
-              <ImageLightbox
-                src={BACKEND_COVER.src}
-                alt={BACKEND_COVER.alt}
-                className="block w-full"
-                disableHoverScale
-              >
-                <Image
-                  src={BACKEND_COVER.src}
-                  alt={BACKEND_COVER.alt}
-                  width={1024}
-                  height={764}
-                  className="h-auto w-full object-cover"
-                  sizes="(max-width: 768px) 100vw, 1080px"
-                />
-              </ImageLightbox>
-            </div>
-          </div>
-        </div>
-      </header>
+      
 
       <CaseStudyContentLayout>
         <CaseStudyInViewSection
@@ -348,10 +320,10 @@ export default function GovernmentBackendCaseStudy() {
         <CaseStudyInViewSection className="border-t border-zinc-800 pt-12 space-y-8">
           <CaseStudyPrevNext currentSlug="government-backend" />
           <Link
-            href="/"
+            href="/portfolio"
             className="text-sm font-medium text-zinc-400 hover:text-zinc-100 transition"
           >
-            ← Back to home
+            ← All work
           </Link>
         </CaseStudyInViewSection>
       </CaseStudyContentLayout>

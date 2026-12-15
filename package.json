@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build:agent-knowledge": "node scripts/build-agent-knowledge.mjs",
-    "prebuild": "npm run build:agent-knowledge",
+    "prebuild": "node scripts/prepare-case-media.mjs && npm run build:agent-knowledge",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

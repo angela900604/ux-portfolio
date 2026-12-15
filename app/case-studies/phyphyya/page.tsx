@@ -14,7 +14,7 @@ import { CaseStudyInViewSection } from "../_components/CaseStudyInViewSection";
 import { CaseStudyPrevNext } from "../_components/CaseStudyPrevNext";
 
 export const metadata = {
-  title: "Haphy Living · Original brand IP & Etsy shop | Angela Yang",
+  title: "HaphyLiving · Original brand IP & Etsy shop | Angela Yang",
   description:
     "End-to-end brand identity for a pet-lifestyle label — mascot, seasonal collections, a live Etsy shop, and in-person Christmas market pop-ups.",
 };
@@ -31,90 +31,78 @@ export default function PhyphyyaCaseStudy() {
 
   return (
     <article className="min-h-screen">
-      <header className="border-b border-zinc-800">
-        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
+      <section className="border-b border-zinc-800">
+        <div className={`${SITE_SHELL_INNER} py-6`}>
           <div
             className={`${CASE_STUDY_BODY_GRID} flex min-w-0 flex-col gap-4 sm:gap-5`}
           >
             <div className="grid w-full grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
-              <div className="min-w-0 md:col-span-2">
-                <img
-                  src="/case-studies/phyphyya/gallery-14.png"
-                  alt="Haphy Living brand applications overview"
-                  className="block h-auto w-full"
-                  fetchPriority="high"
-                />
-              </div>
+              
               <div className="min-w-0">
-                <img
+                <figure className="min-w-0"><img
                   src="/case-studies/phyphyya/gallery-04.png"
-                  alt="Haphy Living pet product packaging"
+                  alt="HaphyLiving pet product packaging"
                   className="block h-auto w-full"
                   loading="lazy"
-                />
+                /><figcaption>HaphyLiving pet product packaging</figcaption></figure>
               </div>
               <div className="min-w-0">
-                <img
+                <figure className="min-w-0"><img
                   src="/case-studies/phyphyya/gallery-06.png"
-                  alt="Haphy Living business card and stationery"
+                  alt="HaphyLiving business card and stationery"
                   className="block h-auto w-full"
                   loading="lazy"
-                />
+                /><figcaption>HaphyLiving business card and stationery</figcaption></figure>
               </div>
             </div>
 
             <div className="grid w-full grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <img
+              <figure className="min-w-0"><img
                 src="/case-studies/phyphyya/pod-magnets-fridge.png"
                 alt="Round bunny magnets on a fridge"
                 className="block h-auto w-full"
                 loading="lazy"
-              />
-              <img
+              /><figcaption>Round bunny magnets on a fridge</figcaption></figure>
+              <figure className="min-w-0"><img
                 src="/case-studies/phyphyya/pod-magnets-hand.png"
                 alt="Hand holding bunny magnets"
                 className="block h-auto w-full"
                 loading="lazy"
-              />
-              <img
+              /><figcaption>Hand holding bunny magnets</figcaption></figure>
+              <figure className="min-w-0"><img
                 src="/case-studies/phyphyya/pod-stickers-flatlay.png"
                 alt="Die-cut bunny stickers flat lay with mug and notebook"
                 className="block h-auto w-full"
                 loading="lazy"
-              />
+              /><figcaption>Die-cut bunny stickers flat lay with mug and notebook</figcaption></figure>
             </div>
 
             <div className="flex w-full flex-col gap-4 sm:gap-5">
-              <img
-                src="/case-studies/phyphyya/gallery-14.png"
-                alt="Haphy Living canvas tote bag bundle"
-                className="block h-auto w-full"
-                loading="lazy"
-              />
+              
               <div className="grid w-full grid-cols-3 gap-4 sm:gap-5">
-                <img
+                <figure className="min-w-0"><img
                   src="/case-studies/phyphyya/gallery-01.png"
                   alt="Canvas tote bag street style"
-                  className="block aspect-square h-auto w-full object-cover"
+                  className="block aspect-square h-auto w-full object-contain"
                   loading="lazy"
-                />
-                <img
+                /><figcaption>Canvas tote bag street style</figcaption></figure>
+                <figure className="min-w-0"><img
                   src="/case-studies/phyphyya/gallery-11.png"
                   alt="Canvas tote bag texture detail"
-                  className="block aspect-square h-auto w-full object-cover"
+                  className="block aspect-square h-auto w-full object-contain"
                   loading="lazy"
-                />
-                <img
+                /><figcaption>Canvas tote bag texture detail</figcaption></figure>
+                <figure className="min-w-0"><img
                   src="/case-studies/phyphyya/gallery-07.png"
                   alt="Canvas tote bag street environment"
-                  className="block aspect-square h-auto w-full object-cover"
+                  className="block aspect-square h-auto w-full object-contain"
                   loading="lazy"
-                />
+                /><figcaption>Canvas tote bag street environment</figcaption></figure>
               </div>
             </div>
           </div>
         </div>
-      </header>
+      </section>
 
       <CaseStudyContentLayout>
         <CaseStudyInViewSection
@@ -126,7 +114,7 @@ export default function PhyphyyaCaseStudy() {
             Building a pet-lifestyle brand IP from scratch
           </h2>
           <p className={`max-w-3xl ${CS_BODY}`}>
-            Haphy Living started as a personal project: turn my Holland lop
+            HaphyLiving started as a personal project: turn my Holland lop
             rabbit into a brand. No client, no brief — just a blank page and a
             point of view. I owned everything: identity, artwork, product line,
             shop, marketing, and showing up in person as a vendor.
@@ -200,18 +188,18 @@ export default function PhyphyyaCaseStudy() {
           </ul>
 
           <div className="space-y-4">
-            <img
+            <figure className="min-w-0"><img
               src="/case-studies/phyphyya/etsy-shop-storefront.jpg"
-              alt="Haphy Living Etsy shop — Christmas collection, 12 sales, 5.0 rating"
+              alt="HaphyLiving Etsy shop — Christmas collection, 12 sales, 5.0 rating"
               className="block h-auto w-full"
               loading="lazy"
-            />
-            <img
+            /><figcaption>HaphyLiving Etsy shop — Christmas collection, 12 sales, 5.0 rating</figcaption></figure>
+            <figure className="min-w-0"><img
               src="/case-studies/phyphyya/etsy-shop-manager.jpg"
               alt="Etsy Shop Manager — live listings including hats, postcards, totes, and print-on-demand goods"
               className="block h-auto w-full"
               loading="lazy"
-            />
+            /><figcaption>Etsy Shop Manager — live listings including hats, postcards, totes, and print-on-demand goods</figcaption></figure>
           </div>
         </div>
 
@@ -276,12 +264,12 @@ export default function PhyphyyaCaseStudy() {
             </div>
             <div className="min-w-0">
               <p className={`${CS_H3} mb-3`}>Tree-hat Reel</p>
-              <img
+              <figure className="min-w-0"><img
                 src="/case-studies/phyphyya/instagram/grid-02.jpg"
                 alt="Still from the tree-hat Reel — Christmas hats on the dresser, Haphy watching"
                 className="block h-auto w-full max-h-[560px] object-contain object-left"
                 loading="lazy"
-              />
+              /><figcaption>Still from the tree-hat Reel — Christmas hats on the dresser, Haphy watching</figcaption></figure>
             </div>
           </div>
         </div>
@@ -301,31 +289,31 @@ export default function PhyphyyaCaseStudy() {
             on my phone, no card reader to buy.
           </p>
 
-          <div className="grid grid-cols-2 gap-4">
-            <img
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <figure className="min-w-0"><img
               src="/case-studies/phyphyya/popup-2026/booth-with-haphy.jpg"
               alt="At the pop-up booth with Haphy, the Holland lop who inspired the brand"
-              className="block aspect-[3/4] w-full object-cover"
+              className="block aspect-[3/4] w-full object-contain"
               loading="lazy"
-            />
-            <img
+            /><figcaption>At the pop-up booth with Haphy, the Holland lop who inspired the brand</figcaption></figure>
+            <figure className="min-w-0"><img
               src="/case-studies/phyphyya/popup-2026/booth-poster.jpg"
               alt="Booth display: Inspired by Haphy poster, Christmas tree hats, and QR code to the full catalog"
-              className="block aspect-[3/4] w-full object-cover"
+              className="block aspect-[3/4] w-full object-contain"
               loading="lazy"
-            />
-            <img
+            /><figcaption>Booth display: Inspired by Haphy poster, Christmas tree hats, and QR code to the full catalog</figcaption></figure>
+            <figure className="min-w-0"><img
               src="/case-studies/phyphyya/popup-2026/booth-table.jpg"
-              alt="Haphy Living booth table — postcards, knitted hats, and Etsy QR stand"
-              className="block aspect-[3/4] w-full object-cover"
+              alt="HaphyLiving booth table — postcards, knitted hats, and Etsy QR stand"
+              className="block aspect-[3/4] w-full object-contain"
               loading="lazy"
-            />
-            <img
+            /><figcaption>HaphyLiving booth table — postcards, knitted hats, and Etsy QR stand</figcaption></figure>
+            <figure className="min-w-0"><img
               src="/case-studies/phyphyya/popup-2026/pet-hat-on-dog.jpg"
-              alt="A Pomeranian wearing a red knitted Christmas pet hat from the Haphy Living booth"
-              className="block aspect-[3/4] w-full object-cover object-top"
+              alt="A Pomeranian wearing a red knitted Christmas pet hat from the HaphyLiving booth"
+              className="block aspect-[3/4] w-full object-contain object-top"
               loading="lazy"
-            />
+            /><figcaption>A Pomeranian wearing a red knitted Christmas pet hat from the HaphyLiving booth</figcaption></figure>
           </div>
         </div>
 
@@ -344,12 +332,12 @@ export default function PhyphyyaCaseStudy() {
             overseas hat supplier and paused it — the math didn&apos;t clear
             the Christmas window. Saying no to stock is part of the job.
           </p>
-          <img
+          <figure className="min-w-0"><img
             src="/case-studies/phyphyya/popup-2026/christmas-tote.jpg"
             alt="Print-on-demand Christmas tote — Haphy by the fireplace"
             className="block h-auto w-full max-w-3xl"
             loading="lazy"
-          />
+          /><figcaption>Print-on-demand Christmas tote — Haphy by the fireplace</figcaption></figure>
         </div>
         </CaseStudyInViewSection>
 
@@ -371,21 +359,21 @@ export default function PhyphyyaCaseStudy() {
 
           <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-2">
             <div className="min-w-0 space-y-6">
-              <img
+              <figure className="min-w-0"><img
                 src={logoConceptImg}
-                alt="Haphy Living logo concept — soft rounded wordmark"
+                alt="HaphyLiving logo concept — soft rounded wordmark"
                 className="block h-auto w-full"
                 loading="lazy"
-              />
+              /><figcaption>HaphyLiving logo concept — soft rounded wordmark</figcaption></figure>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {mascotCards.map((c) => (
-                  <img
-                    key={c.src}
+                  <figure key={c.src} className="min-w-0"><img
+                    
                     src={c.src}
                     alt={c.alt}
                     className="block h-auto w-full"
                     loading="lazy"
-                  />
+                  /><figcaption>{c.alt}</figcaption></figure>
                 ))}
               </div>
             </div>
@@ -441,10 +429,10 @@ export default function PhyphyyaCaseStudy() {
         <CaseStudyInViewSection className="border-t border-zinc-800 pt-12 space-y-8">
           <CaseStudyPrevNext currentSlug="phyphyya" />
           <Link
-            href="/"
+            href="/portfolio"
             className="text-sm font-medium text-zinc-400 transition hover:text-zinc-100"
           >
-            ← Back to home
+            ← All work
           </Link>
         </CaseStudyInViewSection>
       </CaseStudyContentLayout>

@@ -17,7 +17,7 @@ const ABOUT_SUBHEADING_CLASS =
 export const metadata = {
   title: "About | Angela Yang",
   description:
-    "Marketing designer in Vancouver—Precise Pipe, MINA AI, government services, and Haphy Living.",
+    "Marketing designer in Vancouver—Precise Pipe, MINA AI, government services, and HaphyLiving.",
 };
 
 export default function AboutPage() {
@@ -33,7 +33,7 @@ export default function AboutPage() {
         </p>
         <p>
           I run{" "}
-          <span className={ABOUT_EMPHASIS_CLASS}>Haphy Living</span>
+          <span className={ABOUT_EMPHASIS_CLASS}>HaphyLiving</span>
           , my own pet-lifestyle brand, where I own identity, products, the
           shop, and customer care.
         </p>

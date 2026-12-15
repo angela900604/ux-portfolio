@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { PORTFOLIO_LEFT_RAIL_WIDTH_CLASS } from "@/lib/portfolio-shell";
 import { SITE_GUTTER_CLASS, SITE_SHELL_CONTAINER } from "@/lib/site-shell";
 
@@ -15,33 +14,8 @@ const NAV_LINKS_CLASS =
 const NAV_LINK_BASE =
   "inline-flex min-h-[44px] items-center px-1 transition-opacity";
 
-const CLOCK_CLASS =
-  "pointer-events-none absolute left-1/2 top-1/2 z-0 hidden max-w-[min(100%,14rem)] -translate-x-1/2 -translate-y-1/2 truncate text-center text-[10px] font-medium uppercase leading-tight tracking-[0.18em] text-zinc-600 sm:block sm:max-w-none sm:text-[11px] sm:tracking-[0.2em]";
-
-function useLocaleDateTime() {
-  const [label, setLabel] = useState("");
-
-  useEffect(() => {
-    const format = () =>
-      new Date().toLocaleString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-      });
-    setLabel(format());
-    const id = window.setInterval(() => setLabel(format()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return label;
-}
-
 export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
   const pathname = usePathname();
-  const tick = useLocaleDateTime();
   const isPaper = theme === "paper";
 
   const brandTypography =
@@ -54,7 +28,7 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
   const navLinkClass = (href: string) => {
     const active =
       href === "/portfolio"
-        ? pathname === "/portfolio"
+        ? pathname === "/portfolio" || pathname.startsWith("/case-studies/")
         : pathname === href || pathname.startsWith(`${href}/`);
     if (isPaper) {
       return `${NAV_LINK_BASE} ${
@@ -74,10 +48,6 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
     ? "fixed top-0 left-0 right-0 z-[60] flex h-14 items-center border-b border-ink-line bg-paper/90 backdrop-blur-md"
     : "fixed top-0 left-0 right-0 z-[60] flex h-14 items-center border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-md";
 
-  const clockClass = isPaper
-    ? "pointer-events-none absolute left-1/2 top-1/2 z-0 hidden max-w-[min(100%,14rem)] -translate-x-1/2 -translate-y-1/2 truncate text-center text-[10px] font-medium uppercase leading-tight tracking-[0.18em] text-ink-muted sm:block sm:max-w-none sm:text-[11px] sm:tracking-[0.2em]"
-    : CLOCK_CLASS;
-
   const railBorderClass = isPaper ? "border-ink-line" : "border-zinc-800";
 
   return (
@@ -91,9 +61,6 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
             Angela Yang
           </Link>
         </div>
-        <p className={clockClass} aria-live="polite" aria-atomic="true">
-          {tick || "\u00a0"}
-        </p>
         <nav
           className={`relative z-[1] flex flex-1 shrink-0 items-center justify-end ${NAV_LINKS_CLASS}`}
         >
@@ -119,9 +86,6 @@ export function SiteTopNav({ theme = "dark" }: { theme?: "dark" | "paper" }) {
           className={`flex min-h-0 min-w-0 flex-1 items-stretch ${SITE_SHELL_CONTAINER}`}
         >
           <div className="relative flex h-full w-full min-w-0 items-center">
-            <p className={clockClass} aria-live="polite" aria-atomic="true">
-              {tick || "\u00a0"}
-            </p>
             <nav
               className={`relative z-[1] flex flex-1 shrink-0 items-center justify-end ${NAV_LINKS_CLASS}`}
             >
