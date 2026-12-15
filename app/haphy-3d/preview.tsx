@@ -1,7 +1,9 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { RoomBackdrop, RoomEntry } from "./entry-ui";
+import manifest from "../../public/haphy-3d/files/manifest.json";
 import { ACESFilmicToneMapping } from "three";
 import { ABOUT_BOOK } from "./layout-marks";
 import { CameraShot, ChristmasRoom } from "./scene";
@@ -29,8 +31,21 @@ const FRAME_SHOT: CameraShot = {
 type Panel = "about" | "info" | null;
 type Phase = "idle" | "zoom" | "work";
 
+class RoomCanvasBoundary extends Component<{children:ReactNode},{failed:boolean}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  render(){return this.state.failed?null:this.props.children;}
+}
+function SceneMounted({onReady}:{onReady:()=>void}){
+  useEffect(()=>{const id=requestAnimationFrame(()=>requestAnimationFrame(onReady));return ()=>cancelAnimationFrame(id);},[onReady]);
+  return null;
+}
 export default function Preview() {
-  const [ready, setReady] = useState<string[]>([]);
+  const [sceneReady,setSceneReady]=useState(false);
+  const [loadHaphy,setLoadHaphy]=useState(false);
+  const ready=useMemo(()=>manifest.ready.filter(file=>loadHaphy||file!=="haphy-multiview-v2.glb"),[loadHaphy]);
+  const markSceneReady=useRef(()=>setSceneReady(true)).current;
+  useEffect(()=>{if(!sceneReady)return;const id=window.setTimeout(()=>setLoadHaphy(true),500);return ()=>window.clearTimeout(id);},[sceneReady]);
   const [panel, setPanel] = useState<Panel>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [shot, setShot] = useState<CameraShot>(wideShot(false));
@@ -49,26 +64,6 @@ export default function Preview() {
   mobileRef.current = mobile;
   const busy = phase !== "idle";
 
-  useEffect(() => {
-    let stop = false;
-    const load = () => {
-      fetch("/haphy-3d/files/manifest.json")
-        .then((response) => {
-          if (!response.ok) throw new Error("Room asset manifest unavailable");
-          return response.json();
-        })
-        .then((body: { ready: string[] }) => {
-          if (!stop) setReady(body.ready);
-        })
-        .catch(() => undefined);
-    };
-    load();
-    const timer = window.setInterval(load, 4000);
-    return () => {
-      stop = true;
-      window.clearInterval(timer);
-    };
-  }, []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -114,20 +109,6 @@ export default function Preview() {
     [],
   );
 
-  const missing = useMemo(
-    () =>
-      [
-        "haphy-multiview-v2.glb",
-        "vintage-wooden-bookshelf.glb",
-        "red-brick-fireplace.glb",
-        "cream-fabric-armchair.glb",
-        "decorated-christmas-tree.glb",
-        "round-wooden-coffee-table.glb",
-        "vintage-blue-gold-hardcover-book.glb",
-        "wooden-window-and-curtains.glb",
-      ].filter((file) => !ready.includes(file)),
-    [ready],
-  );
 
   function backToRoom() {
     clearWorkTimers();
@@ -380,13 +361,16 @@ export default function Preview() {
           .story-photo img.is-compact { height: 96px; }
         }
       `}</style>
-      <div className={panel === "about" ? "haphy-stage is-reading" : "haphy-stage"}>
+      <RoomBackdrop/>
+      <div className={panel === "about" ? "haphy-stage is-reading relative" : "haphy-stage relative"} style={{opacity:sceneReady?1:0,transition:"opacity 450ms ease"}}>
+      <RoomCanvasBoundary>
       <Canvas
         frameloop={panel === "about" ? "never" : "always"}
         shadows="soft"
         camera={{ position: [0.22, 1.74, 3.55], fov: 39, near: 0.08, far: 24 }}
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.17 }}
       >
+        <Suspense fallback={null}>
         <ChristmasRoom
           ready={ready}
           shot={shot}
@@ -400,10 +384,14 @@ export default function Preview() {
           allowHaphyMove={!busy && !panel && veil === 0 && !portfolioPrompt}
           emphasizeBook={bookGlow}
         />
+        <SceneMounted onReady={markSceneReady}/>
+        </Suspense>
       </Canvas>
+      </RoomCanvasBoundary>
       </div>
 
-      {panel !== "about" && <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-end gap-2 p-4">
+      {panel !== "about" && <RoomEntry loading={!sceneReady}/>}
+      {panel !== "about" && <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end gap-2 p-4">
         <button
           type="button"
           className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
@@ -424,22 +412,14 @@ export default function Preview() {
       </div>}
 
       {panel !== "about" && (
-      <div className="absolute bottom-4 left-4 flex items-center gap-3">
+      <div className="absolute bottom-5 left-4 z-30 flex items-center gap-2 sm:bottom-8 sm:left-8" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
         <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
           About
         </button>
-        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginWork();}}>
-          Skip to portfolio
-        </a>
         <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={SHOP_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginShop();}}>Shop ↗</a>
       </div>
       )}
 
-      {missing.length > 0 && (
-        <p className="absolute bottom-4 right-4 max-w-xs rounded-xl bg-black/55 px-3 py-2 text-xs text-zinc-300">
-          Still waiting on {missing.length} model{missing.length === 1 ? "" : "s"}. The room fills in as each file downloads.
-        </p>
-      )}
 
       <div
         className="absolute inset-0 z-40 bg-black transition-opacity duration-700 ease-in-out motion-reduce:transition-none"

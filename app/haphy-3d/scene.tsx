@@ -12,7 +12,7 @@ import {
   SMAA,
   Vignette,
 } from "@react-three/postprocessing";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AdditiveBlending,
   Box3,
@@ -666,11 +666,11 @@ export function ChristmasRoom({
       {has("wooden-window-and-curtains.glb") && <WindowNight />}
       {has("wooden-window-and-curtains.glb") && <Snow count={reduced ? 42 : mobile ? 70 : 120} reduced={reduced} />}
       {has("haphy-multiview-v2.glb") && (
-        <HaphyActor
+        <Suspense fallback={null}><HaphyActor
           url="/haphy-3d/files/haphy-multiview-v2.glb?v=d176f0d"
           target={allowHaphyMove?haphyTarget:null}
           reduced={reduced}
-        />
+        /></Suspense>
       )}
       <ContactShadows position={[0, 0.008, 0.15]} opacity={0.43} scale={8} blur={3.0} far={3.2} color="#1c120e" />
       {showLabels && journalPosition && (
@@ -692,8 +692,8 @@ export function ChristmasRoom({
       {showLabels && (
         <Html position={[-.77,.37,-.35]} center zIndexRange={[20,0]}>
           <div className="haphy-hotspot-wrap" onPointerEnter={()=>setGiftHot(true)} onPointerLeave={()=>setGiftHot(false)}>
-            {giftHot&&<span className="haphy-object-tooltip" role="tooltip">Haphy Living ↗</span>}
-            <button className="haphy-hotspot" aria-label="Open Haphy Living shop in a new tab" onClick={onShop}/>
+            {giftHot&&<span className="haphy-object-tooltip" role="tooltip">HaphyLiving ↗</span>}
+            <button className="haphy-hotspot" aria-label="Open HaphyLiving shop in a new tab" onClick={onShop}/>
           </div>
         </Html>
       )}
