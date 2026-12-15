@@ -24,9 +24,9 @@ const BR_TLDR_METRICS: CaseStudyHeroTldrMetric[] = [
   {
     kicker: "Timeline",
     value: "3 months",
-    title: "Design cycle",
+    title: "Zero to App Store",
     detail:
-      "Requirements, Japan HQ alignment and build-ready UI within the three-month design cycle.",
+      "Requirements, Japan HQ sign-off, build-ready UI kit, and store UAT — all within 90 days.",
   },
   {
     kicker: "Reference benchmark",
@@ -84,7 +84,7 @@ const DESIGN_JOURNEY_SUBSECTION_IDS = [
 ] as const;
 
 const FINAL_PRODUCT_MARQUEE_SLIDES: readonly BaskinMarqueeSlide[] = [
-  20, 10, 3,
+  20, 9, 10, 3, 13, 5, 6, 8, 4,
 ].map((n) => ({
   src: ASSET(`final-screen-${String(n).padStart(2, "0")}.png`),
   alt: `BR31 Taiwan membership app — final screen ${n}`,
@@ -102,7 +102,89 @@ export default function BaskinRobbinsCaseStudy() {
 
   return (
     <article className="min-h-screen">
-      <div className="pt-6"><LiveAppLink href={APP_STORE_TW} /></div>
+      <header className="border-b border-zinc-800">
+        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
+          <div
+            className={`${CASE_STUDY_BODY_GRID} min-w-0 space-y-10 sm:space-y-12`}
+          >
+            <div>
+              <CaseStudyHeroTldr
+                metricValueClassName="text-pink-400"
+                headline={
+                  <>
+                    Lead designer on Taiwan&apos;s first BR31 membership app ·
+                    Cross-market Japan HQ alignment · 3-month design cycle
+                  </>
+                }
+                metrics={BR_TLDR_METRICS}
+              />
+              <LiveAppLink href={APP_STORE_TW} />
+            </div>
+
+            <div className="overflow-hidden bg-zinc-800">
+              <ImageLightbox
+                src={HERO_MEMBERSHIP.src}
+                alt={HERO_MEMBERSHIP.alt}
+                className="block w-full"
+                disableHoverScale
+              >
+                <Image
+                  src={HERO_MEMBERSHIP.src}
+                  alt={HERO_MEMBERSHIP.alt}
+                  width={1600}
+                  height={1000}
+                  quality={95}
+                  className="h-auto w-full object-cover object-[center_30%]"
+                  sizes="(max-width: 1480px) 100vw, 1200px"
+                  priority
+                />
+              </ImageLightbox>
+            </div>
+
+            <div className="space-y-6 sm:space-y-8">
+              <div className="min-w-0 w-full bg-zinc-800">
+                <ImageLightbox
+                  src={heroPrimary.src}
+                  alt={heroPrimary.alt}
+                  className="block w-full"
+                  disableHoverScale
+                >
+                  <Image
+                    src={heroPrimary.src}
+                    alt={heroPrimary.alt}
+                    width={1200}
+                    height={900}
+                    quality={95}
+                    className="h-auto w-full object-contain"
+                    sizes="(max-width: 1480px) 100vw, 1200px"
+                    priority
+                  />
+                </ImageLightbox>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                {heroSquarePair.map((img) => (
+                  <ImageLightbox
+                    key={img.src}
+                    src={img.src}
+                    alt={img.alt}
+                    className="relative aspect-square min-w-0 overflow-hidden bg-zinc-800"
+                    disableHoverScale
+                  >
+                    <Image
+                      src={img.src}
+                      alt={img.alt}
+                      fill
+                      quality={95}
+                      className="object-cover"
+                      sizes="(max-width: 768px) 50vw, 500px"
+                    />
+                  </ImageLightbox>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
 
       <CaseStudyContentLayout>
         <CaseStudyInViewSection
@@ -125,7 +207,7 @@ export default function BaskinRobbinsCaseStudy() {
           </p>
           <p className="text-zinc-400 leading-relaxed max-w-3xl">
             I was brought in to close that gap — design Taiwan&apos;s first BR31
-            membership app from zero, aligned with Japan HQ, with a three-month design cycle. My broader TurnCloud employment ran from July 2024 to November 2025.
+            membership app from zero, aligned with Japan HQ, designed in 3 months.
           </p>
           <div className="overflow-hidden">
             <ImageLightbox
@@ -185,7 +267,7 @@ export default function BaskinRobbinsCaseStudy() {
         id="final-product"
         className={`min-w-0 w-full ${sectionScroll}`}
       >
-        <div className="case-legacy-gallery"><figure className="min-w-0"><ImageLightbox src="/case-studies/baskin-robbins/final-screen-20.png" alt="31 Club home and loyalty entry point" className="block w-full" disableHoverScale><Image src="/case-studies/baskin-robbins/final-screen-20.png" alt="31 Club home and loyalty entry point" width={473} height={932} className="h-auto w-full object-contain" sizes="(max-width: 640px) 100vw, 600px" /></ImageLightbox><figcaption>31 Club home and loyalty entry point</figcaption></figure><figure className="min-w-0"><ImageLightbox src="/case-studies/baskin-robbins/final-screen-03.png" alt="31 Club membership interface" className="block w-full" disableHoverScale><Image src="/case-studies/baskin-robbins/final-screen-03.png" alt="31 Club membership interface" width={473} height={932} className="h-auto w-full object-contain" sizes="(max-width: 640px) 100vw, 600px" /></ImageLightbox><figcaption>31 Club membership interface</figcaption></figure></div>
+        <BaskinFinalScreensMarquee slides={FINAL_PRODUCT_MARQUEE_SLIDES} />
       </CaseStudyInViewSection>
 
       <CaseStudyContentLayout containerClassName="!pt-0 sm:!pt-0">
@@ -335,6 +417,7 @@ export default function BaskinRobbinsCaseStudy() {
                 alt={PAGE_FLOW_MEMBER_ZONE.alt}
                 width={PAGE_FLOW_MEMBER_ZONE.width}
                 height={PAGE_FLOW_MEMBER_ZONE.height}
+                unoptimized
                 className="h-auto w-full object-contain"
                 sizes="(max-width: 1280px) 100vw, 1200px"
               />
@@ -360,10 +443,10 @@ export default function BaskinRobbinsCaseStudy() {
         <CaseStudyInViewSection className="border-t border-zinc-800 pt-12 space-y-8">
           <CaseStudyPrevNext currentSlug="baskin-robbins" />
           <Link
-            href="/portfolio"
+            href="/"
             className="text-sm font-medium text-zinc-400 hover:text-zinc-100 transition"
           >
-            ← All work
+            ← Back to home
           </Link>
         </CaseStudyInViewSection>
       </CaseStudyContentLayout>
