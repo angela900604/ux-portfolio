@@ -37,7 +37,7 @@ class RoomCanvasBoundary extends Component<{children:ReactNode},{failed:boolean}
   render(){return this.state.failed?null:this.props.children;}
 }
 function SceneMounted({onReady}:{onReady:()=>void}){
-  useEffect(()=>{const id=requestAnimationFrame(()=>requestAnimationFrame(onReady));return ()=>cancelAnimationFrame(id);},[onReady]);
+  useEffect(()=>{let second=0;const id=requestAnimationFrame(()=>{second=requestAnimationFrame(onReady);});return ()=>{cancelAnimationFrame(id);cancelAnimationFrame(second);};},[onReady]);
   return null;
 }
 export default function Preview() {
@@ -412,7 +412,7 @@ export default function Preview() {
       </div>}
 
       {panel !== "about" && (
-      <div className="absolute bottom-5 left-4 z-30 flex items-center gap-2 sm:bottom-8 sm:left-8" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
+      <div className="absolute bottom-24 left-4 z-30 flex items-center gap-2 sm:bottom-8 sm:left-8" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
         <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
           About
         </button>
