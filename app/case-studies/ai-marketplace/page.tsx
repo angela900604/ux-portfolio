@@ -439,12 +439,7 @@ export default function AiMarketplaceCaseStudy() {
             shipped from the same parts. One source of truth for spacing, type,
             and states — no one-off screens.
           </p>
-          <div className="w-full max-w-3xl space-y-3">
-            <div className="overflow-hidden">
-              <figure className="min-w-0"><Image src="/case-studies/mina/component-library-cover.png" alt="MINA design system component library overview" width={1024} height={633} className="h-auto w-full object-contain" sizes="(max-width:640px) 100vw, 900px"/><figcaption>Static design system overview — shared components and visual foundations.</figcaption></figure>
-            </div>
-          </div>
-        </CaseStudyInViewSection>
+          </CaseStudyInViewSection>
 
         <CaseStudyInViewSection
           id="parenting-copilot"

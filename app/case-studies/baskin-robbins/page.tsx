@@ -24,9 +24,9 @@ const BR_TLDR_METRICS: CaseStudyHeroTldrMetric[] = [
   {
     kicker: "Timeline",
     value: "3 months",
-    title: "Zero to App Store",
+    title: "Design cycle",
     detail:
-      "Requirements, Japan HQ sign-off, build-ready UI kit, and store UAT — all within 90 days.",
+      "Requirements, Japan HQ alignment and build-ready UI within the three-month design cycle.",
   },
   {
     kicker: "Reference benchmark",

@@ -33,3 +33,17 @@ for(let i=0;i<4;i++){
 }
 await patched("Screenshot 2023-06-16 at 9.33 1.png","ea-events",1475,594,900,362,event);
 console.log("Prepared 4 editorial media derivatives");
+
+async function optimizeBrandGallery(dir){
+ for(const e of await fs.readdir(dir,{withFileTypes:true})){
+  const file=path.join(dir,e.name);
+  if(e.isDirectory()){await optimizeBrandGallery(file);continue;}
+  if(!/\.(png|jpe?g)$/i.test(e.name))continue;
+  const rel=path.relative(source("phyphyya"),file).replace(/\.(png|jpe?g)$/i,".webp");
+  const dest=path.join(out,"phyphyya",rel);
+  await fs.mkdir(path.dirname(dest),{recursive:true});
+  await sharp(file).resize({width:1400,height:1400,fit:"inside",withoutEnlargement:true}).webp({quality:81}).toFile(dest);
+ }
+}
+await optimizeBrandGallery(source("phyphyya"));
+console.log("Optimized HaphyLiving gallery");

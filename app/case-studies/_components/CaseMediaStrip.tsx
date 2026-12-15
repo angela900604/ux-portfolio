@@ -10,5 +10,5 @@ function MediaTile({item,priority,compact}:{item:CaseMedia;priority:boolean;comp
  </div>;
 }
 export function CaseMediaStrip({media,priority=false,compact=false}:{media:readonly CaseMedia[];priority?:boolean;compact?:boolean}){
- return <figure className={`case-media-strip ${compact?"case-media-compact":""}`}><div className="case-media-grid" style={{gridTemplateColumns:`repeat(${media.length},minmax(0,1fr))`}}>{media.map(item=><MediaTile key={item.src} item={item} priority={priority} compact={compact}/>)}</div>{!compact&&<figcaption>{media.map(x=>x.alt).join(" · ")}</figcaption>}</figure>;
+ return <div className={`case-media-strip ${compact?"case-media-compact":""}`}><div className="case-media-grid" data-count={media.length} style={{gridTemplateColumns:`repeat(${media.length},minmax(0,1fr))`}}>{media.map(item=><figure key={item.src} className="case-media-item"><MediaTile item={item} priority={priority} compact={compact}/>{!compact&&<figcaption>{item.alt}</figcaption>}</figure>)}</div></div>;
 }

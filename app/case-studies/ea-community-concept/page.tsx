@@ -36,8 +36,8 @@ const HI_FI_SCREENS = [
   },
   {
     src: "/case-media/ea-interest.webp",
-    width: 1440,
-    height: 900,
+    width: 1512,
+    height: 982,
     alt: "Community search high-fidelity concept — Art Gallery keyword surfaces matching communities, events, and people",
     caption:
       "Search results for “Art Gallery” — illustrative community and event names, with sample schedules.",

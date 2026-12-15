@@ -8,12 +8,12 @@ export const CASE_EDITORIAL:Record<string,CaseEditorial>={
  "e-invoice-app":{
   accent:"#a5dfc2",overview:"Shipped for 20M+ users across five user segments, including seniors, foreign residents and people with low vision.",
   metrics:[m("Scale","20M+","Taiwan public-service app users"),m("Outcome","24% → 18%","Missed top-tier prize redemptions; client-reported, one month after launch"),m("Testing","12","Moderated prototype usability sessions")],
-  media:[img("/case-studies/e-invoice/case-assets/before-after-overview.png","Before and after: e-invoice redesign")]
+  media:[img("/case-studies/e-invoice/case-assets/homepage-hub.png","Redesigned homepage and scan entry"),img("/case-studies/e-invoice/case-assets/solution-final-02.png","Invoice detail and paper receipt view"),img("/case-studies/e-invoice/case-assets/settings-homepage-display.png","Customizable homepage settings")]
  },
  "ai-marketplace":{
   accent:"#eca48e",overview:"Sole designer on MINA, an AI-native marketplace for parents. Listing funnel, trust-first surfaces and a shared design system.",
   metrics:[m("Outcome","+30%","Completed listings after the listing-flow redesign; PostHog cohort comparison"),m("System","50+","Components supporting three major product flows"),m("Ownership","1","Sole designer, working with a PM and five engineers")],
-  media:[img("/case-studies/mina/mina-create-flow-one-photo-multi.png","One photo to multiple listings"),img("/case-studies/mina/selling%20agent.png","AI selling agent and listing review flow")]
+  media:[img("/case-studies/mina/mina-create-flow-workaround.png","Earlier listing workflow"),img("/case-studies/mina/mina-create-flow-one-photo-multi.png","Redesigned one-photo multi-listing workflow")]
  },
  "phyphyya":{
   accent:"#b8cbe4",overview:"An independent pet-lifestyle brand built around my Holland lop: original character IP, illustration, product design and retail.",
