@@ -1,4 +1,17 @@
-import { CaseEditorialShell } from "./_components/CaseEditorialShell";
-export default function CaseStudiesLayout({children}:{children:React.ReactNode}){
-  return <CaseEditorialShell>{children}</CaseEditorialShell>;
+import { CaseStudyLeftAside } from "@/app/components/CaseStudyLeftAside";
+import { PortfolioTwoColumnShell } from "@/app/components/PortfolioTwoColumnShell";
+
+export default function CaseStudiesLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <PortfolioTwoColumnShell
+      mainWidth="full"
+      leftAside={<CaseStudyLeftAside />}
+    >
+      {children}
+    </PortfolioTwoColumnShell>
+  );
 }

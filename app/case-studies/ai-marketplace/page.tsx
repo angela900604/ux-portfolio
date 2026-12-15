@@ -1,4 +1,3 @@
-import { MinaInstagramGrid } from "./marketing/MinaInstagramGrid";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -89,10 +88,23 @@ export const metadata = {
 export default function AiMarketplaceCaseStudy() {
   return (
     <article className="min-h-screen">
-      
-
-      <CaseStudyContentLayout>
-        <CaseStudyInViewSection id="product-overview" className="space-y-5"><p className={`max-w-3xl ${CS_BODY}`}>
+      <header className="border-b border-zinc-800">
+        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
+          <div
+            className={`${CASE_STUDY_BODY_GRID} flex min-w-0 flex-col overflow-x-hidden`}
+          >
+            <div className="mb-10 sm:mb-12">
+              <CaseStudyHeroTldr
+                metricValueClassName="text-[#B75E45]"
+                headline={
+                  <>
+                    Sole designer on MINA — AI-native marketplace for parents ·
+                    Listing funnel, trust-first surfaces, and system work
+                  </>
+                }
+                metrics={MINA_TLDR_METRICS}
+              />
+              <p className={`mt-10 max-w-3xl ${CS_BODY}`}>
                 Parents don&apos;t fill out forms — they chat. A parent uploads a
                 pile of photos and describes what they&apos;re selling in their
                 own words, and the AI turns that conversation into listings: it
@@ -100,7 +112,11 @@ export default function AiMarketplaceCaseStudy() {
                 one-tap publish. The parent just checks and confirms. The flow was
                 designed to feel like talking, not filing — no listing-by-listing
                 form grind.
-              </p><figure className="w-full min-w-0 overflow-hidden bg-zinc-800">
+              </p>
+            </div>
+
+            <div className="flex w-full min-w-0 flex-col gap-3">
+              <figure className="w-full min-w-0 overflow-hidden bg-zinc-800">
                 <div
                   className="relative w-full min-h-0"
                   style={{ aspectRatio: `${MINA_HERO_VID_W} / ${MINA_HERO_VID_H}` }}
@@ -110,17 +126,79 @@ export default function AiMarketplaceCaseStudy() {
                     width={MINA_HERO_VID_W}
                     height={MINA_HERO_VID_H}
                     poster={MINA_HERO}
+                    autoPlay
+                    loop
                     muted
                     playsInline
-                    preload="none"
-                    controls
+                    preload="auto"
                     aria-label="MINA hero: three iPhone flows—Parenting Copilot, create listing with AI tags, and offer flow."
                   >
                     <source src={MINA_HERO_VID_SOURCES.mp4} type="video/mp4" />
                     <source src={MINA_HERO_VID_SOURCES.webm} type="video/webm" />
                   </video>
                 </div>
-              <figcaption>Product walkthrough — Parenting Copilot, AI listing and offer flows.</figcaption></figure></CaseStudyInViewSection>
+              </figure>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:grid-rows-2">
+                <div className="flex min-h-0 items-center justify-center overflow-hidden bg-black sm:row-span-2">
+                  <ImageLightbox
+                    src={MINA_MOCKUP_HAND}
+                    alt="MINA Parenting Copilot on iPhone, held in hand against a light textured background"
+                    className="block w-full"
+                    disableHoverScale
+                  >
+                    <Image
+                      src={MINA_MOCKUP_HAND}
+                      alt="MINA Parenting Copilot on iPhone, held in hand against a light textured background"
+                      width={720}
+                      height={1024}
+                      className="h-auto w-full object-contain object-center"
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                    />
+                  </ImageLightbox>
+                </div>
+                <div className="flex min-h-0 items-center justify-center overflow-hidden bg-black">
+                  <ImageLightbox
+                    src={MINA_MOCKUP_ISO}
+                    alt="MINA listing detail shown in an isometric iPhone mockup"
+                    className="block w-full"
+                    disableHoverScale
+                  >
+                    <Image
+                      src={MINA_MOCKUP_ISO}
+                      alt="MINA listing detail shown in an isometric iPhone mockup"
+                      width={1024}
+                      height={576}
+                      className="h-auto w-full object-contain object-center"
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                    />
+                  </ImageLightbox>
+                </div>
+                <div className="flex min-h-0 items-center justify-center overflow-hidden bg-black">
+                  <ImageLightbox
+                    src={MINA_MOCKUP_SOFA}
+                    alt="MINA review listing screen shown on iPhone mockup on a leather sofa"
+                    className="block w-full"
+                    disableHoverScale
+                  >
+                    <Image
+                      src={MINA_MOCKUP_SOFA}
+                      alt="MINA review listing screen shown on iPhone mockup on a leather sofa"
+                      width={1024}
+                      height={576}
+                      className="h-auto w-full object-contain object-center"
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                    />
+                  </ImageLightbox>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </header>
+
+      <CaseStudyContentLayout>
         <CaseStudyInViewSection
           id="context"
           className="scroll-mt-28 space-y-6 sm:scroll-mt-32 sm:space-y-8"
@@ -249,6 +327,7 @@ export default function AiMarketplaceCaseStudy() {
                     width={MINA_SELLING_AGENT_W}
                     height={MINA_SELLING_AGENT_H}
                     className="h-auto w-full object-contain"
+                    unoptimized
                     sizes="(max-width: 640px) 100vw, min(896px, calc(100vw - 126px))"
                   />
                 </ImageLightbox>
@@ -370,6 +449,7 @@ export default function AiMarketplaceCaseStudy() {
                             width={MINA_CREATE_FLOW_WORKAROUND_W}
                             height={MINA_CREATE_FLOW_WORKAROUND_H}
                             className="h-auto w-full object-contain"
+                            unoptimized
                             sizes="(max-width: 1024px) 42vw, 200px"
                           />
                         </ImageLightbox>
@@ -406,6 +486,7 @@ export default function AiMarketplaceCaseStudy() {
                             width={MINA_CREATE_FLOW_ONE_PHOTO_MULTI_W}
                             height={MINA_CREATE_FLOW_ONE_PHOTO_MULTI_H}
                             className="h-auto w-full object-contain"
+                            unoptimized
                             sizes="(max-width: 1024px) 42vw, 200px"
                           />
                         </ImageLightbox>
@@ -439,7 +520,17 @@ export default function AiMarketplaceCaseStudy() {
             shipped from the same parts. One source of truth for spacing, type,
             and states — no one-off screens.
           </p>
-          </CaseStudyInViewSection>
+          <div className="w-full max-w-3xl space-y-3">
+            <div className="overflow-hidden">
+              <iframe
+                title="MINA UI component library portfolio (HTML)"
+                src="/case-studies/mina/ui_component_library_portfolio.html"
+                className="block h-[min(88vh,1100px)] w-full border-0 bg-[#F8EFEC]"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </CaseStudyInViewSection>
 
         <CaseStudyInViewSection
           id="parenting-copilot"
@@ -470,6 +561,7 @@ export default function AiMarketplaceCaseStudy() {
                     width={MINA_COPILOT_FLOW_W}
                     height={MINA_COPILOT_FLOW_H}
                     className="h-auto w-full object-contain"
+                    unoptimized
                     sizes="(max-width: 640px) 100vw, min(896px, calc(100vw - 126px))"
                   />
                 </ImageLightbox>
@@ -478,19 +570,13 @@ export default function AiMarketplaceCaseStudy() {
           </div>
         </CaseStudyInViewSection>
 
-        <CaseStudyInViewSection id="social-launch" className="scroll-mt-24 space-y-6">
-          <h2 className={CASE_STUDY_SECTION_TITLE_CLASS}>Social &amp; launch campaign</h2>
-          <p className={CS_BODY}>Alongside product design, I created Instagram and launch graphics for MINA. The creative connects the marketplace to everyday parenting moments, makes the listing and circulation experience approachable, and carries the product identity across the social channel.</p>
-          <p className={CS_BODY}>Deliverables include campaign artwork, Instagram posts and social storytelling. These are creative outputs; no separate social-channel performance figures are claimed here.</p>
-          <MinaInstagramGrid/>
-        </CaseStudyInViewSection>
         <CaseStudyInViewSection className="border-t border-zinc-800 pt-12 space-y-8">
           <CaseStudyPrevNext currentSlug="ai-marketplace" />
           <Link
-            href="/portfolio"
+            href="/"
             className="text-sm font-medium text-zinc-400 hover:text-zinc-100 transition"
           >
-            ← All work
+            ← Back to home
           </Link>
         </CaseStudyInViewSection>
       </CaseStudyContentLayout>

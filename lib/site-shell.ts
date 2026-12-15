@@ -30,7 +30,7 @@ export const SITE_SHELL_CONTAINER = `${SITE_SHELL_INNER} ${SITE_GUTTER_CLASS}`;
 
 /** Primary project title — same as Home case-study card titles. */
 export const CASE_STUDY_SIDEBAR_TITLE_CLASS =
-  "text-lg font-normal tracking-tight text-[var(--brand-text)] sm:text-xl";
+  "text-lg font-normal tracking-tight text-zinc-200 sm:text-xl";
 
 /** Primary project title scale (in-page heroes). */
 export const CASE_STUDY_PRIMARY_TITLE_CLASS =

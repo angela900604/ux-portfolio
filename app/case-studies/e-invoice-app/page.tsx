@@ -1,4 +1,3 @@
-import { LiveAppLink } from "../_components/LiveAppLink";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,8 +24,6 @@ export const metadata = {
   description:
     "Government mobile app used by ~20 million people: trust & inclusion at national scale—multi-segment research (age, language, accessibility), competitive benchmarking, IA, and measurable lifts in activation (onboarding) and retention (login success).",
 };
-
-const APP_STORE_TW = "https://apps.apple.com/tw/app/%E7%B5%B1%E4%B8%80%E7%99%BC%E7%A5%A8%E5%85%8C%E7%8D%8E/id1445981329";
 
 const FIGMA_MOCKUP_PAGE =
   "https://www.figma.com/design/xvssk9Yfmx51aiSpwWE8sv/APP-Mockup?node-id=2103-5106&t=Ynz1CgBhJkN04Gfz-1";
@@ -282,10 +279,41 @@ const FINAL_SOLUTION_MARQUEE_SLIDES = FINAL_SOLUTION_SCREENS.flatMap((item) => {
 export default function EInvoiceCaseStudy() {
   return (
     <article className="min-h-screen">
-      <div className="pt-6"><LiveAppLink href={APP_STORE_TW} /></div>
+      <header className="border-b border-zinc-800">
+        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
+          <div
+            className={`${CASE_STUDY_BODY_GRID} min-w-0 overflow-x-hidden space-y-10 sm:space-y-12`}
+          >
+          <div>
+            <EInvoiceHeroTldr />
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-8 sm:gap-10">
+            {HERO_MOCK_GALLERY.map((img) => (
+              <ImageLightbox
+                key={img.src}
+                src={img.src}
+                alt={img.alt}
+                className="block w-full"
+                disableHoverScale
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={img.width}
+                  height={img.height}
+                  className="h-auto w-full max-w-full"
+                  sizes="(max-width: 1480px) 100vw, 1280px"
+                  unoptimized
+                />
+              </ImageLightbox>
+            ))}
+          </div>
+          </div>
+        </div>
+      </header>
 
       <CaseStudyContentLayout>
-        <CaseStudyInViewSection id="product-screens" className="space-y-4"><h2 className={CASE_STUDY_SECTION_TITLE_CLASS}>Product screens</h2><div className="case-legacy-gallery"><figure className="min-w-0"><ImageLightbox src="/case-studies/e-invoice/case-assets/homepage-hub.png" alt="Redesigned home and scan entry point" className="block w-full" disableHoverScale><Image src="/case-studies/e-invoice/case-assets/homepage-hub.png" alt="Redesigned home and scan entry point" width={473} height={932} className="h-auto w-full object-contain" sizes="(max-width: 640px) 100vw, 600px" /></ImageLightbox><figcaption>Redesigned home and scan entry point</figcaption></figure><figure className="min-w-0"><ImageLightbox src="/case-studies/e-invoice/case-assets/guided-onboarding.png" alt="Guided onboarding for essential settings" className="block w-full" disableHoverScale><Image src="/case-studies/e-invoice/case-assets/guided-onboarding.png" alt="Guided onboarding for essential settings" width={473} height={932} className="h-auto w-full object-contain" sizes="(max-width: 640px) 100vw, 600px" /></ImageLightbox><figcaption>Guided onboarding for essential settings</figcaption></figure><figure className="min-w-0"><ImageLightbox src="/case-studies/e-invoice/case-assets/face-id-quick-verification.png" alt="Face ID quick verification" className="block w-full" disableHoverScale><Image src="/case-studies/e-invoice/case-assets/face-id-quick-verification.png" alt="Face ID quick verification" width={473} height={932} className="h-auto w-full object-contain" sizes="(max-width: 640px) 100vw, 600px" /></ImageLightbox><figcaption>Face ID quick verification</figcaption></figure><figure className="min-w-0"><ImageLightbox src="/case-studies/e-invoice/case-assets/settings-homepage-display.png" alt="Customizable home screen settings" className="block w-full" disableHoverScale><Image src="/case-studies/e-invoice/case-assets/settings-homepage-display.png" alt="Customizable home screen settings" width={473} height={932} className="h-auto w-full object-contain" sizes="(max-width: 640px) 100vw, 600px" /></ImageLightbox><figcaption>Customizable home screen settings</figcaption></figure></div></CaseStudyInViewSection>
         <ProblemPersonasBlock />
       </CaseStudyContentLayout>
 
@@ -477,7 +505,7 @@ export default function EInvoiceCaseStudy() {
               height={2520}
               className="h-auto w-full object-contain"
               sizes="(max-width: 1024px) 100vw, 1024px"
-              
+              unoptimized
             />
           </Link>
         </CaseStudyInViewSection>
@@ -505,7 +533,7 @@ export default function EInvoiceCaseStudy() {
               height={1450}
               className="h-auto w-full object-contain object-top"
               sizes="(max-width: 1024px) 100vw, 1024px"
-              
+              unoptimized
             />
           </Link>
         </CaseStudyInViewSection>
@@ -579,10 +607,10 @@ export default function EInvoiceCaseStudy() {
             currentSlug="e-invoice-app"
             leading={
               <Link
-                href="/portfolio"
+                href="/"
                 className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-100"
               >
-                ← All work
+                ← Back to home
               </Link>
             }
           />

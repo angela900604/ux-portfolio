@@ -1,5 +1,6 @@
 import { SiteTopNav } from "@/app/components/SiteTopNav";
 import { PortfolioLeftColumn } from "@/app/components/PortfolioLeftColumn";
+import { SiteSimpleFooter } from "@/app/components/SiteSimpleFooter";
 import { SITE_GUTTER_CLASS, SITE_SHELL_CONTAINER } from "@/lib/site-shell";
 
 type MainWidth = "editorial" | "full";
@@ -32,7 +33,7 @@ export function PortfolioTwoColumnShell({
   const shellClass =
     theme === "paper"
       ? "flex min-h-dvh flex-col overflow-x-hidden bg-paper text-ink lg:h-dvh lg:max-h-dvh lg:overflow-hidden"
-      : "brand-editorial flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:max-h-dvh lg:overflow-hidden";
+      : "flex min-h-dvh flex-col overflow-x-hidden bg-zinc-950 text-zinc-100 lg:h-dvh lg:max-h-dvh lg:overflow-hidden";
 
   return (
     <div className={shellClass}>
@@ -40,8 +41,9 @@ export function PortfolioTwoColumnShell({
       <div className="flex flex-col pt-14 lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden">
         {leftAside ?? <PortfolioLeftColumn />}
 
-        <main className="order-2 min-w-0 w-full flex-1 overflow-x-hidden font-sans lg:order-none lg:min-h-0 lg:overflow-y-auto" style={{fontFamily:"var(--brand-font-body)"}}>
+        <main className="order-2 min-w-0 w-full flex-1 overflow-x-hidden font-sans lg:order-none lg:min-h-0 lg:overflow-y-auto">
           <div className={MAIN_INNER[mainWidth]}>{children}</div>
+          <SiteSimpleFooter />
         </main>
       </div>
     </div>

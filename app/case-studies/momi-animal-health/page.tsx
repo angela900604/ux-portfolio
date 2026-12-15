@@ -11,7 +11,7 @@ import { CASE_STUDY_BODY_GRID, CASE_STUDY_SECTION_TITLE_CLASS, SITE_SHELL_INNER 
 export const metadata = {
   title: "MOMI Animal Health | Angela Yang",
   description:
-    "MOMI Animal Health: marketing design and eCommerce support in Taiwan’s niche rabbit-care market—helped drive +75% online sales growth across eight months.",
+    "MOMI Animal Health: marketing design and eCommerce support in Taiwan’s niche rabbit-care market—helped drive +75% online sales growth in two months.",
 };
 
 const MOMI_ASSET = (n: string) => `/case-studies/momi-animal-health/${n}`;
@@ -117,10 +117,10 @@ function Section({
 export default function MomiAnimalHealthCaseStudy() {
   return (
     <article className="min-h-screen">
-      <section className="border-b border-zinc-800">
-        <div className={`${SITE_SHELL_INNER} py-6`}>
+      <header className="border-b border-zinc-800">
+        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
           <div
-            className={`${CASE_STUDY_BODY_GRID} grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2`}
+            className={`${CASE_STUDY_BODY_GRID} flex min-w-0 flex-col gap-6 sm:gap-8`}
           >
             {HERO_GALLERY.map((img, i) => (
               <div
@@ -140,14 +140,15 @@ export default function MomiAnimalHealthCaseStudy() {
                     height={img.height}
                     className="h-auto w-full max-w-full"
                     sizes="(max-width: 1480px) 100vw, 1280px"
-                    loading="lazy"
+                    priority={i === 0}
+                    unoptimized
                   />
                 </ImageLightbox>
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </header>
 
       <CaseStudyContentLayout contentClassName="space-y-20 sm:space-y-24">
         <Section id="what-i-did" kicker="01 · What I did" title="What I did">
@@ -228,10 +229,10 @@ export default function MomiAnimalHealthCaseStudy() {
         <CaseStudyInViewSection className="space-y-8 border-t border-zinc-800 pt-12">
           <CaseStudyPrevNext currentSlug="momi-animal-health" />
           <Link
-            href="/portfolio"
+            href="/"
             className="text-sm font-medium text-zinc-400 transition hover:text-zinc-100"
           >
-            ← All work
+            ← Back to home
           </Link>
         </CaseStudyInViewSection>
       </CaseStudyContentLayout>

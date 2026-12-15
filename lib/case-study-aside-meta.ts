@@ -108,11 +108,6 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     },
     textLinks: [
       {
-        href: "https://apps.apple.com/tw/app/id1445981329",
-        label: "View on the App Store",
-        external: true,
-      },
-      {
         href: E_INVOICE_FIGMA_APP_MOCKUP,
         label: "Figma · APP mockup",
         external: true,
@@ -147,8 +142,8 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
         external: true,
       },
       {
-        href: "/case-studies/ai-marketplace#social-launch",
-        label: "Social & launch campaign",
+        href: "/case-studies/ai-marketplace/marketing",
+        label: "Marketing designer · Instagram grid",
         external: false,
       },
     ],
@@ -217,8 +212,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
         label: "Team",
         value: "Japan HQ design and product teams, Taiwan engineering",
       },
-      { label: "Project design cycle", value: "3 months" },
-      { label: "TurnCloud employment", value: "Jul 2024 – Nov 2025" },
+      { label: "Timeline", value: "Jul 2024 – Nov 2025" },
       {
         label: "Outcome",
         value:
@@ -241,7 +235,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     items: [
       { label: "Role", value: "UX/UI Design Intern, AtlasNova" },
       { label: "Team", value: "Product manager, engineering" },
-      { label: "Timeline", value: "Oct 2023 – Jun 2024" },
+      { label: "Timeline", value: "Internship" },
       {
         label: "Outcome",
         value:
@@ -309,7 +303,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
   "phyphyya": {
     eyebrowTags: marketingDisciplineTagsForCaseStudySlug("phyphyya")!,
     eyebrowAsProjectCardTag: true,
-    title: "HaphyLiving",
+    title: "Haphy Living",
     subtitle:
       "Original brand IP for a pet-lifestyle label—mascot, identity system, Etsy shop, and in-person Christmas market pop-ups.",
     items: [
@@ -327,7 +321,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     textLinks: [
       {
         href: HAPHY_LIVING_SHOP_URL,
-        label: "Etsy · HaphyLiving",
+        label: "Etsy · Haphy Living",
         external: true,
       },
       {
@@ -343,7 +337,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     eyebrowTags: marketingDisciplineTagsForCaseStudySlug("momi-animal-health")!,
     eyebrowAsProjectCardTag: true,
     title: "MOMI Animal Health",
-    subtitle: "Helped drive +75% online sales growth across eight months.",
+    subtitle: "Helped drive +75% online sales growth in two months.",
     items: [
       { label: "Timeline", value: "Feb 2021 – Sep 2021 (8 months)" },
       {

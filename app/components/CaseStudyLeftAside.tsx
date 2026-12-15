@@ -46,7 +46,7 @@ export function CaseStudyLeftAside() {
       className={`${PORTFOLIO_LEFT_RAIL_CLASS} font-sans`}
       aria-label="Project summary"
     >
-      <div className="min-w-0 shrink-0 space-y-4 break-words">
+      <div className="min-w-0 shrink-0 space-y-4">
         {meta.eyebrow && !meta.eyebrowAsProjectCardTag && !meta.eyebrowTags?.length ? (
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-500">
             {meta.eyebrow}

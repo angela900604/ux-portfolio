@@ -70,7 +70,34 @@ function Section({
 export default function AdmissionHubCaseStudy() {
   return (
     <article className="min-h-screen">
-      
+      <header className="border-b border-zinc-800">
+        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
+          <div className={`${CASE_STUDY_BODY_GRID} min-w-0 space-y-6`}>
+            <p className="max-w-3xl text-[15px] font-normal leading-[1.65] text-zinc-400">
+              Study-abroad brand in Toronto—Instagram cadence toward Canada-life
+              content, SEO articles, and funnel analytics.
+            </p>
+            <div className="overflow-hidden">
+              <ImageLightbox
+                src={AH_ASSET("case-hero-cover.png")}
+                alt="Admission Hub promotional flyer mockup — Working Holiday COOP and Canada study messaging"
+                className="block w-full"
+                disableHoverScale
+              >
+                <Image
+                  src={AH_ASSET("case-hero-cover.png")}
+                  alt="Admission Hub promotional flyer mockup — Working Holiday COOP and Canada study messaging"
+                  width={1200}
+                  height={675}
+                  className="h-auto w-full object-cover object-[center_40%]"
+                  sizes="(max-width: 768px) 100vw, 1080px"
+                  priority
+                />
+              </ImageLightbox>
+            </div>
+          </div>
+        </div>
+      </header>
 
       <CaseStudyContentLayout
         contentClassName="space-y-20 sm:space-y-24"
@@ -109,16 +136,16 @@ export default function AdmissionHubCaseStudy() {
 
           <figure className="mt-10 bg-zinc-900/40/25">
             <ImageLightbox
-              src={"/case-media/admission-social.webp"}
-              alt="Admission Hub — Dragon Boat Festival social artwork (contact details removed)"
+              src={AH_ASSET("dragon-boat-and-coop-creative.png")}
+              alt="Admission Hub — Dragon Boat Festival Instagram post mockup beside Working Holiday COOP service flyer for Canada ADM"
               className="block w-full"
               disableHoverScale
             >
               <Image
-                src={"/case-media/admission-social.webp"}
-                alt="Admission Hub — Dragon Boat Festival social artwork (contact details removed)"
-                width={343}
-                height={320}
+                src={AH_ASSET("dragon-boat-and-coop-creative.png")}
+                alt="Admission Hub — Dragon Boat Festival Instagram post mockup beside Working Holiday COOP service flyer for Canada ADM"
+                width={1024}
+                height={556}
                 className="block h-auto w-full"
                 sizes="(max-width: 896px) 100vw, 896px"
               />
@@ -318,10 +345,10 @@ export default function AdmissionHubCaseStudy() {
         <CaseStudyInViewSection className="space-y-8 border-t border-zinc-800 pt-12">
           <CaseStudyPrevNext currentSlug="admission-hub" />
           <Link
-            href="/portfolio"
+            href="/"
             className="text-sm font-medium text-zinc-400 transition hover:text-zinc-100"
           >
-            ← All work
+            ← Back to home
           </Link>
         </CaseStudyInViewSection>
       </CaseStudyContentLayout>

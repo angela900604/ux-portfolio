@@ -1,8 +1,7 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
-import { RoomInfo } from "./room-info";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import {
   HAPHY_LIVING_PRODUCT_IMAGES,
   HAPHY_LIVING_SHOP_INSTAGRAM_URL,
@@ -19,7 +18,39 @@ const TRAVEL = ["hong-kong.png", "budapest.png", "hallstatt-mist.png", "sf-golde
   .map((file) => BEYOND_PHOTOGRAPHY_GALLERY.find((item) => item.src.endsWith(file)))
   .filter((item): item is (typeof BEYOND_PHOTOGRAPHY_GALLERY)[number] => Boolean(item));
 
-const PAGE_COUNT = 4;
+const CHAPTERS = [
+  { id: "meet", numeral: "01", kicker: "Meet Angela" },
+  { id: "design", numeral: "02", kicker: "How I Design" },
+  { id: "haphy", numeral: "03", kicker: "My Creative Side" },
+  { id: "beyond", numeral: "04", kicker: "Beyond Design" },
+];
+
+function playPaper() {
+  const ctx = new AudioContext();
+  const frames = Math.floor(ctx.sampleRate * 0.16);
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < frames; i += 1) {
+    const env = Math.exp(-i / (frames * 0.28));
+    data[i] = (Math.random() * 2 - 1) * env * (i % 5 === 0 ? 0.9 : 0.2);
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = 1400;
+  filter.Q.value = 0.7;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.08;
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  void ctx.resume();
+  source.start();
+  source.onended = () => {
+    void ctx.close();
+  };
+}
 
 function Photo({
   src,
@@ -30,7 +61,7 @@ function Photo({
 }: {
   src: string;
   alt: string;
-  caption?: string;
+  caption: string;
   contain?: boolean;
   compact?: boolean;
 }) {
@@ -39,92 +70,138 @@ function Photo({
       <div className="story-photo">
         <img src={src} alt={alt} className={contain ? "is-contain" : compact ? "is-compact" : undefined} />
       </div>
-      {caption && <figcaption className="story-caption">{caption}</figcaption>}
+      <figcaption className="story-caption">{caption}</figcaption>
     </figure>
   );
 }
 
-// Four spreads, each composed of two real facing paper pages.
-function Page({index,side}:{index:number;side:"left"|"right"}){
-  const left=side==="left";
-  if(index===0)return left?
-    <Photo src={PROFILE_SRC} alt="Angela Yang — profile photo" contain/>:
-    <div><h2 className="story-title">Hello, I&apos;m Angela.</h2><p className="story-sub">Product &amp; Brand Designer</p><p className="story-body">Based in Vancouver, I design digital products and brands that connect people, creativity, and everyday life.</p></div>;
-  if(index===1)return left?
-    <div><h2 className="story-title">Designing with curiosity.</h2><p className="story-body">I love understanding people, asking questions, and turning insights into meaningful experiences.</p><p className="story-body">User research, focus groups, interviews, usability testing, and working with engineers and product managers.</p></div>:
-    <Photo src={RESEARCH_SRC} alt="Angela facilitating user research and interviews" contain/>;
-  if(index===2)return left?
-    <div><h2 className="story-title">Life with Haphy.</h2><p className="story-body">HaphyLiving is my little corner of creativity, inspired by my bunny and a love for thoughtful everyday objects.</p><p className="story-body flex flex-wrap gap-4"><a className="story-link" href={HAPHY_LIVING_SHOP_URL} target="_blank" rel="noopener noreferrer">Shop</a><a className="story-link" href={HAPHY_LIVING_SHOP_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></p></div>:
-    <div className="journal-gallery">{HAPHY_LIVING_PRODUCT_IMAGES.map(item=><Photo key={item.src} src={item.src} alt={item.alt} compact/>)}</div>;
-  return left?
-    <div><h2 className="story-title">Collecting little moments.</h2><p className="story-body">Finding inspiration in new places, different cultures, and the beauty of everyday life.</p></div>:
-    <div className="journal-gallery">{TRAVEL.map(item=><Photo key={item.src} src={item.src} alt={item.alt} compact/>)}</div>;
-}
-
-const STRIPS=18;
-// A flexible sheet is divided into narrow connected strips. At every frame
-// integrate the sheet's curved tangent from its bound edge to its free edge.
-// Both sides carry the actual corresponding pages, not a blank rigid card.
-function SoftLeaf({from,to,direction,width,height,done}:{from:number;to:number;direction:number;width:number;height:number;done:()=>void}){
-  const strips=useRef<(HTMLDivElement|null)[]>([]);
-  const finish=useRef(done);finish.current=done;
-  useLayoutEffect(()=>{
-    if(!width||!height)return;
-    let raf=0;const start=performance.now();
-    const frame=(now:number)=>{
-      const t=Math.min(1,(now-start)/1650),ease=t*t*(3-2*t);
-      const p=direction>0?ease:1-ease;
-      const bend=Math.sin(Math.PI*p)*1.25;
-      const step=width/STRIPS;
-      let x=0,z=0;
-      for(let i=0;i<STRIPS;i++){
-        const u=(i+.5)/STRIPS,angle=-Math.PI*p+bend*(u-.5)*2;
-        const el=strips.current[i];
-        if(el){
-          el.style.transform=`translate3d(${x}px,0,${z}px) rotateY(${angle}rad)`;
-          el.style.setProperty("--fold",String(.06+.27*Math.abs(Math.sin(angle))*(.35+.65*u)));
-        }
-        x+=Math.cos(angle)*step;z-=Math.sin(angle)*step;
-      }
-      if(t<1)raf=requestAnimationFrame(frame);else finish.current();
-    };
-    frame(start);return()=>cancelAnimationFrame(raf);
-  },[from,to,direction,width,height]);
-  const right=direction>0?from:to,left=direction>0?to:from;
-  const step=width/STRIPS;
-  return <div className="soft-leaf" aria-hidden="true" inert style={{height,width}}>
-    {Array.from({length:STRIPS},(_,i)=><div key={i} className="soft-strip" ref={el=>{strips.current[i]=el;}} style={{width:step+.65,height}}>
-      <div className="soft-face front"><div className="journal-sheet right" style={{width,height,left:-i*step}}><div className="journal-page-content"><Page index={right} side="right"/></div></div><i/></div>
-      <div className="soft-face back"><div className="journal-sheet left" style={{width,height,left:-(STRIPS-1-i)*step}}><div className="journal-page-content"><Page index={left} side="left"/></div></div><i/></div>
-    </div>)}
-  </div>;
+function Page({ index }: { index: number }) {
+  if (index === 0) {
+    return (
+      <div className="grid gap-5 sm:grid-cols-[minmax(0,0.82fr)_minmax(0,1.1fr)] sm:items-center sm:gap-8">
+        <Photo
+          src={PROFILE_SRC}
+          alt="Angela Yang — profile photo"
+          caption="Vancouver"
+          contain
+        />
+        <div>
+          <h2 className="story-title">Hello, I&apos;m Angela.</h2>
+          <p className="story-sub">Product &amp; Brand Designer</p>
+          <p className="mt-2 text-[13px] tracking-[0.14em] text-[#8a6844]">VANCOUVER, CANADA</p>
+          <p className="story-body">
+            Based in Vancouver, I design digital products and brands that connect people, creativity, and everyday life.
+          </p>
+        </div>
+      </div>
+    );
+  }
+  if (index === 1) {
+    return (
+      <div className="grid gap-4">
+        <div>
+          <h2 className="story-title">Designing with curiosity.</h2>
+          <p className="story-body">
+            I love understanding people, asking questions, and turning insights into meaningful experiences.
+          </p>
+          <p className="mt-3 text-[13px] leading-relaxed text-[#6d513c]">
+            User research, focus groups, interviews, usability testing, and working with engineers and product managers.
+          </p>
+        </div>
+        <Photo
+          src={RESEARCH_SRC}
+          alt="Collage: Angela facilitating user research—in group sessions, one-on-one interviews, and conversations with participants across ages and contexts."
+          caption="User research"
+          contain
+        />
+      </div>
+    );
+  }
+  if (index === 2) {
+    return (
+      <div className="grid gap-4">
+        <div>
+          <h2 className="story-title">Life with Haphy.</h2>
+          <p className="story-body">
+            Haphy Living is my little corner of creativity, inspired by my bunny and a love for thoughtful everyday objects.
+          </p>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+            <a className="story-link" href={HAPHY_LIVING_SHOP_URL} target="_blank" rel="noreferrer">
+              Shop
+            </a>
+            <a className="story-link" href={HAPHY_LIVING_SHOP_INSTAGRAM_URL} target="_blank" rel="noreferrer">
+              Instagram
+            </a>
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {HAPHY_LIVING_PRODUCT_IMAGES.map((item) => (
+            <Photo
+              key={item.src}
+              src={item.src}
+              alt={item.alt}
+              caption={
+                item.src.includes("pins")
+                  ? "Enamel pins"
+                  : item.src.includes("cafe")
+                    ? "Canvas tote"
+                    : item.src.includes("postcard")
+                      ? "Postcards"
+                      : "Christmas"
+              }
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-4">
+      <div>
+        <h2 className="story-title">Collecting little moments.</h2>
+        <p className="story-body">
+          Finding inspiration in new places, different cultures, and the beauty of everyday life.
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {TRAVEL.map((item) => (
+          <Photo
+            key={item.src}
+            src={item.src}
+            alt={item.alt}
+            caption={
+              item.src.includes("hong-kong")
+                ? "Hong Kong"
+                : item.src.includes("budapest")
+                  ? "Budapest"
+                  : item.src.includes("hallstatt")
+                    ? "Hallstatt"
+                    : "San Francisco"
+            }
+            compact
+          />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function AngelasStorybook({
   soundOn,
-  onToggleSound,
-  onPageSound,
   onClose,
 }: {
   soundOn: boolean;
-  onToggleSound: () => void;
-  onPageSound: () => void;
   onClose: () => void;
 }) {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [infoOpen,setInfoOpen]=useState(false);
-  const [flip,setFlip]=useState<{from:number;to:number;direction:number}|null>(null);
-  const flipping=useRef(false);
+  const [dir, setDir] = useState(1);
   const book = useRef<HTMLDivElement>(null);
-  const dialog=useRef<HTMLDivElement>(null);
-  const pages=useRef<HTMLDivElement>(null);
-  const [size,setSize]=useState({width:0,height:0});
-  useLayoutEffect(()=>{const el=pages.current;if(!el)return;const update=()=>setSize({width:el.clientWidth/2,height:el.clientHeight});update();const observer=new ResizeObserver(update);observer.observe(el);return()=>observer.disconnect();},[]);
-  const swipe = useRef<{x:number;y:number;id:number;direction:number}|null>(null);
+  const swipe = useRef<{x:number;y:number;id:number}|null>(null);
   const sound = useRef(soundOn);
+  const skipSound = useRef(true);
   sound.current = soundOn;
-
+  const chapter = CHAPTERS[index];
 
   useEffect(() => {
     const node = book.current;
@@ -133,36 +210,37 @@ export function AngelasStorybook({
     return () => previous?.focus();
   }, []);
 
-  function turn(direction:number) {
-    if(flipping.current)return;
-    const next=Math.max(0,Math.min(PAGE_COUNT-1,index+direction));
-    if(next===index)return;
-    if(reduced||!size.width||!size.height){setIndex(next);if(sound.current)onPageSound();return;}
-    flipping.current=true;
-    setFlip({from:index,to:next,direction});
-    if(sound.current)onPageSound();
+  useEffect(() => {
+    if (skipSound.current) {
+      skipSound.current = false;
+      return;
+    }
+    if (sound.current && !reduced) playPaper();
+  }, [index, reduced]);
+
+  function turn(direction: number) {
+    setDir(direction);
+    setIndex((current) => {
+      const next = Math.min(CHAPTERS.length - 1, Math.max(0, current + direction));
+      if (next === current) return current;
+      return next;
+    });
   }
-  function finishTurn(){
-    if(!flip)return;
-    setIndex(flip.to);setFlip(null);flipping.current=false;
-  }
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        if(infoOpen){setInfoOpen(false);return;}
         onClose();
-      } else if (infoOpen && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
-        return;
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
         turn(1);
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
         turn(-1);
-      } else if (event.key === "Tab" && dialog.current) {
-        const items = [...dialog.current.querySelectorAll<HTMLElement>("button, a")].filter(
-          (item) => !item.hasAttribute("disabled") && !item.closest("[inert]"),
+      } else if (event.key === "Tab" && book.current) {
+        const items = [...book.current.querySelectorAll<HTMLElement>("button, a")].filter(
+          (item) => !item.hasAttribute("disabled"),
         );
         if (items.length === 0) return;
         const first = items[0];
@@ -181,24 +259,19 @@ export function AngelasStorybook({
   });
 
   return (
-    <div ref={dialog} role="dialog" aria-modal="true" aria-label="About Angela — photo journal"
-      className="absolute inset-0 z-30 grid place-items-center bg-[#1a100c]/28 p-3 sm:p-6 cursor-pointer"
+    <div className="absolute inset-0 z-30 grid place-items-center bg-[#1a100c]/28 p-3 sm:p-6 cursor-pointer"
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-end gap-2 p-4">
-        <button type="button" className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
-          aria-label={soundOn?"Mute audio":"Unmute audio"} aria-pressed={soundOn} onClick={onToggleSound}>
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>{soundOn?<><path d="M16 8a6 6 0 0 1 0 8"/><path d="M19 5a10 10 0 0 1 0 14"/></>:<path d="m16 9 5 6m0-6-5 6"/>}</svg>
-        </button>
-        <button type="button" className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm" aria-label="About this room" aria-expanded={infoOpen} aria-controls={infoOpen?"haphy-room-info":undefined} onClick={()=>setInfoOpen(v=>!v)}>i</button>
-      </div>
-      {infoOpen&&<RoomInfo onClose={()=>setInfoOpen(false)} closeLabel="Close info" />}
-      <div ref={book} tabIndex={-1}
+      <div
+        ref={book}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="storybook-title"
+        tabIndex={-1}
         className="story-book relative select-none cursor-auto"
         style={{touchAction:"pan-y"}}
         onPointerDown={(event) => {
           if(event.button !== 0 || (event.target as HTMLElement).closest("button,a")) return;
-          const direction=Number((event.target as HTMLElement).closest("[data-page-turn]")?.getAttribute("data-page-turn")??0);
-          swipe.current={x:event.clientX,y:event.clientY,id:event.pointerId,direction};
+          swipe.current={x:event.clientX,y:event.clientY,id:event.pointerId};
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
         onPointerCancel={()=>{swipe.current=null;}}
@@ -207,57 +280,78 @@ export function AngelasStorybook({
           if(!start || start.id!==event.pointerId)return;
           const dx=event.clientX-start.x,dy=event.clientY-start.y;
           if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.25)turn(dx<0?1:-1);
-          else if(Math.abs(dx)<10&&Math.abs(dy)<10&&start.direction)turn(start.direction);
         }}
       >
+        <div className="story-spine" aria-hidden="true" />
         <style>{`
-          .story-book {--paper:var(--brand-paper);--edge:clamp(55px,6vw,96px);width:min(1060px,100%);border-radius:12px 12px 10px 10px;padding:8px;background:var(--brand-leather);overflow:visible;}
-          .journal-content{position:relative;display:flex;min-width:0;min-height:0;flex:1;flex-direction:column;background:var(--paper);border-radius:5px;}
-          .journal-pages{position:relative;flex:1;min-height:0;perspective:1450px;perspective-origin:50% 46%;isolation:isolate;}
-          .journal-sheet{position:absolute;top:0;bottom:0;width:50%;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--paper);padding:clamp(15px,3vw,40px);overflow:hidden;}
-          .journal-sheet.left{left:0;padding-left:var(--edge);background:linear-gradient(90deg,#c6a77c24,transparent 7%,transparent 88%,#b4956d42 97%,#79573450),var(--paper);border-radius:5px 0 0 5px;}
-          .journal-sheet[data-page-turn]{cursor:pointer;}
-          .journal-sheet.right{left:50%;padding-right:var(--edge);background:linear-gradient(90deg,#79573450,#b4956d35 3%,transparent 12%,transparent 94%,#c6a77c24),var(--paper);border-radius:0 5px 5px 0;}
-          .journal-page-content{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;overflow:auto;scrollbar-width:thin;}
-          .journal-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:center;}
-          .journal-content .story-photo-wrap{margin:0;}
-          .journal-content .story-photo{border:0;box-shadow:none;border-radius:0;background:transparent;}
-          .journal-content .story-photo img.is-contain{max-height:clamp(130px,51vh,410px);background:transparent;object-fit:contain;}
-          .journal-content .story-photo img.is-compact{height:clamp(65px,18vh,150px);}
-          .journal-content .story-title{font-family:var(--brand-font-display);font-weight:500;font-size:clamp(1.35rem,3vw,2.45rem);}
-          .journal-content .story-sub,.journal-content .story-body,.journal-content .story-caption,.journal-content .story-link{font-family:var(--brand-font-body);font-style:normal;}
-          .journal-content .story-sub{font-size:15px;font-weight:500;}
-          .journal-binding{position:absolute;left:50%;top:0;bottom:0;width:16px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#6b492636,transparent);pointer-events:none;z-index:2;}
-          .soft-leaf{position:absolute;left:50%;top:0;z-index:4;transform-style:preserve-3d;pointer-events:none;}
-          .soft-strip{position:absolute;top:0;left:0;transform-origin:left center;transform-style:preserve-3d;will-change:transform;}
-          .soft-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);}
-          .soft-face.back{transform:rotateY(180deg);}
-          .soft-face .journal-sheet{bottom:auto;border-radius:0;}
-          .soft-face i{position:absolute;inset:0;background:#5d3c1e;opacity:var(--fold,.08);pointer-events:none;}
-          .journal-page-edge{position:absolute;top:0;bottom:0;width:var(--edge);z-index:5;border:0;background:transparent;cursor:pointer;padding:0;}
-          .journal-page-edge.next{right:0;background:linear-gradient(270deg,#a8814f10,transparent);}
-          .journal-page-edge.prev{left:0;background:linear-gradient(90deg,#a8814f10,transparent);}
-          .journal-page-edge:disabled{visibility:hidden;}
-          .journal-page-edge:focus-visible{outline:2px solid #90653b;outline-offset:-5px;}
-          .journal-curl{position:absolute;top:0;right:0;width:32px;height:32px;transition:width .35s,height .35s;filter:drop-shadow(-3px 4px 3px #6b472548);}
-          .journal-curl::before{content:"";position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 0);background:linear-gradient(140deg,#b79870,#f5e5c7 48%,#fff8e8 68%,#d5b98f);}
-          .journal-page-edge.prev .journal-curl{left:0;right:auto;transform:scaleX(-1);}
-          .journal-page-edge:hover .journal-curl,.journal-page-edge:focus-visible .journal-curl,.journal-pages:has(>.journal-sheet.left[data-page-turn]:hover) .prev .journal-curl,.journal-pages:has(>.journal-sheet.right[data-page-turn]:hover) .next .journal-curl{width:100%;height:82px;}
-          .journal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 22px;border-top:1px solid #d9c4a4;background:var(--paper);border-radius:0 0 5px 5px;}
-          .journal-counter{font:500 12px/1.4 var(--brand-font-body);letter-spacing:.09em;color:#80664b;font-variant-numeric:tabular-nums;}
-          @media(max-width:640px){.story-book{--edge:44px;padding:5px;}.journal-sheet{padding:10px;}.journal-sheet.left{padding-left:var(--edge);}.journal-sheet.right{padding-right:var(--edge);}.journal-content .story-body{font-size:12px;line-height:1.45;}.journal-content .story-title{font-size:1.3rem;}.journal-content .story-sub{font-size:12px;}.journal-gallery{grid-template-columns:1fr;gap:5px;}.journal-content .story-photo img.is-compact{height:65px;}.journal-content .story-photo img.is-contain{max-height:42vh;}}
-          @media(prefers-reduced-motion:reduce){.journal-curl{transition:none;}}
+          .story-book .paper-corner {position:absolute;top:0;width:76px;height:76px;z-index:5;display:flex;align-items:flex-start;justify-content:flex-end;padding:12px;color:#634326;filter:drop-shadow(-2px 3px 4px #56351e55);cursor:pointer;transition:transform .22s,filter .22s;transform-origin:top right;}
+          .story-book .paper-corner:before {content:"";position:absolute;inset:0;background:linear-gradient(225deg,#b39265 0%,#e2caa3 27%,#fff5de 49%,#d4b387 51%,#ead5af 100%);clip-path:polygon(0 0,100% 0,100% 100%);border-top-right-radius:12px;z-index:-1;}
+          .story-book .paper-corner.prev {left:18px;transform:scaleX(-1);transform-origin:center;}
+          .story-book .paper-corner.prev span {transform:scaleX(-1);}
+          .story-book .paper-corner.next {right:0;}
+          .story-book .paper-corner:hover:not(:disabled){filter:drop-shadow(-4px 5px 5px #56351e77);}
+          .story-book .paper-corner.next:hover:not(:disabled){transform:scale(1.10);}
+          .story-book .paper-corner.prev:hover:not(:disabled){transform:scale(-1.10,1.10);}
+          .story-book .paper-corner:disabled{visibility:hidden;}
+          .story-book .paper-corner:focus-visible{outline:2px solid #79512e;}
+          @media(max-width:640px){.story-book .paper-corner{width:52px;height:52px;font-size:12px;padding:7px;}.story-book .paper-corner.prev{left:10px;}}
+          @media(prefers-reduced-motion:reduce){.story-book .paper-corner{transition:none;}}
         `}</style>
-        <div className="journal-content">
-          <div className="journal-pages" ref={pages}>
-            <div className="journal-sheet left" data-page-turn={index>0&&!flip?-1:undefined} inert={!!flip}><div className="journal-page-content"><Page side="left" index={flip&&flip.direction<0?flip.to:index}/></div></div>
-            <div className="journal-sheet right" data-page-turn={index<PAGE_COUNT-1&&!flip?1:undefined} inert={!!flip}><div className="journal-page-content"><Page side="right" index={flip&&flip.direction>0?flip.to:index}/></div></div>
-            <div className="journal-binding" aria-hidden="true"/>
-            {flip&&<SoftLeaf key={flip.from+":"+flip.to} {...flip} width={size.width} height={size.height} done={finishTurn}/>}
-            <button type="button" className="journal-page-edge prev" aria-label="Previous page" disabled={index===0||!!flip} onClick={()=>turn(-1)}><span className="journal-curl" aria-hidden="true"/></button>
-            <button type="button" className="journal-page-edge next" aria-label="Next page" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}><span className="journal-curl" aria-hidden="true"/></button>
+        <button type="button" className="paper-corner prev" aria-label="Previous page" disabled={index===0} onClick={()=>turn(-1)}><span>←</span></button>
+        <button type="button" className="paper-corner next" aria-label="Next page" disabled={index===CHAPTERS.length-1} onClick={()=>turn(1)}><span>→</span></button>
+        <div className="flex min-h-0 flex-1 flex-col px-5 py-4 sm:px-8 sm:py-6">
+          <div className="flex items-baseline justify-between gap-3 border-b border-[#b89a6e]/60 pb-3 pl-8 pr-8 sm:pl-12 sm:pr-12">
+            <p id="storybook-title" className="font-serif text-[15px] italic text-[#8a6844]">
+              Angela&apos;s Storybook
+            </p>
+            <p className="text-[11px] tracking-[0.18em] text-[#a48458]">
+              {chapter.numeral} / 04
+            </p>
           </div>
-          <footer className="journal-footer"><span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span><div className="flex flex-wrap items-center gap-x-4 gap-y-1"><a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a><a className="story-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></div></footer>
+          <p className="mt-1 text-[11px] tracking-[0.16em] text-[#8a6844]">{chapter.kicker.toUpperCase()}</p>
+          <div className="relative mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden" style={{ perspective: 1200 }}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={chapter.id}
+                className="min-h-full sm:flex sm:flex-col sm:justify-center"
+                initial={reduced ? { opacity: 0 } : { opacity: 0, rotateY: dir > 0 ? 24 : -24, x: dir * 28 }}
+                animate={{ opacity: 1, rotateY: 0, x: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, rotateY: dir > 0 ? -20 : 20, x: dir * -20 }}
+                transition={{ duration: reduced ? 0.01 : 0.45, ease: [0.22, 0.8, 0.2, 1] }}
+                style={{ transformOrigin: dir > 0 ? "left center" : "right center" }}
+              >
+                <Page index={index} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <p className="mt-3 text-center text-xs text-[#795b3d]">Turn the top corners or swipe to flip pages. Click outside the book or press Esc to close.</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#d9c4a4] pt-3">
+            <div className="flex items-center gap-2">
+              <div className="flex gap-1.5 px-1" aria-label={`Chapter ${chapter.numeral} of 04`}>
+                {CHAPTERS.map((item, itemIndex) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={itemIndex === index ? "story-dot is-on" : "story-dot"}
+                    aria-label={item.kicker}
+                    aria-current={itemIndex === index ? "true" : undefined}
+                    onClick={() => {
+                      setDir(itemIndex > index ? 1 : -1);
+                      setIndex(itemIndex);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
+              <a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
+              <a className="story-link" href={RESUME_URL} target="_blank" rel="noreferrer">
+                Resume
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
