@@ -25,22 +25,22 @@ import { CS_H3 } from "@/lib/case-study-theme";
 const EA_ACCENT = "#F97316";
 const EA_ACCENT_BG = "rgba(249, 115, 22, 0.16)";
 
-const WIREFRAMES = [
+const HI_FI_SCREENS = [
   {
-    src: EA_ASSET("Community Screen.png"),
-    width: 1440,
-    height: 900,
-    alt: "Community hub wireframe — game-based recommendations, hero carousel, and sidebar for My Community and My Event",
+    src: "/case-media/ea-community.webp",
+    width: 1512,
+    height: 982,
+    alt: "Community hub high-fidelity concept — game-based recommendations, hero carousel, and sidebar for My Community and My Event",
     caption:
-      "Default Community Screen — recommendations based on games you play, plus sidebar shortcuts to joined communities and upcoming events.",
+      "Default Community Screen — recommendations based on games you play, with refreshed illustrative labels.",
   },
   {
-    src: EA_ASSET("Community Screen_Interest inserted.png"),
-    width: 1440,
-    height: 900,
-    alt: "Community search wireframe — Art Gallery keyword surfaces matching communities, events, and people",
+    src: "/case-media/ea-interest.webp",
+    width: 1512,
+    height: 982,
+    alt: "Community search high-fidelity concept — Art Gallery keyword surfaces matching communities, events, and people",
     caption:
-      "Search results for “Art Gallery” — interest-matched communities, related events, and people who attended similar events.",
+      "Search results for “Art Gallery” — illustrative community and event names, with sample schedules.",
   },
 ] as const;
 
@@ -52,13 +52,13 @@ const PERSONA_SLIDE = {
   caption: "Persona slide delivered for the sprint — Alex Lewis, target user for social discovery.",
 } as const;
 
-const EVENTS_WIREFRAME = {
-  src: EA_ASSET("Screenshot 2023-06-16 at 9.33 1.png"),
-  width: 1920,
-  height: 640,
-  alt: "Event discovery wireframe — row of event cards with date, title, host, and Details CTA",
+const EVENTS_CONCEPT = {
+  src: "/case-media/ea-events.webp",
+  width: 1475,
+  height: 594,
+  alt: "Event discovery high-fidelity concept — row of event cards with date, title, host, and Details CTA",
   caption:
-    "Event browse pattern — card row with franchise art, schedule, host, and Details entry point before registration.",
+    "Event browse concept — illustrative event names and sample schedules, not actual events.",
 } as const;
 
 const EA_TLDR_METRICS: CaseStudyHeroTldrMetric[] = [
@@ -135,30 +135,7 @@ function Figure({
 export default function EaCommunityConceptCaseStudy() {
   return (
     <article className="min-h-screen">
-      <header className="border-b border-zinc-800">
-        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
-          <div
-            className={`${CASE_STUDY_BODY_GRID} flex min-w-0 flex-col overflow-x-hidden`}
-          >
-            <div className="mb-10 sm:mb-12">
-              <CaseStudyHeroTldr
-                metricValueClassName="text-[#F97316]"
-                headline={
-                  <>
-                    Gamers often struggle to find people who share interests{" "}
-                    <em>beyond</em> the games themselves—making social discovery
-                    feel shallow. I owned research synthesis through task-flow
-                    architecture for a four-person EA-sponsored hackathon team.
-                    The work stayed at concept stage: a{" "}
-                    <Highlight>24-hour sprint</Highlight>, not a shipped feature.
-                  </>
-                }
-                metrics={EA_TLDR_METRICS}
-              />
-            </div>
-          </div>
-        </div>
-      </header>
+      
 
       <CaseStudyContentLayout>
         <CaseStudyInViewSection
@@ -183,7 +160,7 @@ export default function EaCommunityConceptCaseStudy() {
             discover communities, find shared interests beyond a game title, and
             decide whether to join. That&apos;s the same design space as retention,
             engagement, and player-to-player connection in AAA titles—even when
-            the deliverable is a flow diagram and wireframes, not a production
+            the deliverable is a flow diagram and high-fidelity concepts, not a production
             build.
           </p>
         </CaseStudyInViewSection>
@@ -205,7 +182,7 @@ export default function EaCommunityConceptCaseStudy() {
           </p>
           <ResearchStatsGrid />
           <PersonaBlock />
-          <Figure {...PERSONA_SLIDE} unoptimized />
+          <Figure {...PERSONA_SLIDE}  />
         </CaseStudyInViewSection>
 
         <CaseStudyInViewSection
@@ -221,14 +198,14 @@ export default function EaCommunityConceptCaseStudy() {
           <p className="max-w-3xl text-zinc-400 leading-relaxed">
             Alex needs to find people through shared interests—not just game
             titles. Each principle below drove a specific decision in the task
-            flow and wireframes.
+            flow and high-fidelity concepts.
           </p>
           <ul className="max-w-3xl space-y-5 text-zinc-400 leading-relaxed">
             <li>
               <h3 className={CS_H3}>Search before browse</h3>
               <p className="mt-2">
                 Keyword search surfaces relevant communities immediately
-                rather than forcing users through a directory. The wireframe uses
+                rather than forcing users through a directory. The high-fidelity concept uses
                 &ldquo;What are you interested in?&rdquo; as the entry point.
               </p>
             </li>
@@ -281,7 +258,7 @@ export default function EaCommunityConceptCaseStudy() {
           className="scroll-mt-28 space-y-6 sm:scroll-mt-32"
         >
           <span className="cs-section-eyebrow">
-            Wireframes
+            High-fidelity designs
           </span>
           <h2 className={CASE_STUDY_SECTION_TITLE_CLASS}>
             Browse vs. interest-based search
@@ -291,8 +268,8 @@ export default function EaCommunityConceptCaseStudy() {
             then keyword-driven results when Alex searches for a shared interest.
           </p>
           <div className="space-y-8">
-            {WIREFRAMES.map((frame) => (
-              <Figure key={frame.src} {...frame} unoptimized />
+            {HI_FI_SCREENS.map((frame) => (
+              <Figure key={frame.src} {...frame}  />
             ))}
           </div>
         </CaseStudyInViewSection>
@@ -312,7 +289,7 @@ export default function EaCommunityConceptCaseStudy() {
             screen with summary, Join Event CTA, and similar-event
             recommendations.
           </p>
-          <Figure {...EVENTS_WIREFRAME} unoptimized />
+          <Figure {...EVENTS_CONCEPT}  />
         </CaseStudyInViewSection>
 
         <CaseStudyInViewSection
@@ -326,7 +303,7 @@ export default function EaCommunityConceptCaseStudy() {
             What I&apos;d do with more time
           </h2>
           <p className="max-w-3xl text-zinc-400 leading-relaxed">
-            This project stayed at flow and wireframe stage—the 24-hour constraint
+            This project stayed at flow and high-fidelity concept stage—the 24-hour constraint
             meant prioritizing direction over pixels. With more time, I&apos;d
             validate the search-first IA with quick usability tests, flesh out
             community profile content hierarchy, and pressure-test event
@@ -343,10 +320,10 @@ export default function EaCommunityConceptCaseStudy() {
         <CaseStudyInViewSection className="border-t border-zinc-800 pt-12 space-y-8">
           <CaseStudyPrevNext currentSlug="ea-community-concept" />
           <Link
-            href="/"
+            href="/portfolio"
             className="inline-flex text-sm font-medium text-zinc-400 transition hover:text-zinc-100"
           >
-            ← Back to home
+            ← All work
           </Link>
         </CaseStudyInViewSection>
       </CaseStudyContentLayout>

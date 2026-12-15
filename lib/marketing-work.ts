@@ -107,7 +107,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     slug: "phyphyya",
     href: "/case-studies/phyphyya",
     portfolioFocus: "marketing",
-    title: "Haphy Living · Original brand IP & Etsy shop",
+    title: "HaphyLiving · Original brand IP & Etsy shop",
     description:
       "My own pet-lifestyle brand — identity, products, Etsy shop, and customer care, run end to end.",
     disciplineTags: ["Brand identity · Illustration · ecommerce"],
@@ -130,7 +130,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     slug: "baskin-robbins",
     href: "/case-studies/baskin-robbins",
     portfolioFocus: "product",
-    title: "Cross-market with Japan HQ · BR31 Taiwan membership app",
+    title: "Cross-market with Japan HQ · Baskin Robbins membership app",
     description:
       "Baskin-Robbins Taiwan membership app, built with Japan HQ — loyalty rebuilt around spend-based tiers for the Taiwan market.",
     disciplineTags: ["Mobile · Cross-market JP×TW"],
@@ -144,7 +144,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     portfolioFocus: "marketing",
     title: "MOMI Animal Health",
     description:
-      "Social, retail, and expo design for a pet health brand — ecommerce sales +75% across my tenure.",
+      "Social, retail, and expo design for a pet health brand — ecommerce sales +75% across eight months.",
     disciplineTags: ["graphic design · content creation · Event coordination · ecommerce"],
     year: "2021",
     cover: {
@@ -171,7 +171,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     description:
       "AI-assisted document generation for an enterprise macOS platform — transparent AI, split-pane workspace.",
     disciplineTags: ["Enterprise AI · macOS · Document generation"],
-    year: "2023",
+    year: "2023–2024",
     techHighlights: ATLAS_NOVA_HOME_TECH_HIGHLIGHTS,
     cover: { kind: "image", src: ATLAS_NOVA_COVER },
   },
@@ -187,21 +187,6 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     year: "2023",
     techHighlights: EA_COMMUNITY_HOME_TECH_HIGHLIGHTS,
     cover: { kind: "image", src: EA_COMMUNITY_COVER },
-  },
-  {
-    slug: "ai-marketplace/marketing",
-    href: "/case-studies/ai-marketplace/marketing",
-    portfolioFocus: "marketing",
-    title: "MINA · Instagram",
-    description:
-      "Launch and community content for MINA—Instagram grid, campaign graphics, and social storytelling.",
-    disciplineTags: ["Content strategy & creation"],
-    year: "2025",
-    cover: {
-      kind: "image",
-      src: "/case-studies/mina/cover_minamarketing.png",
-    },
-    coverUnoptimized: true,
   },
   // Hidden for now — restore when ready to publish
   // {

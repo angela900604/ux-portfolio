@@ -23,7 +23,6 @@ import {
   LinearFilter,
   DoubleSide,
   Mesh,
-  CatmullRomCurve3,
   MeshStandardMaterial,
   NoColorSpace,
   PerspectiveCamera,
@@ -39,11 +38,10 @@ import {
   BunnyMug,
   CandleLantern,
   CreamRug,
-  ShelfDisplay,
   CinematicForeground,
   fiberNormal,
   WickFlame,
-  FramePortrait,
+  AboutScrapbook,
   GiftCluster,
   WindowNight,
   RoomShell,
@@ -179,35 +177,6 @@ function flameTexture() {
   return texture;
 }
 
-function GoldenContour({ book, hot, reduced }: { book: boolean; hot: boolean; reduced: boolean }) {
-  const glow=useRef<MeshStandardMaterial>(null);
-  const accents=useMemo(()=>{
-    const w=book?0.148:0.119, h=book?0.127:0.132;
-    // Short highlights hug two real corners rather than a floating rectangle.
-    const corners=book
-      ? [[[-w+0.045,h],[-w+0.006,h],[-w,h-0.006],[-w,h-0.037]],[[w-0.038,-h],[w-0.005,-h],[w,-h+0.006],[w,-h+0.031]]]
-      : [[[w-0.035,h],[w-0.006,h],[w,h-0.006],[w,h-0.032]],[[-w+0.030,-h],[-w+0.005,-h],[-w,-h+0.006],[-w,-h+0.025]]];
-    return corners.map(points=>new CatmullRomCurve3(points.map(([x,y])=>new Vector3(x,y,0))));
-  },[book]);
-  useFrame(({clock})=>{
-    if(glow.current) glow.current.emissiveIntensity=hot?1.65:reduced?0.95:1.05+Math.sin(clock.elapsedTime*1.35)*0.07;
-  });
-  return (
-    <group position={book?[0,0.071,0]:[0,0.16,0.075]} rotation={book?[-Math.PI/2,0,0]:[0,0,0]}>
-      {accents.map((curve,i)=><mesh key={i} raycast={()=>{}}>
-        <tubeGeometry args={[curve,20,0.0013,6,false]} />
-        <meshStandardMaterial color="#f8dca6" emissive="#f4b968" emissiveIntensity={hot?1.5:0.85} toneMapped={false}/>
-      </mesh>)}
-      {(book?[[-0.17,0.10,-0.72],[-0.115,0.157,-0.30]]:[[0.148,0.146,-0.65],[0.18,0.108,-1.05]]).map(([x,y,angle],i)=>(
-        <mesh key={i} position={[x,y,0.006]} rotation={[0,0,angle]} raycast={()=>{}}>
-          <capsuleGeometry args={[0.0025,0.025,4,8]}/>
-          <meshStandardMaterial ref={i===0?glow:undefined} color="#ffe3ac" emissive="#ffca84" emissiveIntensity={hot?1.65:1.0} toneMapped={false}/>
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 function FairyLights({ positions, reduced }: { positions: [number,number,number][]; reduced: boolean }) {
   const materials = useMemo(()=>[0,1,2].map(i=>new MeshStandardMaterial({color:"#ffe8b8",emissive:i===1?"#ffd28a":"#ffb74e",emissiveIntensity:2.3,toneMapped:false})),[]);
   useFrame(({clock})=>{ if(!reduced) materials.forEach((material,i)=>{material.emissiveIntensity=2.1+Math.sin(clock.elapsedTime*(1.4+i*.28)+i*2.1)*0.65;}); });
@@ -224,6 +193,7 @@ function Fitted({
   onClick,
   emphasize = false,
   onHover,
+  onShelfReady,
   reduced = false,
 }: {
   url: string;
@@ -234,10 +204,19 @@ function Fitted({
   onClick?: (event: { stopPropagation: () => void }) => void;
   emphasize?: boolean;
   onHover?: (hot: boolean) => void;
+  onShelfReady?: (position:[number,number,number])=>void;
   reduced?: boolean;
 }) {
   const { scene } = useGLTF(url);
-  const model = useMemo(() => cloneSkinned(scene), [scene]);
+  const model = useMemo(() => {
+    const copy = cloneSkinned(scene);
+    // Interactive materials must be instance-local: never brighten shared GLTF assets.
+    if(onClick) copy.traverse(obj=>{
+      const mesh=obj as Mesh;
+      if(mesh.isMesh) mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>m.clone()):mesh.material.clone();
+    });
+    return copy;
+  }, [scene, Boolean(onClick)]);
   const [hot, setHot] = useState(false);
   const chair = url.includes("armchair");
   const tree = url.includes("christmas-tree");
@@ -264,7 +243,7 @@ function Fitted({
     });
     model.position.set(0, 0, 0);
     model.rotation.set(0, 0, 0);
-    model.scale.setScalar(scale);
+    model.scale.set(tree?scale*1.08:scale,scale,tree?scale*1.08:scale);
     const parent = model.parent;
     parent?.remove(model);
     model.updateMatrixWorld(true);
@@ -279,7 +258,7 @@ function Fitted({
       // Sample the actual front-facing tree surface rather than floating lights in a cone.
       for(let row=0;row<12;row++){
         const y=0.26+row*0.105;
-        const half=0.43*(1-y/1.75);
+        const half=0.43*1.08*(1-y/1.75);
         for(let col=0;col<5;col++){
           const x=((col-2)/2)*half + Math.sin(row*2.7+col)*0.035;
           ray.set(new Vector3(x,y,1.5),new Vector3(0,0,-1));
@@ -289,11 +268,54 @@ function Fitted({
       }
       setFairyLights(lights);
     }
+    if(onShelfReady){
+      // Raycast the fitted furniture, not a synthetic shelf. Pick a flat
+      // supporting patch and enough vertical clearance for the upright journal.
+      model.updateMatrixWorld(true);
+      const ray=new Raycaster();
+      const samples=(x:number,z:number)=>{
+        ray.set(new Vector3(x,2.2,z),new Vector3(0,-1,0));
+        return ray.intersectObject(model,true).map(h=>h.point.y);
+      };
+      let best:{x:number;y:number;z:number;score:number}|null=null;
+      for(const x of [.15,.135,.18,.09,.045])for(const z of [.075]){
+        const center=samples(x,z);
+        const sides=[samples(x-.100,z),samples(x+.100,z),samples(x,z-.031),samples(x,z+.031)];
+        for(const y of center){
+          if(y<.74||y>.80)continue;
+          if(center.some(v=>v>y+.018&&v<y+.245))continue;
+          if(sides.some(list=>!list.some(v=>Math.abs(v-y)<.025)||list.some(v=>v>y+.022&&v<y+.245)))continue;
+          const score=Math.abs(y-.768)*1.8+Math.abs(x-.15)*.3+Math.abs(z-.075);
+          if(!best||score<best.score)best={x,y,z,score};
+        }
+      }
+      // Verified against the current GLB: this actual shelf board is at .76774m.
+      if(!best)best={x:.09,y:.76774,z:.075,score:10};
+      if(best){
+        const local=new Vector3(best.x,best.y+.003,best.z);
+        local.applyAxisAngle(new Vector3(0,1,0),rotation[1]);
+        local.add(new Vector3(...position));
+        onShelfReady([local.x,local.y,local.z]);
+      }
+    }
     parent?.add(model);
-  }, [model, scale, chair, textile, tree]);
+  }, [model, scale, chair, textile, tree, onShelfReady, position[0], position[1], position[2], rotation[1]]);
 
   const active = Boolean(onClick) && (hot || emphasize);
-  const book = url.includes("hardcover-book");
+  useFrame((_,dt)=>{
+    if(!onClick)return;
+    const amount=active?.22:.105;
+    model.traverse(obj=>{
+      const mesh=obj as Mesh;
+      if(!mesh.isMesh)return;
+      for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
+        if(!(m instanceof MeshStandardMaterial))continue;
+        m.emissive.set("#ffffff");
+        m.emissiveMap=m.map;
+        m.emissiveIntensity=reduced?amount:m.emissiveIntensity+(amount-m.emissiveIntensity)*(1-Math.exp(-Math.min(dt,.1)*10));
+      }
+    });
+  });
 
   return (
     <group
@@ -317,8 +339,7 @@ function Fitted({
     >
       <primitive object={model} />
       {tree && <FairyLights positions={fairyLights} reduced={reduced} />}
-      {onClick && <GoldenContour book={book} hot={active} reduced={reduced} />}
-      {active ? <pointLight color="#f0c56a" intensity={emphasize ? 0.08 : 0.04} distance={0.7} position={[0, 0.12, 0.12]} /> : null}
+      {onClick && <pointLight color="#fff0d7" intensity={active?.20:.10} distance={0.48} decay={2} position={[0,0.14,0.12]} />}
     </group>
   );
 }
@@ -405,7 +426,7 @@ function Snow({ count, reduced }: { count: number; reduced: boolean }) {
     for (let i = 0; i < count; i += 1) {
       positions[i * 3] = WINDOW_VIEW.x + (Math.random() - 0.5) * WINDOW_VIEW.w * 0.94;
       positions[i * 3 + 1] = WINDOW_VIEW.y + (Math.random() - 0.5) * WINDOW_VIEW.h * 0.94;
-      positions[i * 3 + 2] = WINDOW_VIEW.z - 0.012 + Math.random() * 0.016;
+      positions[i * 3 + 2] = WINDOW_VIEW.z + 0.006 + Math.random() * 0.022;
       speeds[i] = 0.15 + Math.random() * 0.45;
     }
     geometry.setAttribute("position", new BufferAttribute(positions, 3));
@@ -499,28 +520,34 @@ export function ChristmasRoom({
   shot,
   reduced,
   mobile,
-  haphyTarget,
-  onHaphyArrive,
   onFrame,
+  onJournalPosition,
   onBook,
-  onRug,
+  onShop,
   showLabels,
   emphasizeBook,
+  allowHaphyMove,
 }: {
   ready: string[];
   shot: CameraShot;
   reduced: boolean;
   mobile: boolean;
-  haphyTarget: { x: number; z: number } | null;
-  onHaphyArrive: () => void;
   onFrame: () => void;
+  onJournalPosition?: (position:[number,number,number])=>void;
   onBook: () => void;
-  onRug: (point: { x: number; z: number }) => void;
+  onShop: () => void;
   showLabels: boolean;
   emphasizeBook: boolean;
+  allowHaphyMove: boolean;
 }) {
   const has = (file: string) => ready.includes(file);
   const [frameHot, setFrameHot] = useState(false);
+  const [journalPosition,setJournalPosition]=useState<[number,number,number]|null>(null);
+  useLayoutEffect(()=>{if(journalPosition)onJournalPosition?.(journalPosition);},[journalPosition,onJournalPosition]);
+  const [workHot,setWorkHot]=useState(false);
+  const [giftHot,setGiftHot]=useState(false);
+
+  const [haphyTarget,setHaphyTarget]=useState<{x:number;z:number}|null>(null);
   return (
     <>
       <color attach="background" args={["#1b1614"]} />
@@ -558,18 +585,20 @@ export function ChristmasRoom({
       <RoomShell />
       {!mobile && <CinematicForeground />}
       <CreamRug mobile={mobile} />
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[RUG.x, 0.03, RUG.z]}
-        onClick={(event) => {
-          event.stopPropagation();
-          onRug({ x: event.point.x, z: event.point.z });
-        }}
-      >
-        <circleGeometry args={[RUG.radius, 64]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      <mesh rotation={[-Math.PI/2,0,0]} position={[RUG.x,.046,RUG.z]}
+        onClick={event=>{if(!allowHaphyMove)return;event.stopPropagation();setHaphyTarget({x:event.point.x,z:event.point.z});}}
+        onPointerOver={()=>{if(allowHaphyMove)document.body.style.cursor="pointer";}}
+        onPointerOut={()=>{document.body.style.cursor="auto";}}>
+        <circleGeometry args={[RUG.radius,64]}/>
+        <meshBasicMaterial transparent opacity={0} depthWrite={false}/>
       </mesh>
-      <group position={[-0.12,0,0.17]}><GiftCluster /></group>
+      <group name="haphy-shop-gifts" position={[-0.12,0,0.17]}
+        onClick={event=>{if(!showLabels)return;event.stopPropagation();onShop();}}
+        onPointerOver={event=>{if(!showLabels)return;event.stopPropagation();setGiftHot(true);document.body.style.cursor="pointer";}}
+        onPointerOut={()=>{setGiftHot(false);document.body.style.cursor="auto";}}>
+        <GiftCluster hot={giftHot&&showLabels} />
+        <pointLight position={[-0.65,.28,-.48]} color="#fff0d7" intensity={giftHot&&showLabels?.20:.10} distance={.65} decay={2}/>
+      </group>
       {has("round-wooden-coffee-table.glb") && (
         <>
           <BunnyMug position={[1.24, 0.44, 1.56]} />
@@ -592,22 +621,20 @@ export function ChristmasRoom({
         </mesh>
       </group>
       {has("vintage-wooden-bookshelf.glb") && (
-        <Fitted url="/haphy-3d/files/vintage-wooden-bookshelf.glb" {...PLACED.bookshelf} />
+        <Fitted url="/haphy-3d/files/vintage-wooden-bookshelf.glb" {...PLACED.bookshelf} onShelfReady={setJournalPosition} />
       )}
-      {has("vintage-wooden-bookshelf.glb") && <ShelfDisplay />}
-      {has("vintage-wooden-bookshelf.glb") && has("ornate-golden-picture-frame.glb") && (
-        <group onClick={(event)=>{event.stopPropagation();onFrame();}}
-          onPointerOver={(event)=>{event.stopPropagation();setFrameHot(true);document.body.style.cursor="pointer";}}
+      {has("vintage-wooden-bookshelf.glb") && journalPosition && (
+        <group name="haphy-about-journal"
+          onClick={event=>{if(!showLabels)return;event.stopPropagation();onFrame();}}
+          onPointerOver={event=>{if(!showLabels)return;event.stopPropagation();setFrameHot(true);document.body.style.cursor="pointer";}}
           onPointerOut={()=>{setFrameHot(false);document.body.style.cursor="auto";}}>
-          <Fitted url="/haphy-3d/files/ornate-golden-picture-frame.glb" {...PLACED.frame}
-            reduced={reduced} emphasize={frameHot} onClick={(event)=>{event.stopPropagation();onFrame();}} />
-          <FramePortrait />
+          <AboutScrapbook position={journalPosition} hot={frameHot&&showLabels} reduced={reduced} />
         </group>
       )}
       {has("red-brick-fireplace.glb") && (
         <Fitted url="/haphy-3d/files/red-brick-fireplace.glb" {...PLACED.fireplace} />
       )}
-      {has("red-brick-fireplace.glb") && <><Fire reduced={reduced} /><group position={PLACED.fireplace.position} rotation={PLACED.fireplace.rotation}><WickFlame position={[-0.60, 1.30, 0.04]} reduced={reduced} /><WickFlame position={[0.48, 1.23, 0.04]} reduced={reduced} /></group></>}
+      {has("red-brick-fireplace.glb") && <><Fire reduced={reduced} /><group position={PLACED.fireplace.position} rotation={PLACED.fireplace.rotation}><WickFlame position={[-0.595, 1.313, -0.105]} reduced={reduced} /><WickFlame position={[0.552, 1.266, -0.093]} reduced={reduced} /></group></>}
       {has("cream-fabric-armchair.glb") && (
         <Fitted url="/haphy-3d/files/cream-fabric-armchair.glb" {...PLACED.chair} />
       )}
@@ -625,7 +652,9 @@ export function ChristmasRoom({
           {...PLACED.book}
           reduced={reduced}
           emphasize={emphasizeBook}
+          onHover={setWorkHot}
           onClick={(event) => {
+            if(!showLabels)return;
             event.stopPropagation();
             onBook();
           }}
@@ -636,28 +665,37 @@ export function ChristmasRoom({
       )}
       {has("wooden-window-and-curtains.glb") && <WindowNight />}
       {has("wooden-window-and-curtains.glb") && <Snow count={reduced ? 42 : mobile ? 70 : 120} reduced={reduced} />}
-      {has("haphy-rigged.glb") && (
+      {has("haphy-multiview-v2.glb") && (
         <HaphyActor
-          url="/haphy-3d/files/haphy-rigged.glb?v=blender-8a9edf3"
-          target={haphyTarget}
+          url="/haphy-3d/files/haphy-multiview-v2.glb?v=d176f0d"
+          target={allowHaphyMove?haphyTarget:null}
           reduced={reduced}
-          onArrive={onHaphyArrive}
         />
       )}
       <ContactShadows position={[0, 0.008, 0.15]} opacity={0.43} scale={8} blur={3.0} far={3.2} color="#1c120e" />
+      {showLabels && journalPosition && (
+        <Html position={[journalPosition[0],journalPosition[1]+.29,journalPosition[2]+.04]} center zIndexRange={[20,0]}>
+          <div className="haphy-hotspot-wrap" onPointerEnter={()=>setFrameHot(true)} onPointerLeave={()=>setFrameHot(false)}>
+            {frameHot&&<span className="haphy-object-tooltip" role="tooltip">About Me</span>}
+            <button className="haphy-hotspot" aria-label="Open About Me" onClick={onFrame}/>
+          </div>
+        </Html>
+      )}
+      {showLabels && has("vintage-blue-gold-hardcover-book.glb") && (
+        <Html position={[.99,.61,1.40]} center zIndexRange={[20,0]}>
+          <div className="haphy-hotspot-wrap" onPointerEnter={()=>setWorkHot(true)} onPointerLeave={()=>setWorkHot(false)}>
+            {workHot&&<span className="haphy-object-tooltip" role="tooltip">My Work</span>}
+            <button className="haphy-hotspot" aria-label="Open My Work in a new tab" onClick={onBook}/>
+          </div>
+        </Html>
+      )}
       {showLabels && (
-        <>
-          <Html position={[ABOUT_BOOK.position[0]+0.43,ABOUT_BOOK.position[1]+0.28,ABOUT_BOOK.position[2]+0.08]} center zIndexRange={[20, 0]}>
-            <button type="button" className={frameHot ? "haphy-label haphy-label-about is-hot" : "haphy-label haphy-label-about"} onClick={onFrame}>
-              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.35"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg> About Me
-            </button>
-          </Html>
-          <Html position={[0.99, 0.70, 1.40]} center zIndexRange={[20, 0]}>
-            <button type="button" className="haphy-label" onClick={onBook} aria-label="My Work, opens the portfolio">
-              <svg aria-hidden="true" width="20" height="19" viewBox="0 0 24 24" fill="#e9bd78" stroke="currentColor" strokeWidth="1.35"><path d="M3 5h7l3 3h8v12H3z"/><path d="M3 20l3-10h16l-3 10z" fill="#f4d8a4"/></svg> My Work
-            </button>
-          </Html>
-        </>
+        <Html position={[-.77,.37,-.35]} center zIndexRange={[20,0]}>
+          <div className="haphy-hotspot-wrap" onPointerEnter={()=>setGiftHot(true)} onPointerLeave={()=>setGiftHot(false)}>
+            {giftHot&&<span className="haphy-object-tooltip" role="tooltip">Haphy Living ↗</span>}
+            <button className="haphy-hotspot" aria-label="Open Haphy Living shop in a new tab" onClick={onShop}/>
+          </div>
+        </Html>
       )}
       <EffectComposer multisampling={mobile ? 0 : 4} enableNormalPass={false}>
         {mobile ? <SMAA /> : null}

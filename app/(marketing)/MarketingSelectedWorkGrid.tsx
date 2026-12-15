@@ -63,7 +63,7 @@ export function MarketingSelectedWorkGrid({
                 </div>
 
                 <h3
-                  className={`${MARKETING_SECTION_TITLE_CLASS} transition-colors group-hover:text-zinc-400`}
+                  className={`${MARKETING_SECTION_TITLE_CLASS} transition-colors group-hover:text-[var(--brand-accent-hover)]`}
                 >
                   {item.title}
                 </h3>

@@ -7,7 +7,7 @@
  * Everything else should use Inter (`font-sans` / body).
  */
 export const MARKETING_FLAGSHIP_SERIF =
-  "var(--font-serif-display), 'EB Garamond', 'Iowan Old Style', Georgia, 'Times New Roman', serif";
+  "var(--brand-font-display)";
 
 /** Same type scale as left-rail hello (clamp) — use with {@link MARKETING_FLAGSHIP_SERIF}. */
 export const MARKETING_FLAGSHIP_SERIF_LEAD_CLASS =

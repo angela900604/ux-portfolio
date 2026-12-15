@@ -1,7 +1,7 @@
 "use client";
 
 import type { StaticImageData } from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 function resolveSrc(src: string | StaticImageData): string {
@@ -29,6 +29,9 @@ export function ImageLightbox({
   stopTriggerPropagation?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const trigger=useRef<HTMLDivElement>(null);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{const img=trigger.current?.querySelector('img');if(!img||img.complete)setReady(true);},[]);
   const srcUrl = resolveSrc(src);
 
   const close = useCallback(() => setOpen(false), []);
@@ -57,7 +60,8 @@ export function ImageLightbox({
 
   return (
     <>
-      <div
+      <div className="case-lightbox-frame">
+      <div ref={trigger} onLoadCapture={()=>setReady(true)} onErrorCapture={()=>setReady(true)}
         role="button"
         tabIndex={0}
         aria-label={ariaLabel ?? `View larger — ${alt}`}
@@ -72,9 +76,11 @@ export function ImageLightbox({
             setOpen(true);
           }
         }}
-        className={`${motion} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 ${className}`}
+        className={`case-lightbox-trigger ${ready?"case-image-ready":""} ${motion} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 ${className}`}
       >
         {children}
+      </div>
+      <span className="case-auto-caption">{alt}</span>
       </div>
       {open &&
         typeof document !== "undefined" &&

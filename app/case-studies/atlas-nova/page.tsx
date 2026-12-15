@@ -139,20 +139,7 @@ function Figure({
 export default function AtlasNovaCaseStudy() {
   return (
     <article className="min-h-screen">
-      <header className="border-b border-zinc-800">
-        <div className={`${SITE_SHELL_INNER} py-12 sm:py-16`}>
-          <div
-            className={`${CASE_STUDY_BODY_GRID} flex min-w-0 flex-col overflow-x-hidden`}
-          >
-            <div className="mb-10 sm:mb-12">
-              <CaseStudyHeroTldr
-                headline="AtlasNova — UI for AI-assisted document generation"
-                metrics={ATLAS_TLDR_METRICS}
-              />
-            </div>
-          </div>
-        </div>
-      </header>
+      
 
       <CaseStudyContentLayout>
         <CaseStudyInViewSection
@@ -297,7 +284,7 @@ export default function AtlasNovaCaseStudy() {
             alt="AtlasNova UI flow — new project from dashboard through prompt, AI Q&A, template selection, and file upload"
             width={UI_FLOW_W}
             height={UI_FLOW_H}
-            unoptimized
+            
           />
         </CaseStudyInViewSection>
 
@@ -318,10 +305,10 @@ export default function AtlasNovaCaseStudy() {
         <CaseStudyInViewSection className="border-t border-zinc-800 pt-12 space-y-8">
           <CaseStudyPrevNext currentSlug="atlas-nova" />
           <Link
-            href="/"
+            href="/portfolio"
             className="inline-flex text-sm font-medium text-zinc-400 transition hover:text-zinc-100"
           >
-            ← Back to home
+            ← All work
           </Link>
         </CaseStudyInViewSection>
       </CaseStudyContentLayout>

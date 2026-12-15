@@ -9,17 +9,13 @@ import {
 export const CASE_STUDY_NAV: { slug: string; label: string }[] = [
   { slug: "e-invoice-app", label: "e-Invoice app" },
   { slug: "ai-marketplace", label: "MINA · community marketplace" },
-  { slug: "phyphyya", label: "Haphy Living" },
+  { slug: "phyphyya", label: "HaphyLiving" },
   { slug: "government-backend", label: "Government backend" },
   { slug: "baskin-robbins", label: "Baskin-Robbins Taiwan" },
   { slug: "momi-animal-health", label: "MOMI Animal Health" },
   { slug: "admission-hub", label: "Admission Hub" },
   { slug: "atlas-nova", label: "AtlasNova" },
   { slug: "ea-community-concept", label: "EA Community Concept" },
-  {
-    slug: "ai-marketplace/marketing",
-    label: "MINA · Instagram",
-  },
   // { slug: "perfect-interview", label: "PerfectInterview.ai" }, // hidden for now
 ];
 
@@ -41,7 +37,7 @@ export function CaseStudyPrevNext({
   ) : prev ? (
     <Link href={`/case-studies/${prev.slug}`} className={CS_PREV_NEXT_LINK}>
       <span className={`${CS_PREV_NEXT_MUTED} leading-none`}>Previous</span>
-      <span className="ml-2 font-medium leading-none text-zinc-100">
+      <span className="ml-2 font-medium leading-snug text-zinc-100">
         {prev.label}
       </span>
     </Link>
@@ -49,15 +45,15 @@ export function CaseStudyPrevNext({
 
   return (
     <nav
-      className="flex flex-row items-center justify-between gap-4"
+      className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
       aria-label="Previous and next case studies"
     >
       <div className="min-w-0">{start}</div>
-      <div className="min-w-0 shrink-0">
+      <div className="min-w-0 max-w-full">
         {next ? (
           <Link href={`/case-studies/${next.slug}`} className={CS_PREV_NEXT_LINK}>
             <span className={`${CS_PREV_NEXT_MUTED} leading-none`}>Next</span>
-            <span className="ml-2 font-medium leading-none text-zinc-100">
+            <span className="ml-2 font-medium leading-snug text-zinc-100">
               {next.label}
             </span>
           </Link>

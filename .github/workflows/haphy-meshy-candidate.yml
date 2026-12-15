@@ -1,0 +1,102 @@
+name: Generate seated Haphy candidate (Meshy)
+
+# The owner explicitly uploads this single reference after adding the repository
+# secret. No pull request, scheduled run, automatic retry or production release.
+on:
+  push:
+    branches: [haphy-3d]
+    paths:
+      - haphy-3d/references/Haphy_reference_neutral.jpg
+      - .github/workflows/haphy-meshy-candidate.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: haphy-meshy-candidate
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.repository == 'angela900604/ux-portfolio' && github.ref == 'refs/heads/haphy-3d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: haphy-3d
+      - name: Recover existing candidate without additional credits
+        env:
+          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          const key = process.env.MESHY_API_KEY;
+          const reference = 'haphy-3d/references/Haphy_reference_neutral.jpg';
+          const dir = 'haphy-3d/character';
+          const model = path.join(dir, 'haphy-meshy-candidate.glb');
+          const metadata = path.join(dir, 'haphy-meshy-candidate.json');
+          if (!key) throw new Error('Repository secret MESHY_API_KEY is missing; no request submitted.');
+          try {
+            await fs.access(model);
+            throw new Error('A candidate already exists. No additional generation requested.');
+          } catch (e) {
+            if (e.code !== 'ENOENT') throw e;
+          }
+          const bytes = await fs.readFile(reference);
+          const mime = bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? 'image/png' :
+            bytes[0] === 0xff && bytes[1] === 0xd8 ? 'image/jpeg' : null;
+          if (bytes.length < 4096 || bytes.length > 20 * 1024 * 1024 || !mime)
+            throw new Error('Invalid PNG/JPEG reference. No request submitted.');
+          const api = 'https://api.meshy.ai/openapi/v2';
+          const headers = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+          async function request(route, options = {}) {
+            const response = await fetch(api + route, { ...options, headers, signal: AbortSignal.timeout(60000) });
+            if (!response.ok) throw new Error('Meshy HTTP ' + response.status + ' for ' + route);
+            return response.json();
+          }
+          // Recovery only: retrieve the already completed task. No POST or credit spend.
+          const id = '01a275eb-8870-7351-8749-e93f3d406d30';
+          const input = {ai_model:'meshy-7.5',texture_resolution:'4k'};
+          console.log('Recovering existing Meshy task:', id);
+          let task;
+          const deadline = Date.now() + 20 * 60 * 1000;
+          while (Date.now() < deadline) {
+            task = await request('/tasks/' + id);
+            console.log('Meshy status:', task.status, task.progress ?? '');
+            if (task.status === 'SUCCEEDED') break;
+            if (['FAILED', 'CANCELED'].includes(task.status)) throw new Error('Meshy task ended: ' + task.status);
+            await new Promise(resolve => setTimeout(resolve, 15000));
+          }
+          if (task?.status !== 'SUCCEEDED') throw new Error('Polling limit reached. Reuse task ID, do not regenerate.');
+          const glbUrl = task.output?.model_urls?.glb;
+          if (!glbUrl || new URL(glbUrl).protocol !== 'https:') throw new Error('No valid GLB download.');
+          async function asset(url) {
+            if (new URL(url).protocol !== 'https:') throw new Error('Expected HTTPS asset URL.');
+            const res = await fetch(url, { signal: AbortSignal.timeout(120000) });
+            if (!res.ok) throw new Error('Asset download failed: ' + res.status);
+            return Buffer.from(await res.arrayBuffer());
+          }
+          const data = await asset(glbUrl);
+          if (data.length < 10000 || data.length > 90 * 1024 * 1024 ||
+              data.toString('ascii', 0, 4) !== 'glTF' || data.readUInt32LE(4) !== 2 ||
+              data.readUInt32LE(8) !== data.length) throw new Error('Invalid or oversized GLB.');
+          await fs.mkdir(dir, {recursive: true});
+          await fs.writeFile(model, data);
+          await fs.writeFile(metadata, JSON.stringify({taskId: id, status: 'CANDIDATE_REVIEW_REQUIRED', bytes: data.length, estimatedCredits: 35, consumedCredits: task.consumed_credits ?? null, model: input.ai_model, textureResolution: input.texture_resolution}, null, 2) + '\n');
+          const thumb = task.output?.thumbnail_url;
+          if (thumb) await fs.writeFile(path.join(dir, 'haphy-meshy-preview.png'), await asset(thumb));
+          for (const view of ['front','right','back','left']) {
+            const url = task.output?.thumbnail_urls?.[view];
+            if (url) await fs.writeFile(path.join(dir, 'haphy-meshy-' + view + '.png'), await asset(url));
+          }
+          console.log('Candidate generated. Visual QA and idle deformation required before release.');
+          NODE
+      - name: Commit the candidate, without switching the live actor
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f haphy-3d/character/haphy-meshy-*
+          git commit -m "Add Meshy seated Haphy candidate for visual review"
+          git push origin HEAD:haphy-3d

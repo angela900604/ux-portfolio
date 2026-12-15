@@ -1,5 +1,5 @@
 import { MARKETING_SELECTED_WORK } from "@/lib/marketing-work";
-import { MarketingSelectedWorkGrid } from "./MarketingSelectedWorkGrid";
+import { MarketingSelectedWorkGrid } from "./legacy-portfolio/MarketingSelectedWorkGrid";
 
 export function HomeSelectedWorkSection() {
   return (

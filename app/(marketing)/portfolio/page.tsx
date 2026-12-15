@@ -4,7 +4,7 @@ import { HomeSelectedWorkSection } from "../HomeSelectedWorkSection";
 export const metadata: Metadata = {
   title: "Angela Yang",
   description:
-    "Marketing designer in Vancouver. Precise Pipe, MINA AI, and Haphy Living.",
+    "Marketing designer in Vancouver. Precise Pipe, MINA AI, and HaphyLiving.",
 };
 
 export default function HomePage() {

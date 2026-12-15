@@ -1,0 +1,9 @@
+{
+  "taskId": "01a275eb-8870-7351-8749-e93f3d406d30",
+  "status": "CANDIDATE_REVIEW_REQUIRED",
+  "bytes": 54365168,
+  "estimatedCredits": 35,
+  "consumedCredits": 35,
+  "model": "meshy-7.5",
+  "textureResolution": "4k"
+}
