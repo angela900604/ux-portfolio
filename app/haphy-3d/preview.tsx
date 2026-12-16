@@ -390,7 +390,7 @@ export default function Preview() {
       </RoomCanvasBoundary>
       </div>
 
-      {panel !== "about" && <RoomEntry loading={!sceneReady}/>}
+      {panel !== "about" && <RoomEntry loading={!sceneReady} onAbout={beginAbout} onShop={beginShop}/>}
       {panel !== "about" && <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end gap-2 p-4">
         <button
           type="button"
@@ -411,14 +411,7 @@ export default function Preview() {
         </button>
       </div>}
 
-      {panel !== "about" && (
-      <div className="absolute bottom-24 left-4 z-30 flex items-center gap-2 sm:bottom-8 sm:left-8" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
-        <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
-          About
-        </button>
-        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={SHOP_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginShop();}}>Shop ↗</a>
-      </div>
-      )}
+
 
 
       <div
