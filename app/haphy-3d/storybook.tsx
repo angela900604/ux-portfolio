@@ -49,7 +49,7 @@ function Page({index,side}:{index:number;side:"left"|"right"}){
   const left=side==="left";
   if(index===0)return left?
     <Photo src={PROFILE_SRC} alt="Angela Yang — profile photo" contain/>:
-    <div><h2 className="story-title">Hello, I&apos;m Angela.</h2><p className="story-sub">Product &amp; Brand Designer</p><p className="story-body">Based in Vancouver, I design digital products and brands that connect people, creativity, and everyday life.</p></div>;
+    <div><h2 className="story-title">Hello, I&apos;m Angela.</h2><p className="story-sub">Product Designer — UI/UX &amp; Brand</p><p className="story-body">Based in Vancouver, I design digital products and brand experiences that connect people, creativity, and everyday life.</p></div>;
   if(index===1)return left?
     <div><h2 className="story-title">Designing with curiosity.</h2><p className="story-body">I love understanding people, asking questions, and turning insights into meaningful experiences.</p><p className="story-body">User research, focus groups, interviews, usability testing, and working with engineers and product managers.</p></div>:
     <Photo src={RESEARCH_SRC} alt="Angela facilitating user research and interviews" contain/>;

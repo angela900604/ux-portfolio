@@ -1,6 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
+import { useProgress } from "@react-three/drei";
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { RoomBackdrop, RoomEntry } from "./entry-ui";
 import manifest from "../../public/haphy-3d/files/manifest.json";
@@ -32,9 +33,10 @@ const FRAME_SHOT: CameraShot = {
 type Panel = "about" | "info" | null;
 type Phase = "idle" | "zoom" | "work";
 
-class RoomCanvasBoundary extends Component<{children:ReactNode},{failed:boolean}> {
+class RoomCanvasBoundary extends Component<{children:ReactNode;onFailure:()=>void},{failed:boolean}> {
   state={failed:false};
   static getDerivedStateFromError(){return {failed:true};}
+  componentDidCatch(){this.props.onFailure();}
   render(){return this.state.failed?null:this.props.children;}
 }
 function SceneMounted({onReady}:{onReady:()=>void}){
@@ -43,6 +45,10 @@ function SceneMounted({onReady}:{onReady:()=>void}){
 }
 export default function Preview() {
   const [sceneReady,setSceneReady]=useState(false);
+  const [roomFailed,setRoomFailed]=useState(false);
+  const [slowRoom,setSlowRoom]=useState(false);
+  const {progress}=useProgress();
+  useEffect(()=>{if(sceneReady)return;const timer=window.setTimeout(()=>setSlowRoom(true),15000);return()=>window.clearTimeout(timer);},[sceneReady]);
   const [loadHaphy,setLoadHaphy]=useState(false);
   const ready=useMemo(()=>manifest.ready.filter(file=>loadHaphy||file!=="haphy-multiview-v2.glb"),[loadHaphy]);
   const markSceneReady=useRef(()=>setSceneReady(true)).current;
@@ -399,8 +405,9 @@ export default function Preview() {
       `}</style>
       <RoomBackdrop/>
       <div className={panel === "about" ? "haphy-stage is-reading relative" : "haphy-stage relative"} style={{opacity:sceneReady?1:0,transition:"opacity 450ms ease",touchAction:mobile?"none":undefined}} onPointerDownCapture={startPan} onPointerMoveCapture={trackPan} onPointerUpCapture={endPan} onPointerCancelCapture={endPan} onClickCapture={e=>{if(mobile&&performance.now()<suppressClickUntil.current){e.preventDefault();e.stopPropagation();}}}>
-      <RoomCanvasBoundary>
+      <RoomCanvasBoundary onFailure={()=>{setRoomFailed(true);setSceneReady(false);}}> 
       <Canvas
+        fallback={<div aria-hidden="true"/>}
         frameloop={panel === "about" ? "never" : "always"}
         shadows="soft"
         camera={{ position: [0.22, 1.74, 3.55], fov: 39, near: 0.08, far: 24 }}
@@ -427,7 +434,7 @@ export default function Preview() {
       </div>
 
       {canPan && <div className="absolute inset-x-0 bottom-[88px] z-30 flex justify-center px-4 pointer-events-none" style={{paddingBottom:"env(safe-area-inset-bottom)"}}><div className="flex items-center gap-2 rounded-full bg-[#211915]/80 px-2 py-1 text-xs text-[var(--brand-text)] backdrop-blur-sm"><button type="button" aria-label="Look left" disabled={pan<=PAN_MIN+.01} onClick={()=>movePan(pan-.8)} className="pointer-events-auto grid h-9 w-9 place-items-center rounded-full disabled:opacity-30">←</button><div className="flex flex-col items-center gap-1"><span>{hasPanned?"Explore the room":"Swipe to explore"}</span><div className="relative h-0.5 w-16 rounded-full bg-[#f5e9d7]/30" aria-hidden="true"><span className="absolute top-1/2 h-1.5 w-3 rounded-full bg-[#f5e9d7]" style={{left:((pan-PAN_MIN)/(PAN_MAX-PAN_MIN)*100)+"%",transform:"translate(-50%,-50%)"}}/></div></div><button type="button" aria-label="Look right" disabled={pan>=PAN_MAX-.01} onClick={()=>movePan(pan+.8)} className="pointer-events-auto grid h-9 w-9 place-items-center rounded-full disabled:opacity-30">→</button></div></div>}
-      {panel !== "about" && <RoomEntry loading={!sceneReady} onAbout={beginAbout} onShop={beginShop}/>}
+      {panel !== "about" && <RoomEntry loading={!sceneReady} unavailable={roomFailed||slowRoom} progress={progress} onAbout={beginAbout} onShop={beginShop}/>}
       {panel !== "about" && <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end gap-2 p-4">
         <button
           type="button"
