@@ -17,7 +17,7 @@ const ABOUT_SUBHEADING_CLASS =
 export const metadata = {
   title: "About | Angela Yang",
   description:
-    "Marketing designer in Vancouver—Precise Pipe, MINA AI, government services, and HaphyLiving.",
+    "Product Designer — UI/UX & Brand, based in Vancouver. Government services, AI products and HaphyLiving.",
 };
 
 export default function AboutPage() {
@@ -26,7 +26,7 @@ export default function AboutPage() {
       <div className="max-w-[72ch] space-y-4 text-[17px] font-normal leading-[1.7] text-zinc-300 text-pretty">
         <p>
           I&apos;m a{" "}
-          <span className={ABOUT_EMPHASIS_CLASS}>product and brand designer</span>
+          <span className={ABOUT_EMPHASIS_CLASS}>Product Designer — UI/UX &amp; Brand</span>
           {" "}in Vancouver. I work on products end to end — and on brands
           that have to live in the real world: campaigns, print, and
           trade-show.
@@ -39,6 +39,7 @@ export default function AboutPage() {
         </p>
       </div>
 
+      <dl className="mt-8 grid max-w-[72ch] gap-4 border-t border-zinc-800 pt-6 text-sm sm:grid-cols-2"><div><dt className="text-xs uppercase tracking-wider text-zinc-400">Experience</dt><dd className="mt-1 text-zinc-200">Product and UX design since 2023</dd></div><div><dt className="text-xs uppercase tracking-wider text-zinc-400">Location &amp; availability</dt><dd className="mt-1 text-zinc-200">Vancouver, BC · Open to product design opportunities</dd></div></dl>
       <section className="mt-14 border-t border-zinc-800 pt-12">
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="min-w-0 lg:col-span-5">
@@ -90,9 +91,9 @@ export default function AboutPage() {
         <h2 className={MARKETING_SECTION_TITLE_CLASS}>Experience</h2>
         <ul className="mt-6 max-w-[72ch] space-y-2 text-sm font-normal leading-relaxed text-zinc-300 sm:text-[0.9375rem]">
           <li>
-            Marketing Design &amp; Operation, Precise Pipe Inc., 2026–Present
+            Marketing Design &amp; Operation, Precise Pipe Inc., Jun–Dec 2026
           </li>
-          <li>Marketing &amp; Product Designer, MINA AI, 2025–2026</li>
+          <li>Product &amp; Marketing Designer, MINA AI, 2025–2026</li>
           <li>UI/UX Designer, TurnCloud Technology Service, 2024–2025</li>
           <li>UX Designer, YK Labs, 2024</li>
           <li>

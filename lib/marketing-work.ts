@@ -29,8 +29,8 @@ export type MarketingWorkItem = {
   coverUnoptimized?: boolean;
 };
 
-const GOV_COVER = `/case-studies/government-backend/${encodeURIComponent("rolebased backend cover.png")}`;
-const ATLAS_NOVA_COVER = `/case-studies/atlas-nova/${encodeURIComponent("cover image.png")}`;
+const GOV_COVER = "/case-studies/government-backend/hero-platform-overview.png";
+const ATLAS_NOVA_COVER = "/case-studies/atlas-nova/home-cover.png";
 const EA_COMMUNITY_COVER = `/case-studies/ea-community-concept/${encodeURIComponent("Community Screen_Interest inserted.png")}`;
 
 /** e-Invoice homepage + case study — tag pills (keep in sync with case study). */
@@ -87,7 +87,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     description:
       "Taiwan Ministry of Finance invoice app, used by millions — missed prize redemptions 24% → 18%.",
     disciplineTags: ["Public service application · User research"],
-    year: "2024–2025",
+    year: "2025",
     cover: { kind: "e-invoice" },
     showShipped: true,
   },
@@ -97,7 +97,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     portfolioFocus: "product",
     title: "MINA · AI-Powered Marketplace Community for SF Parents",
     description:
-      "Community-first AI marketplace for parents — one photo, multiple listings. Completed listings +30%.",
+      "Community-first AI marketplace for parents — one photo, multiple listings. Redesigned the photo-to-listing flow.",
     disciplineTags: ["AI-driven community · Mobile app"],
     year: "2025–2026",
     cover: { kind: "mina" },
@@ -111,7 +111,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
     description:
       "Baskin-Robbins Taiwan membership app, built with Japan HQ — loyalty rebuilt around spend-based tiers for the Taiwan market.",
     disciplineTags: ["Mobile · Cross-market JP×TW"],
-    year: "2024–2025",
+    year: "2024–2025 · 3-month design cycle",
     cover: { kind: "image", src: "/case-studies/baskin-robbins/home-cover.png" },
     showShipped: true,
   },
