@@ -14,7 +14,7 @@ import { CaseStudyInViewSection } from "../_components/CaseStudyInViewSection";
 import { CaseStudyPrevNext } from "../_components/CaseStudyPrevNext";
 
 export const metadata = {
-  title: "Haphy Living · Original brand IP & Etsy shop | Angela Yang",
+  title: "HaphyLiving · Original brand IP & Etsy shop | Angela Yang",
   description:
     "End-to-end brand identity for a pet-lifestyle label — mascot, seasonal collections, a live Etsy shop, and in-person Christmas market pop-ups.",
 };
@@ -40,7 +40,7 @@ export default function PhyphyyaCaseStudy() {
               <div className="min-w-0 md:col-span-2">
                 <img
                   src="/case-studies/phyphyya/gallery-14.png"
-                  alt="Haphy Living brand applications overview"
+                  alt="HaphyLiving brand applications overview"
                   className="block h-auto w-full"
                   fetchPriority="high"
                 />
@@ -48,7 +48,7 @@ export default function PhyphyyaCaseStudy() {
               <div className="min-w-0">
                 <img
                   src="/case-studies/phyphyya/gallery-04.png"
-                  alt="Haphy Living pet product packaging"
+                  alt="HaphyLiving pet product packaging"
                   className="block h-auto w-full"
                   loading="lazy"
                 />
@@ -56,7 +56,7 @@ export default function PhyphyyaCaseStudy() {
               <div className="min-w-0">
                 <img
                   src="/case-studies/phyphyya/gallery-06.png"
-                  alt="Haphy Living business card and stationery"
+                  alt="HaphyLiving business card and stationery"
                   className="block h-auto w-full"
                   loading="lazy"
                 />
@@ -87,7 +87,7 @@ export default function PhyphyyaCaseStudy() {
             <div className="flex w-full flex-col gap-4 sm:gap-5">
               <img
                 src="/case-studies/phyphyya/gallery-14.png"
-                alt="Haphy Living canvas tote bag bundle"
+                alt="HaphyLiving canvas tote bag bundle"
                 className="block h-auto w-full"
                 loading="lazy"
               />
@@ -126,7 +126,7 @@ export default function PhyphyyaCaseStudy() {
             Building a pet-lifestyle brand IP from scratch
           </h2>
           <p className={`max-w-3xl ${CS_BODY}`}>
-            Haphy Living started as a personal project: turn my Holland lop
+            HaphyLiving started as a personal project: turn my Holland lop
             rabbit into a brand. No client, no brief — just a blank page and a
             point of view. I owned everything: identity, artwork, product line,
             shop, marketing, and showing up in person as a vendor.
@@ -184,14 +184,11 @@ export default function PhyphyyaCaseStudy() {
             Etsy, run like a product
           </h3>
           <p className={`max-w-3xl ${CS_BODY}`}>
-            The shop isn&apos;t a gallery — it&apos;s a product I iterate on
-            with live data.
+            I operate a live Etsy shop and iterate on its listings, pricing and imagery. The storefront snapshot records 12 sales and three reviews; these are cumulative snapshot figures, not a conversion or growth rate.
           </p>
           <ul className={`max-w-3xl space-y-5 ${CS_BODY}`}>
             <li>
-              Rewrote all 10 titles and tags for search. The sweatshirt now
-              ranks #2 organically for &quot;holland lop sweatshirt&quot;; the
-              red pearl hat ranks #1 as an ad and #3 organically.
+              Rewrote all 10 titles and tags for search. I tracked search placement for the sweatshirt and red pearl hat; search rankings fluctuate and are not a stable performance metric.
             </li>
             <li>
               Priced from unit economics — every listing is costed to the
@@ -202,7 +199,7 @@ export default function PhyphyyaCaseStudy() {
           <div className="space-y-4">
             <img
               src="/case-studies/phyphyya/etsy-shop-storefront.jpg"
-              alt="Haphy Living Etsy shop — Christmas collection, 12 sales, 5.0 rating"
+              alt="HaphyLiving Etsy shop — Christmas collection, 12 sales, 5.0 rating"
               className="block h-auto w-full"
               loading="lazy"
             />
@@ -293,7 +290,6 @@ export default function PhyphyyaCaseStudy() {
           {/* TODO Angela: booth results (what sold / how much) — do not publish until provided */}
           {/* TODO Angela: Lonsdale Quay wording — only after acceptance; do not publish while pending */}
           {/* TODO Angela: confirm whether to name Printify / Duplium as suppliers */}
-          {/* TODO Angela: confirm whether "12 sales, 5.0 rating" on the Etsy screenshot alt is still current */}
           <h3 className={CS_H3}>In person: the booth</h3>
           <p className={`max-w-3xl ${CS_BODY}`}>
             First in-person test: a festival booth, Nov 7–8. Postcard sets, pet
@@ -316,13 +312,13 @@ export default function PhyphyyaCaseStudy() {
             />
             <img
               src="/case-studies/phyphyya/popup-2026/booth-table.jpg"
-              alt="Haphy Living booth table — postcards, knitted hats, and Etsy QR stand"
+              alt="HaphyLiving booth table — postcards, knitted hats, and Etsy QR stand"
               className="block aspect-[3/4] w-full object-cover"
               loading="lazy"
             />
             <img
               src="/case-studies/phyphyya/popup-2026/pet-hat-on-dog.jpg"
-              alt="A Pomeranian wearing a red knitted Christmas pet hat from the Haphy Living booth"
+              alt="A Pomeranian wearing a red knitted Christmas pet hat from the HaphyLiving booth"
               className="block aspect-[3/4] w-full object-cover object-top"
               loading="lazy"
             />
@@ -373,7 +369,7 @@ export default function PhyphyyaCaseStudy() {
             <div className="min-w-0 space-y-6">
               <img
                 src={logoConceptImg}
-                alt="Haphy Living logo concept — soft rounded wordmark"
+                alt="HaphyLiving logo concept — soft rounded wordmark"
                 className="block h-auto w-full"
                 loading="lazy"
               />

@@ -23,7 +23,7 @@ export const metadata = {
   title:
     "MOF Uniform Invoice Award Redemption app | Angela Yang",
   description:
-    "Government mobile app used by ~20 million people: trust & inclusion at national scale—multi-segment research (age, language, accessibility), competitive benchmarking, IA, and measurable lifts in activation (onboarding) and retention (login success).",
+    "Government mobile app: trust & inclusion at national scale—multi-segment research (age, language, accessibility), competitive benchmarking, IA, and measurable lifts in activation (onboarding) and retention (login success).",
 };
 
 const APP_STORE_TW = "https://apps.apple.com/tw/app/%E7%B5%B1%E4%B8%80%E7%99%BC%E7%A5%A8%E5%85%8C%E7%8D%8E/id1445981329";
@@ -369,6 +369,7 @@ export default function EInvoiceCaseStudy() {
                 headline="Prototype testing with the same participants validated the scan-first direction — strong positive responses across ages, especially seniors."
               />
               <HomeBeforeAfterSlider />
+              <p className="max-w-3xl text-sm leading-relaxed text-zinc-300">UI translation: the redesigned screen prioritises Scan invoice, Carrier barcode and Winning invoices. A large labelled scan action replaces the smaller icon-only entry point.</p>
             </section>
 
             <section
@@ -380,12 +381,11 @@ export default function EInvoiceCaseStudy() {
                   Solution 2
                 </span>
                 <h2 className={CASE_STUDY_SECTION_TITLE_CLASS}>
-                  Promo vs. user priorities
+                  Accessibility and user priorities
                 </h2>
               </header>
               <p className="max-w-3xl cs-body">
-                Pushback with external stakeholders: promo-first vs. what users
-                actually open the app for.
+                Accessibility shaped the information hierarchy: larger labelled touch targets, reduced visual complexity, customisable modules and English-language support for foreign residents. These decisions were informed by interviews and moderated prototype testing, including low-vision participants. No formal WCAG conformance claim is made.
               </p>
               <StoryBeatTimeline className="max-w-none">
                 <StoryBeat
@@ -417,6 +417,7 @@ export default function EInvoiceCaseStudy() {
                 headline="Usability sessions across scan, donate, and redemption included visually impaired participants."
               />
               <SettingHomeModulesVideo className="w-full" />
+              <p className="max-w-3xl text-sm text-zinc-300">UI translation: Settings → Home modules; switch optional dashboard sections on or off.</p>
             </section>
 
             <section

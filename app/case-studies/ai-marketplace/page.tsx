@@ -61,10 +61,10 @@ const MINA_TERRACOTTA_SURFACE: CSSProperties = {
 const MINA_TLDR_METRICS: CaseStudyHeroTldrMetric[] = [
   {
     kicker: "Growth",
-    value: "~30%",
-    title: "Completed listings lift",
+    value: "Listing funnel",
+    title: "Photo-first redesign",
     detail:
-      "PostHog cohorted A/B after listing funnel redesign. Defined success metrics with PM before shipping.",
+      "Defined listing completion with the PM and tracked the redesigned funnel in PostHog. The raw cohort counts and measurement window are not available for public verification.",
   },
   {
     kicker: "Shipped",
@@ -83,7 +83,7 @@ export const metadata = {
   title:
     "MINA · Community-first AI marketplace for parents — impact, trust & design system | Angela Yang",
   description:
-    "Sole designer on MINA (iOS): community-driven marketplace for SF parents—growth-focused listing funnel (~30% completed listings lift, PostHog cohorted A/B), share-friendly listing paths, in-person community events, Parenting Copilot for circulation; AI trust, 50+ component system.",
+    "Sole designer on MINA (iOS): community-driven marketplace for SF parents—growth-focused listing funnel (tracked in PostHog), share-friendly listing paths, in-person community events, Parenting Copilot for circulation; AI trust, 50+ component system.",
 };
 
 export default function AiMarketplaceCaseStudy() {
@@ -208,7 +208,7 @@ export default function AiMarketplaceCaseStudy() {
           <div className="max-w-3xl space-y-8">
             <div className="space-y-3">
               <p className="max-w-3xl cs-body">
-                No moms want to list 47 baby items one by one.
+                Parents do not want to list dozens of baby items one by one.
               </p>
               <p className="text-zinc-400 leading-relaxed">
                 SF moms in tight spaces cycle through baby gear every few months.
@@ -310,8 +310,7 @@ export default function AiMarketplaceCaseStudy() {
           <h2 className={CASE_STUDY_SECTION_TITLE_CLASS}>Selling agent</h2>
           <div className="min-w-0 space-y-8">
             <p className="max-w-3xl cs-body">
-              The redesign of the create listing flow enhanced completed listings by
-              up to 30%.
+              The create-listing redesign reduced repetitive manual steps by allowing parents to generate multiple draft listings from a single photo.
             </p>
 
             <div className="max-w-4xl w-full">
@@ -498,7 +497,7 @@ export default function AiMarketplaceCaseStudy() {
                 <div className="space-y-3">
                   <h3 className={CS_H3}>Outcome</h3>
                   <p className={`max-w-3xl ${CS_BODY}`}>
-                    Completed listings rose 30% after the new flow shipped. The
+                    Internal PostHog reporting suggested improved listing completion after release; the baseline, denominator and measurement window are not available for public verification. The
                     photo-quality prompt stopped the worst edge case before it could
                     happen — blurry photos get a retake request instead of silently
                     generating bad data — and parents only had to upload once to

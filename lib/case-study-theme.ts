@@ -4,15 +4,15 @@
 
 /** Section kicker — e.g. OVERVIEW, DISCOVER */
 export const CS_SECTION_EYEBROW =
-  "text-[11px] font-normal uppercase tracking-[0.2em] text-zinc-500";
+  "text-[11px] font-normal uppercase tracking-[0.2em] text-zinc-400";
 
 /** Sub-label inside a section — e.g. Design goals, Initial insight */
 export const CS_SUBLABEL =
-  "text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-500";
+  "text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-400";
 
 /** Meta field label — Role, Timeline */
 export const CS_META_LABEL =
-  "text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-500 mb-2";
+  "text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-400 mb-2";
 
 /** Body copy — matches homepage selected-work card description */
 export const CS_BODY =
@@ -48,7 +48,7 @@ export const CS_MEDIA_FRAME = "overflow-hidden";
 
 /** User-research journey section kicker (tighter tracking than case-study default). */
 export const RESEARCH_SECTION_LABEL =
-  "text-xs font-medium uppercase tracking-[0.12em] text-zinc-500";
+  "text-xs font-medium uppercase tracking-[0.12em] text-zinc-400";
 
 /** User-research journey section header stack. */
 export const RESEARCH_SECTION_HEADER = "max-w-3xl space-y-3";
@@ -66,4 +66,4 @@ export const CS_CONTENT_BAND = "bg-zinc-900/40 p-5 sm:p-6";
 export const CS_PREV_NEXT_LINK =
   "inline-flex items-center rounded-xl border border-zinc-700/60 bg-zinc-900/40 px-4 py-3 text-sm leading-none text-zinc-300 transition hover:border-zinc-600 hover:bg-zinc-900/60 hover:text-zinc-100";
 
-export const CS_PREV_NEXT_MUTED = "text-zinc-500 text-xs";
+export const CS_PREV_NEXT_MUTED = "text-zinc-400 text-xs";

@@ -88,14 +88,14 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     eyebrowAsProjectCardTag: true,
     title: "MOF Uniform Invoice Award Redemption app",
     subtitle:
-      "Redesigning a government service used by 20 million people",
+      "Accessible redesign of a nationwide government service",
     items: [
       {
         label: "Role",
-        value: "User Research & UX Designer",
+        value: "Lead product design · User research",
       },
       { label: "Team", value: "Government stakeholders, engineering" },
-      { label: "Timeline", value: "Feb 2025 – Nov 2025" },
+      { label: "Timeline", value: "Feb 2025–Nov 2025" },
       {
         label: "Outcome",
         value:
@@ -128,22 +128,22 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     items: [
       {
         label: "Role",
-        value: "Marketing & Product Designer, MINA AI (fixed-term contract)",
+        value: "Product Designer, MINA AI (fixed-term contract)",
       },
       {
         label: "Team",
         value: "Worked directly with engineering and the founding team",
       },
-      { label: "Timeline", value: "Sep 2025 – May 2026" },
+      { label: "Timeline", value: "Sep 2025–May 2026" },
       {
         label: "Outcome",
-        value: "Completed listings +30% after the new listing flow shipped",
+        value: "Photo-first listing funnel redesigned; measured in PostHog",
       },
     ],
     textLinks: [
       {
         href: MINA_APP_STORE_CA,
-        label: "Mina · App Store (Canada)",
+        label: "MINA · App Store (Canada listing)",
         external: true,
       },
       {
@@ -194,7 +194,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
           "Product / UX Designer, TurnCloud (client: Taiwan Ministry of Finance)",
       },
       { label: "Team", value: "Government stakeholders, engineering" },
-      { label: "Timeline", value: "Jul 2024 – Nov 2025" },
+      { label: "Timeline", value: "Jul 2024–Nov 2025" },
       {
         label: "Outcome",
         value: "One role-based backend serving 600+ staff",
@@ -218,7 +218,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
         value: "Japan HQ design and product teams, Taiwan engineering",
       },
       { label: "Project design cycle", value: "3 months" },
-      { label: "TurnCloud employment", value: "Jul 2024 – Nov 2025" },
+      { label: "TurnCloud employment", value: "Jul 2024–Nov 2025" },
       {
         label: "Outcome",
         value:
@@ -241,7 +241,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     items: [
       { label: "Role", value: "UX/UI Design Intern, AtlasNova" },
       { label: "Team", value: "Product manager, engineering" },
-      { label: "Timeline", value: "Oct 2023 – Jun 2024" },
+      { label: "Timeline", value: "Oct 2023–Jun 2024" },
       {
         label: "Outcome",
         value:
@@ -313,7 +313,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     subtitle:
       "Original brand IP for a pet-lifestyle label—mascot, identity system, Etsy shop, and in-person Christmas market pop-ups.",
     items: [
-      { label: "Timeline", value: "2022 – present" },
+      { label: "Timeline", value: "2022–present" },
       { label: "Role", value: "Solo creator — brand, shop, pop-ups" },
       {
         label: "Project type",
@@ -345,7 +345,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     title: "MOMI Animal Health",
     subtitle: "Helped drive +75% online sales growth across eight months.",
     items: [
-      { label: "Timeline", value: "Feb 2021 – Sep 2021 (8 months)" },
+      { label: "Timeline", value: "Feb 2021–Sep 2021 (8 months)" },
       {
         label: "Role",
         value: "Social media intern, eCommerce, and campaign design",
@@ -367,7 +367,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     subtitle:
       "Study-abroad brand in Toronto—Instagram cadence toward Canada-life content, SEO articles, and funnel analytics.",
     items: [
-      { label: "Timeline", value: "May – Sep 2022" },
+      { label: "Timeline", value: "May–Sep 2022" },
       { label: "Role", value: "Digital Marketer" },
       {
         label: "Project type",
