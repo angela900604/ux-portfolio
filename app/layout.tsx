@@ -17,21 +17,21 @@ const serifDisplay = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   /** Short title for link previews (iMessage, LINE, Slack, etc.) */
-  title: "Angela Yang",
+  title: "Angela Yang — Product Designer · UI/UX & Brand",
   description:
-    "Product designer: government-scale digital services (Taiwan), AI products (Vancouver). Research, systems, ship-ready UX—Cursor & Claude in the workflow.",
+    "Product Designer — UI/UX & Brand. Government-scale digital services, AI products, research and design systems—Cursor & Claude in the workflow.",
   openGraph: {
-    title: "Angela Yang",
+    title: "Angela Yang — Product Designer · UI/UX & Brand",
     description:
-      "Product designer: government-scale digital services (Taiwan), AI products (Vancouver). Research, systems, ship-ready UX.",
+      "Product Designer — UI/UX & Brand. Government-scale digital services, AI products, research and design systems.",
     type: "website",
     siteName: "Angela Yang",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Angela Yang",
+    title: "Angela Yang — Product Designer · UI/UX & Brand",
     description:
-      "Product designer: government-scale digital services (Taiwan), AI products (Vancouver). Research, systems, ship-ready UX.",
+      "Product Designer — UI/UX & Brand. Government-scale digital services, AI products, research and design systems.",
   },
 };
 

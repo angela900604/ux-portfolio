@@ -39,7 +39,7 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <dl className="mt-8 grid max-w-[72ch] gap-4 border-t border-zinc-800 pt-6 text-sm sm:grid-cols-2"><div><dt className="text-xs uppercase tracking-wider text-zinc-400">Experience</dt><dd className="mt-1 text-zinc-200">Product and UX design since 2023</dd></div><div><dt className="text-xs uppercase tracking-wider text-zinc-400">Location &amp; availability</dt><dd className="mt-1 text-zinc-200">Vancouver, BC · Open to product design opportunities</dd></div></dl>
+      <dl className="mt-8 grid max-w-[72ch] gap-4 border-t border-zinc-800 pt-6 text-sm sm:grid-cols-2"><div><dt className="text-xs uppercase tracking-wider text-zinc-400">Experience</dt><dd className="mt-1 text-zinc-200">Product and UX design since 2023</dd></div><div><dt className="text-xs uppercase tracking-wider text-zinc-400">Location &amp; availability</dt><dd className="mt-1 text-zinc-200">Vancouver, BC · Open to product design opportunities</dd></div><div><dt className="text-xs uppercase tracking-wider text-zinc-400">Work authorization</dt><dd className="mt-1 text-zinc-200">Authorized to work in Canada · No sponsorship required</dd></div></dl>
       <section className="mt-14 border-t border-zinc-800 pt-12">
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="min-w-0 lg:col-span-5">

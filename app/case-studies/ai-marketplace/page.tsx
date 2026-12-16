@@ -520,6 +520,8 @@ export default function AiMarketplaceCaseStudy() {
             shipped from the same parts. One source of truth for spacing, type,
             and states — no one-off screens.
           </p>
+          <p className="max-w-3xl text-sm text-zinc-300">Component examples document input states, listing cards, badges, chat interactions and reusable surfaces. The reference uses illustrative sample data rather than customer records.</p>
+          <a href="/case-studies/mina/ui_component_library_portfolio.html" target="_blank" rel="noopener noreferrer" className="inline-block text-zinc-200 underline underline-offset-4">Explore component reference ↗</a>
 
         </CaseStudyInViewSection>
 
