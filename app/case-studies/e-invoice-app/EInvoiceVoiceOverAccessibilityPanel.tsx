@@ -24,10 +24,7 @@ export function EInvoiceVoiceOverAccessibilityPanel() {
           component, setting correct reading orders, and ensuring VoiceOver
           communicated whether an element was actionable or purely informational. I
           also worked closely with engineers to ensure these annotations could be
-          implemented. This accessibility work has become a major differentiator for
-          the app. The revised version will be submitted to the official
-          Accessibility Platform by Taiwan&apos;s Ministry of Digital Affairs in
-          early 2026, with the goal of receiving national certification.
+          implemented. The annotations supported the engineering handoff and the team’s accessibility certification goal. Certification status has not been verified for this portfolio.
         </p>
       </div>
       <div className="mx-auto w-full max-w-[280px] shrink-0 lg:mx-0">

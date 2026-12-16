@@ -15,22 +15,20 @@ export function ProblemPersonasBlock() {
             01 · The problem
           </span>
           <p className="max-w-3xl cs-body">
-            Roughly 20 million people rely on this official app, yet only 2.8★ App
-            Store ratings (~Mar 2024–Mar 2025) and broken flows were excluding
-            elders, newcomers, and low-vision users.
+            The legacy app had an approximately 2.8-star App Store rating during the March 2024–March 2025 research period, and difficult flows excluded older adults, newcomers and low-vision users. The rating provides historical context; it is not a measured post-launch outcome.
           </p>
 
           <div>
             <Link
               href="/user-research-journey#e-invoice-user-pain"
-              className="text-sm font-medium text-emerald-400/95 underline-offset-[5px] transition hover:text-emerald-300 hover:underline"
+              className="text-sm font-medium text-zinc-200 underline-offset-[5px] transition hover:text-zinc-100 hover:underline"
             >
               View full user pain synthesis
             </Link>
           </div>
 
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm font-medium text-emerald-300/95">
+            <p className="text-sm font-medium text-zinc-200">
               Context and design goal
             </p>
             <div className="cs-body-sm space-y-4 sm:text-[15px]">

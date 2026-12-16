@@ -418,6 +418,7 @@ export default function EInvoiceCaseStudy() {
               />
               <SettingHomeModulesVideo className="w-full" />
               <p className="max-w-3xl text-sm text-zinc-300">UI translation: Settings → Home modules; switch optional dashboard sections on or off.</p>
+              <div className="max-w-3xl space-y-3 border-t border-zinc-800 pt-6"><h3 className="text-base font-medium text-zinc-100">Screen reader accessibility &amp; engineering handoff</h3><p className="text-sm leading-relaxed text-zinc-300">I interviewed two blind participants and observed the legacy app with iOS VoiceOver. I documented reading order, accessible labels, button semantics and feedback, then aligned the annotations with engineers. This is documented design and testing work, not a claim of certification.</p><Link href="/accessibility-voiceover" className="inline-block text-sm font-medium text-zinc-200 underline underline-offset-4">View VoiceOver research and evidence ↗</Link></div>
             </section>
 
             <section
