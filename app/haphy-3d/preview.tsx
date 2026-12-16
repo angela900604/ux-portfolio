@@ -28,7 +28,7 @@ const FRAME_SHOT: CameraShot = {
   fov: 32,
 };
 
-type Panel = "about" | "info" | null;
+type Panel = "about" | "portfolio" | "info" | null;
 type Phase = "idle" | "zoom" | "work";
 
 class RoomCanvasBoundary extends Component<{children:ReactNode},{failed:boolean}> {
@@ -87,7 +87,7 @@ export default function Preview() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || panel === "about") return; // The journal owns Escape while open.
+      if (event.key !== "Escape" || (panel === "about" || panel === "portfolio")) return; // The journal owns Escape while open.
       for (const timer of workTimers.current) window.clearTimeout(timer);
       workTimers.current = [];
       workPending.current = false;
@@ -145,7 +145,7 @@ export default function Preview() {
   }
 
   function beginAbout() {
-    if (busy || panel === "about" || portfolioPrompt || workPending.current) return;
+    if (busy || (panel === "about" || panel === "portfolio") || portfolioPrompt || workPending.current) return;
     // Match the 700ms external-entry black fade, but reveal the journal in place.
     // Keep the existing audio controller alive across the transition.
     if (reduced) { openNow(); return; }
@@ -169,7 +169,7 @@ export default function Preview() {
   }
 
   function beginExternal(destination:Destination) {
-    if (busy || panel === "about" || portfolioPrompt || workPending.current) return;
+    if (busy || (panel === "about" || panel === "portfolio") || portfolioPrompt || workPending.current) return;
     workPending.current = true;
     clearWorkTimers();
     setPanel(null);
@@ -195,7 +195,12 @@ export default function Preview() {
     }, reduced ? 0 : 780));
   }
 
-  function beginWork(){beginExternal(WORK_DESTINATION);}
+  function beginWork(){
+    if(busy || panel==="about" || panel==="portfolio" || portfolioPrompt || workPending.current)return;
+    if(reduced){setPanel("portfolio");return;}
+    clearWorkTimers();workPending.current=true;setPanel(null);setPhase("zoom");setVeil(1);
+    workTimers.current.push(window.setTimeout(()=>{setPanel("portfolio");setVeil(0);workTimers.current.push(window.setTimeout(()=>{workPending.current=false;setPhase("idle");},720));},780));
+  }
   function beginShop(){beginExternal(SHOP_DESTINATION);}
 
   function toggleSound() {
@@ -362,10 +367,10 @@ export default function Preview() {
         }
       `}</style>
       <RoomBackdrop/>
-      <div className={panel === "about" ? "haphy-stage is-reading relative" : "haphy-stage relative"} style={{opacity:sceneReady?1:0,transition:"opacity 450ms ease"}}>
+      <div className={(panel === "about" || panel === "portfolio") ? "haphy-stage is-reading relative" : "haphy-stage relative"} style={{opacity:sceneReady?1:0,transition:"opacity 450ms ease"}}>
       <RoomCanvasBoundary>
       <Canvas
-        frameloop={panel === "about" ? "never" : "always"}
+        frameloop={(panel === "about" || panel === "portfolio") ? "never" : "always"}
         shadows="soft"
         camera={{ position: [0.22, 1.74, 3.55], fov: 39, near: 0.08, far: 24 }}
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.17 }}
@@ -390,8 +395,8 @@ export default function Preview() {
       </RoomCanvasBoundary>
       </div>
 
-      {panel !== "about" && <RoomEntry loading={!sceneReady}/>}
-      {panel !== "about" && <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end gap-2 p-4">
+      {(panel !== "about" && panel !== "portfolio") && <RoomEntry loading={!sceneReady} onAbout={beginAbout} onShop={beginShop}/>}
+      {(panel !== "about" && panel !== "portfolio") && <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end gap-2 p-4">
         <button
           type="button"
           className="haphy-room-control pointer-events-auto grid h-10 w-10 place-items-center rounded-full border text-sm"
@@ -411,14 +416,7 @@ export default function Preview() {
         </button>
       </div>}
 
-      {panel !== "about" && (
-      <div className="absolute bottom-24 left-4 z-30 flex items-center gap-2 sm:bottom-8 sm:left-8" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
-        <button type="button" className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" onClick={beginAbout}>
-          About
-        </button>
-        <a className="haphy-room-link rounded-full bg-black/45 px-3 py-2 text-xs text-[#f7e7d0] hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-200" href={SHOP_URL} target="_blank" rel="noopener noreferrer" onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();beginShop();}}>Shop ↗</a>
-      </div>
-      )}
+
 
 
       <div
@@ -442,7 +440,7 @@ export default function Preview() {
         </div>
       )}
 
-      {panel === "about" && <AngelasStorybook soundOn={soundOn} onToggleSound={toggleSound} onPageSound={()=>musicRef.current?.playPage()} onClose={backToRoom} />}
+      {(panel === "about" || panel === "portfolio") && <AngelasStorybook key={panel} work={panel==="portfolio"} soundOn={soundOn} onToggleSound={toggleSound} onPageSound={()=>musicRef.current?.playPage()} onClose={backToRoom} />}
       {panel === "info" && <RoomInfo onClose={backToRoom} onPortfolio={beginWork} /> }
     </div>
   );

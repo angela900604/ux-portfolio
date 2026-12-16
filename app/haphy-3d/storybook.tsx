@@ -19,7 +19,22 @@ const TRAVEL = ["hong-kong.png", "budapest.png", "hallstatt-mist.png", "sf-golde
   .map((file) => BEYOND_PHOTOGRAPHY_GALLERY.find((item) => item.src.endsWith(file)))
   .filter((item): item is (typeof BEYOND_PHOTOGRAPHY_GALLERY)[number] => Boolean(item));
 
-const PAGE_COUNT = 4;
+import { MARKETING_SELECTED_WORK } from "@/lib/marketing-work";
+import { EInvoiceHomeProjectCover } from "@/app/components/EInvoiceHomeProjectCover";
+import { MinaHomeProjectCover } from "@/app/components/MinaHomeProjectCover";
+const order=["e-invoice-app","ai-marketplace","baskin-robbins","phyphyya","government-backend","momi-animal-health","admission-hub","atlas-nova","ea-community-concept"];
+const titles:Record<string,string>={"e-invoice-app":"Taiwan Uniform Invoice App","ai-marketplace":"MINA · AI Marketplace","baskin-robbins":"Baskin Robbins · 31 Club","phyphyya":"HaphyLiving","government-backend":"Government Backend Platform","momi-animal-health":"MOMI Animal Health","admission-hub":"Admission Hub","atlas-nova":"AtlasNova","ea-community-concept":"EA · Community & Social Discovery","mina-social":"MINA · Instagram & Launch"};
+const summaries:Record<string,string>={"e-invoice-app":"Making public services more accessible.","ai-marketplace":"AI-powered resale for local parents.","baskin-robbins":"A membership experience for Taiwan.","phyphyya":"An original pet-lifestyle brand.","government-backend":"Role-based tools for 600+ government staff.","momi-animal-health":"Brand, retail and ecommerce design.","admission-hub":"Social storytelling and digital marketing.","atlas-nova":"AI-assisted document generation.","ea-community-concept":"Social discovery for gaming communities.","mina-social":"Campaign artwork and social storytelling."};
+const projects=[...order.flatMap(slug=>MARKETING_SELECTED_WORK.filter(item=>item.slug===slug)),{slug:"mina-social",href:"/case-studies/ai-marketplace#social-launch",cover:{kind:"image" as const,src:"/case-studies/mina/instagram/portfolio-mockup-instagram-1.png"}}];
+function WorkPage({index,side,turning=false}:{index:number;side:"left"|"right";turning?:boolean}){
+ const item=projects[index*2+(side==="right"?1:0)];
+ if(!item)return null;
+ const cover=item.cover;
+ const src=cover.kind==="e-invoice"?"/home/e-invoice-flagship-cover.png":cover.kind==="mina"?"/case-studies/mina/mina-ai-hero.png":cover.src;
+ return <div className="work-journal-project"><a href={item.href} target="_blank" rel="noopener noreferrer" className="work-journal-art group" aria-label={titles[item.slug]+", opens in a new tab"}>{!turning&&cover.kind==="e-invoice"?<EInvoiceHomeProjectCover/>:!turning&&cover.kind==="mina"?<MinaHomeProjectCover/>:<img src={src} alt={titles[item.slug]}/>}</a><a className="work-journal-title" href={item.href} target="_blank" rel="noopener noreferrer"><h2 className="story-title">{titles[item.slug]}</h2><span aria-hidden="true">↗</span></a><p className="story-body">{summaries[item.slug]}</p></div>;
+}
+function BookPage({index,side,work,turning=false}:{index:number;side:"left"|"right";work:boolean;turning?:boolean}){return work?<WorkPage index={index} side={side} turning={turning}/>:<Page index={index} side={side}/>;}
+
 
 function Photo({
   src,
@@ -65,7 +80,7 @@ const STRIPS=18;
 // A flexible sheet is divided into narrow connected strips. At every frame
 // integrate the sheet's curved tangent from its bound edge to its free edge.
 // Both sides carry the actual corresponding pages, not a blank rigid card.
-function SoftLeaf({from,to,direction,width,height,done}:{from:number;to:number;direction:number;width:number;height:number;done:()=>void}){
+function SoftLeaf({from,to,direction,width,height,done,work}:{from:number;to:number;direction:number;width:number;height:number;done:()=>void;work:boolean}){
   const strips=useRef<(HTMLDivElement|null)[]>([]);
   const finish=useRef(done);finish.current=done;
   useLayoutEffect(()=>{
@@ -94,8 +109,8 @@ function SoftLeaf({from,to,direction,width,height,done}:{from:number;to:number;d
   const step=width/STRIPS;
   return <div className="soft-leaf" aria-hidden="true" inert style={{height,width}}>
     {Array.from({length:STRIPS},(_,i)=><div key={i} className="soft-strip" ref={el=>{strips.current[i]=el;}} style={{width:step+.65,height}}>
-      <div className="soft-face front"><div className="journal-sheet right" style={{width,height,left:-i*step}}><div className="journal-page-content"><Page index={right} side="right"/></div></div><i/></div>
-      <div className="soft-face back"><div className="journal-sheet left" style={{width,height,left:-(STRIPS-1-i)*step}}><div className="journal-page-content"><Page index={left} side="left"/></div></div><i/></div>
+      <div className="soft-face front"><div className="journal-sheet right" style={{width,height,left:-i*step}}><div className="journal-page-content"><BookPage index={right} side="right" work={work} turning/></div></div><i/></div>
+      <div className="soft-face back"><div className="journal-sheet left" style={{width,height,left:-(STRIPS-1-i)*step}}><div className="journal-page-content"><BookPage index={left} side="left" work={work} turning/></div></div><i/></div>
     </div>)}
   </div>;
 }
@@ -105,12 +120,15 @@ export function AngelasStorybook({
   onToggleSound,
   onPageSound,
   onClose,
+  work=false,
 }: {
   soundOn: boolean;
   onToggleSound: () => void;
   onPageSound: () => void;
   onClose: () => void;
+  work?:boolean;
 }) {
+  const PAGE_COUNT=work?5:4;
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [infoOpen,setInfoOpen]=useState(false);
@@ -181,7 +199,7 @@ export function AngelasStorybook({
   });
 
   return (
-    <div ref={dialog} role="dialog" aria-modal="true" aria-label="About Angela — photo journal"
+    <div ref={dialog} role="dialog" aria-modal="true" aria-label={work?"My Work — portfolio book":"About Angela — photo journal"}
       className="absolute inset-0 z-30 grid place-items-center bg-[#1a100c]/28 p-3 sm:p-6 cursor-pointer"
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-end gap-2 p-4">
@@ -245,19 +263,27 @@ export function AngelasStorybook({
           .journal-page-edge:hover .journal-curl,.journal-page-edge:focus-visible .journal-curl,.journal-pages:has(>.journal-sheet.left[data-page-turn]:hover) .prev .journal-curl,.journal-pages:has(>.journal-sheet.right[data-page-turn]:hover) .next .journal-curl{width:100%;height:82px;}
           .journal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 22px;border-top:1px solid #d9c4a4;background:var(--paper);border-radius:0 0 5px 5px;}
           .journal-counter{font:500 12px/1.4 var(--brand-font-body);letter-spacing:.09em;color:#80664b;font-variant-numeric:tabular-nums;}
+          .work-journal-project{display:flex;flex-direction:column;gap:12px;min-height:0;width:100%;}
+          .work-journal-art{position:relative;display:block;aspect-ratio:16/11;max-height:43vh;min-height:80px;overflow:hidden;border-radius:5px;background:#e1d0b7;}
+          .work-journal-art>img{width:100%;height:100%;object-fit:contain;}
+          .work-journal-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--brand-paper-ink);text-decoration:none;}
+          .work-journal-title:hover{text-decoration:underline;text-underline-offset:4px;}
+          .work-journal-project .story-body{margin:0;font-size:13px;line-height:1.45;}
+          .work-journal-project .story-title{font-size:clamp(1.15rem,2.4vw,2rem);}
+          @media(max-width:640px){.work-journal-project{gap:8px}.work-journal-project .story-title{font-size:1rem}.work-journal-project .story-body{font-size:11px}.work-journal-art{aspect-ratio:4/5;max-height:36vh;}}
           @media(max-width:640px){.story-book{--edge:44px;padding:5px;}.journal-sheet{padding:10px;}.journal-sheet.left{padding-left:var(--edge);}.journal-sheet.right{padding-right:var(--edge);}.journal-content .story-body{font-size:12px;line-height:1.45;}.journal-content .story-title{font-size:1.3rem;}.journal-content .story-sub{font-size:12px;}.journal-gallery{grid-template-columns:1fr;gap:5px;}.journal-content .story-photo img.is-compact{height:65px;}.journal-content .story-photo img.is-contain{max-height:42vh;}}
           @media(prefers-reduced-motion:reduce){.journal-curl{transition:none;}}
         `}</style>
         <div className="journal-content">
           <div className="journal-pages" ref={pages}>
-            <div className="journal-sheet left" data-page-turn={index>0&&!flip?-1:undefined} inert={!!flip}><div className="journal-page-content"><Page side="left" index={flip&&flip.direction<0?flip.to:index}/></div></div>
-            <div className="journal-sheet right" data-page-turn={index<PAGE_COUNT-1&&!flip?1:undefined} inert={!!flip}><div className="journal-page-content"><Page side="right" index={flip&&flip.direction>0?flip.to:index}/></div></div>
+            <div className="journal-sheet left" data-page-turn={index>0&&!flip?-1:undefined} inert={!!flip}><div className="journal-page-content"><BookPage work={work} turning={!!flip} side="left" index={flip&&flip.direction<0?flip.to:index}/></div></div>
+            <div className="journal-sheet right" data-page-turn={index<PAGE_COUNT-1&&!flip?1:undefined} inert={!!flip}><div className="journal-page-content"><BookPage work={work} turning={!!flip} side="right" index={flip&&flip.direction>0?flip.to:index}/></div></div>
             <div className="journal-binding" aria-hidden="true"/>
-            {flip&&<SoftLeaf key={flip.from+":"+flip.to} {...flip} width={size.width} height={size.height} done={finishTurn}/>}
+            {flip&&<SoftLeaf key={flip.from+":"+flip.to} {...flip} width={size.width} height={size.height} done={finishTurn} work={work}/>}
             <button type="button" className="journal-page-edge prev" aria-label="Previous page" disabled={index===0||!!flip} onClick={()=>turn(-1)}><span className="journal-curl" aria-hidden="true"/></button>
             <button type="button" className="journal-page-edge next" aria-label="Next page" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}><span className="journal-curl" aria-hidden="true"/></button>
           </div>
-          <footer className="journal-footer"><span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span><div className="flex flex-wrap items-center gap-x-4 gap-y-1"><a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a><a className="story-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></div></footer>
+          <footer className="journal-footer"><span className="journal-counter" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(PAGE_COUNT).padStart(2,"0")}</span><div className="flex flex-wrap items-center gap-x-4 gap-y-1">{work?<><button className="story-link" disabled={index===0||!!flip} onClick={()=>turn(-1)}>Previous</button><button className="story-link" disabled={index===PAGE_COUNT-1||!!flip} onClick={()=>turn(1)}>Next</button><a className="story-link" href="/portfolio">All projects</a></>:<><a className="story-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a><a className="story-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></>}</div></footer>
         </div>
       </div>
     </div>
