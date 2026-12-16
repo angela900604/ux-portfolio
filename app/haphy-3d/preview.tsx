@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { RoomBackdrop, RoomEntry } from "./entry-ui";
 import manifest from "../../public/haphy-3d/files/manifest.json";
 import { ACESFilmicToneMapping } from "three";
@@ -17,9 +17,10 @@ type Destination = {url:string;label:string};
 const WORK_DESTINATION:Destination={url:PORTFOLIO_URL,label:"My Work"};
 const SHOP_DESTINATION:Destination={url:SHOP_URL,label:"HaphyLiving"};
 
-function wideShot(mobile: boolean): CameraShot {
+const PAN_MIN=-1.65, PAN_MAX=1.40;
+function wideShot(mobile: boolean, pan=0): CameraShot {
   return mobile
-    ? { position: [0.08, 1.72, 4.05], target: [0.02, 0.62, -0.45], fov: 44 }
+    ? { position: [0.08+pan, 1.72, 4.05], target: [0.02+pan, 0.62, -0.45], fov: 44 }
     : { position: [0.22, 1.74, 3.55], target: [-0.03, 0.58, -0.18], fov: 39 };
 }
 const FRAME_SHOT: CameraShot = {
@@ -63,6 +64,41 @@ export default function Preview() {
   const mobileRef = useRef(mobile);
   mobileRef.current = mobile;
   const busy = phase !== "idle";
+  const panRef=useRef(0);
+  const [pan,setPan]=useState(0);
+  const [hasPanned,setHasPanned]=useState(false);
+  const drag=useRef<{id:number;x:number;y:number;start:number;active:boolean}|null>(null);
+  const suppressClickUntil=useRef(0);
+  const canPan=mobile&&sceneReady&&!busy&&!panel&&!portfolioPrompt&&veil===0;
+  function movePan(value:number){
+    const next=Math.max(PAN_MIN,Math.min(PAN_MAX,value));
+    panRef.current=next;setPan(next);setShot(wideShot(true,next));
+    setHasPanned(true);
+  }
+  function startPan(e:ReactPointerEvent<HTMLDivElement>){
+    if(!canPan||e.pointerType!=="touch"||!e.isPrimary)return;
+    suppressClickUntil.current=0;
+    drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,start:panRef.current,active:false};
+  }
+  function trackPan(e:ReactPointerEvent<HTMLDivElement>){
+    const d=drag.current;
+    if(!d||d.id!==e.pointerId||!canPan)return;
+    const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.active){
+      if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.2){drag.current=null;return;}
+      if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.1)return;
+      d.active=true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    e.stopPropagation();
+    movePan(d.start-dx/Math.max(1,e.currentTarget.clientWidth)*1.85);
+  }
+  function endPan(e:ReactPointerEvent<HTMLDivElement>){
+    const d=drag.current;if(!d||d.id!==e.pointerId)return;
+    drag.current=null;
+    if(d.active){suppressClickUntil.current=performance.now()+450;e.stopPropagation();}
+    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
+  }
 
 
   useEffect(() => {
@@ -82,7 +118,7 @@ export default function Preview() {
   }, []);
 
   useEffect(() => {
-    if (phase === "idle" && panel === null) setShot(wideShot(mobile));
+    if (phase === "idle" && panel === null) setShot(wideShot(mobile,panRef.current));
   }, [mobile, phase, panel]);
 
   useEffect(() => {
@@ -95,7 +131,7 @@ export default function Preview() {
       setBookGlow(false);
       setPortfolioPrompt(null);
       setPanel(null);
-      setShot(wideShot(mobile));
+      setShot(wideShot(mobile,panRef.current));
       setPhase("idle");
     };
     window.addEventListener("keydown", onKey);
@@ -116,7 +152,7 @@ export default function Preview() {
     setVeil(0);
     setPanel(null);
     setPhase("idle");
-    setShot(wideShot(mobile));
+    setShot(wideShot(mobile,panRef.current));
   }
 
   function clearWorkTimers() {
@@ -130,7 +166,7 @@ export default function Preview() {
     setVeil(0);
     setBookGlow(false);
     setPortfolioPrompt(null);
-    setShot(wideShot(mobileRef.current));
+    setShot(wideShot(mobileRef.current,panRef.current));
     setPhase("idle");
   }
 
@@ -362,7 +398,7 @@ export default function Preview() {
         }
       `}</style>
       <RoomBackdrop/>
-      <div className={panel === "about" ? "haphy-stage is-reading relative" : "haphy-stage relative"} style={{opacity:sceneReady?1:0,transition:"opacity 450ms ease"}}>
+      <div className={panel === "about" ? "haphy-stage is-reading relative" : "haphy-stage relative"} style={{opacity:sceneReady?1:0,transition:"opacity 450ms ease",touchAction:mobile?"none":undefined}} onPointerDownCapture={startPan} onPointerMoveCapture={trackPan} onPointerUpCapture={endPan} onPointerCancelCapture={endPan} onClickCapture={e=>{if(mobile&&performance.now()<suppressClickUntil.current){e.preventDefault();e.stopPropagation();}}}>
       <RoomCanvasBoundary>
       <Canvas
         frameloop={panel === "about" ? "never" : "always"}
@@ -390,6 +426,7 @@ export default function Preview() {
       </RoomCanvasBoundary>
       </div>
 
+      {canPan && <div className="absolute inset-x-0 bottom-[88px] z-30 flex justify-center px-4 pointer-events-none" style={{paddingBottom:"env(safe-area-inset-bottom)"}}><div className="flex items-center gap-2 rounded-full bg-[#211915]/80 px-2 py-1 text-xs text-[var(--brand-text)] backdrop-blur-sm"><button type="button" aria-label="Look left" disabled={pan<=PAN_MIN+.01} onClick={()=>movePan(pan-.8)} className="pointer-events-auto grid h-9 w-9 place-items-center rounded-full disabled:opacity-30">←</button><div className="flex flex-col items-center gap-1"><span>{hasPanned?"Explore the room":"Swipe to explore"}</span><div className="relative h-0.5 w-16 rounded-full bg-[#f5e9d7]/30" aria-hidden="true"><span className="absolute top-1/2 h-1.5 w-3 rounded-full bg-[#f5e9d7]" style={{left:((pan-PAN_MIN)/(PAN_MAX-PAN_MIN)*100)+"%",transform:"translate(-50%,-50%)"}}/></div></div><button type="button" aria-label="Look right" disabled={pan>=PAN_MAX-.01} onClick={()=>movePan(pan+.8)} className="pointer-events-auto grid h-9 w-9 place-items-center rounded-full disabled:opacity-30">→</button></div></div>}
       {panel !== "about" && <RoomEntry loading={!sceneReady} onAbout={beginAbout} onShop={beginShop}/>}
       {panel !== "about" && <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end gap-2 p-4">
         <button
