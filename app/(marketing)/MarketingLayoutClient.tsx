@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { PortfolioTwoColumnShell as LegacyPortfolioShell } from "./legacy-portfolio/PortfolioTwoColumnShell";
 import { PortfolioTwoColumnShell } from "@/app/components/PortfolioTwoColumnShell";
 import { PortfolioWorkFocusProvider } from "@/app/components/PortfolioWorkFocusContext";
 
@@ -10,7 +9,9 @@ export function MarketingLayoutClient({
 }: {
   children: React.ReactNode;
 }) {
-  const Shell = usePathname() === "/portfolio" ? LegacyPortfolioShell : PortfolioTwoColumnShell;
+  const pathname = usePathname();
+  if(pathname === "/portfolio") return <>{children}</>;
+  const Shell = PortfolioTwoColumnShell;
   return (
     <PortfolioWorkFocusProvider>
       <Shell mainWidth="editorial">

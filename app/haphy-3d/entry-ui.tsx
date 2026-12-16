@@ -16,7 +16,7 @@ export function RoomEntry({loading=false}:{loading?:boolean}){
    </div>
    <div className="absolute bottom-5 right-4 flex flex-col items-end gap-2 sm:bottom-8 sm:right-8" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
      {loading && <p role="status" className="text-xs text-[var(--brand-text)]">Preparing the room…</p>}
-     <a href="/portfolio" className="pointer-events-auto inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[var(--brand-paper-light)] px-6 py-3 text-base font-semibold text-[var(--brand-paper-ink)] shadow-lg transition-colors hover:bg-[var(--brand-paper-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-focus)]">Skip to portfolio <span aria-hidden="true">↗</span></a>
+     <a href="/portfolio" className="pointer-events-auto inline-flex min-h-[58px] items-center gap-3 rounded-full bg-[var(--brand-paper-light)] px-7 py-4 text-[17px] font-semibold text-[var(--brand-paper-ink)] shadow-lg transition-colors hover:bg-[var(--brand-paper-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-focus)]">Skip to portfolio <span aria-hidden="true">↗</span></a>
    </div>
  </div>;
 }
