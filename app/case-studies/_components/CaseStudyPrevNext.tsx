@@ -9,9 +9,9 @@ import {
 export const CASE_STUDY_NAV: { slug: string; label: string }[] = [
   { slug: "e-invoice-app", label: "e-Invoice app" },
   { slug: "ai-marketplace", label: "MINA · community marketplace" },
-  { slug: "phyphyya", label: "HaphyLiving" },
-  { slug: "government-backend", label: "Government backend" },
   { slug: "baskin-robbins", label: "Baskin-Robbins Taiwan" },
+  { slug: "government-backend", label: "Government backend" },
+  { slug: "phyphyya", label: "HaphyLiving" },
   { slug: "momi-animal-health", label: "MOMI Animal Health" },
   { slug: "admission-hub", label: "Admission Hub" },
   { slug: "atlas-nova", label: "AtlasNova" },
