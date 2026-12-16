@@ -11,6 +11,7 @@ import {
 import { CS_BODY, CS_H3, CS_SECTION_EYEBROW } from "@/lib/case-study-theme";
 import { CaseStudyContentLayout } from "../_components/CaseStudyContentLayout";
 import { CaseStudyInViewSection } from "../_components/CaseStudyInViewSection";
+import { CaseStudyHeroTldr } from "../_components/CaseStudyHeroTldr";
 import { CaseStudyPrevNext } from "../_components/CaseStudyPrevNext";
 
 export const metadata = {
@@ -36,6 +37,7 @@ export default function PhyphyyaCaseStudy() {
           <div
             className={`${CASE_STUDY_BODY_GRID} flex min-w-0 flex-col gap-4 sm:gap-5`}
           >
+            <CaseStudyHeroTldr headline="HaphyLiving — an original pet-lifestyle brand, from mascot and visual identity to products, Etsy and in-person markets." metrics={[{kicker:"Role",value:"Founder",title:"End-to-end brand ownership"},{kicker:"Storefront snapshot",value:"12 sales",title:"Live Etsy shop"},{kicker:"Customer feedback",value:"3 reviews",title:"5.0 rating shown in the storefront snapshot"}]}/>
             <div className="grid w-full grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
               <div className="min-w-0 md:col-span-2">
                 <img
@@ -435,7 +437,7 @@ export default function PhyphyyaCaseStudy() {
         </CaseStudyInViewSection>
 
         <CaseStudyInViewSection className="border-t border-zinc-800 pt-12 space-y-8">
-          <CaseStudyPrevNext currentSlug="phyphyya" />
+          <CaseStudyPrevNext currentSlug="haphyliving" />
           <Link
             href="/"
             className="text-sm font-medium text-zinc-400 transition hover:text-zinc-100"

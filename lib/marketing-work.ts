@@ -129,7 +129,7 @@ export const MARKETING_SELECTED_WORK: readonly MarketingWorkItem[] = [
   },
   {
     slug: "phyphyya",
-    href: "/case-studies/phyphyya",
+    href: "/case-studies/haphyliving",
     portfolioFocus: "marketing",
     title: "HaphyLiving · Original brand IP & Etsy shop",
     description:

@@ -416,7 +416,7 @@ export function getCaseStudyAsideMeta(pathname: string): CaseStudyAsideMeta {
       items: [],
     };
   }
-  const found = CASE_STUDY_ASIDE_META[key];
+  const found = CASE_STUDY_ASIDE_META[key === "haphyliving" ? "phyphyya" : key];
   if (found) return found;
   return {
     eyebrow: "Case study",
