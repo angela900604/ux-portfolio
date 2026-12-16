@@ -199,7 +199,7 @@ export default function Preview() {
     if(busy || panel==="about" || panel==="portfolio" || portfolioPrompt || workPending.current)return;
     if(reduced){setPanel("portfolio");return;}
     clearWorkTimers();workPending.current=true;setPanel(null);setPhase("zoom");setVeil(1);
-    workTimers.current.push(window.setTimeout(()=>{setPanel("portfolio");setVeil(0);workTimers.current.push(window.setTimeout(()=>{workPending.current=false;setPhase("idle");},720));},780));
+    workTimers.current.push(window.setTimeout(()=>{setPanel("portfolio");workTimers.current.push(window.setTimeout(()=>{setVeil(0);workTimers.current.push(window.setTimeout(()=>{workPending.current=false;setPhase("idle");},720));},100));},780));
   }
   function beginShop(){beginExternal(SHOP_DESTINATION);}
 
@@ -420,12 +420,12 @@ export default function Preview() {
 
 
       <div
-        className="absolute inset-0 z-40 bg-black transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
+        className="absolute inset-0 z-[100] bg-black transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
         style={{ opacity: portfolioPrompt ? 1 : veil, pointerEvents: veil > 0 || portfolioPrompt ? "auto" : "none" }}
         aria-hidden={veil === 0 && !portfolioPrompt}
       />
       {portfolioPrompt && (
-        <div className="absolute inset-0 z-50 grid place-items-center px-6 text-center">
+        <div className="absolute inset-0 z-[110] grid place-items-center px-6 text-center">
           <div className="max-w-sm space-y-4">
             <p className="text-sm text-[#f6efe4]">Open {portfolioPrompt.label} in a new tab.</p>
             <a
