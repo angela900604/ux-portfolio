@@ -91,13 +91,18 @@ export function CaseStudyLeftAside() {
           </div>
         ) : null}
         {meta.primaryCta ? (
-          <div className="mt-4 min-w-0">
+          <div className="mt-4 flex min-w-0 flex-col gap-2">
             <Link
               href={meta.primaryCta.href}
               className={sidebarLinkClass}
             >
               {meta.primaryCta.label}
             </Link>
+            {meta.relatedCtas?.map((link) => (
+              <Link key={link.href} href={link.href} className={sidebarLinkClass}>
+                {link.label}
+              </Link>
+            ))}
           </div>
         ) : null}
       </div>

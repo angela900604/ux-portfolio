@@ -62,6 +62,7 @@ export type CaseStudyAsideMeta = {
   subtitle?: string;
   items: readonly CaseStudyAsideRow[];
   primaryCta?: CaseStudyAsidePrimaryCta;
+  relatedCtas?: readonly CaseStudyAsidePrimaryCta[];
   textLinks?: readonly CaseStudyAsideTextLink[];
 };
 
@@ -106,6 +107,16 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
       href: "/user-research-journey",
       label: "View full research journey",
     },
+    relatedCtas: [
+      {
+        href: "/case-studies/e-invoice-app/handoff-engineering-alignment",
+        label: "Handoff & engineering alignment →",
+      },
+      {
+        href: "/case-studies/e-invoice-app/design-journey",
+        label: "Design journey →",
+      },
+    ],
     textLinks: [
       {
         href: "https://apps.apple.com/tw/app/id1445981329",
