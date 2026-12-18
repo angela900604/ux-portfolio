@@ -11,7 +11,7 @@ export function MarketingLayoutClient({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const Shell = pathname === "/portfolio" || pathname === "/about" || pathname?.startsWith("/about/") ? LegacyPortfolioShell : PortfolioTwoColumnShell;
+  const Shell = pathname === "/" || pathname === "/portfolio" || pathname === "/about" || pathname?.startsWith("/about/") ? LegacyPortfolioShell : PortfolioTwoColumnShell;
   return (
     <PortfolioWorkFocusProvider>
       <Shell mainWidth="editorial">

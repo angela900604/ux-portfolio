@@ -12,7 +12,7 @@ import { AngelasStorybook } from "./storybook";
 import { RoomInfo } from "./room-info";
 import { startRoomMusic } from "./room-music";
 
-const PORTFOLIO_URL = "/portfolio";
+const PORTFOLIO_URL = "/";
 const SHOP_URL = "https://www.etsy.com/shop/HaphyLiving";
 type Destination = {url:string;label:string};
 const WORK_DESTINATION:Destination={url:PORTFOLIO_URL,label:"My Work"};
