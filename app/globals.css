@@ -324,3 +324,9 @@
  .case-editorial-header .case-media-grid .case-media-tile{height:clamp(200px,34vh,290px);}
  .case-editorial-main .case-media-grid .case-media-item figcaption{text-align:left;}
 }
+
+/* Keep the document canvas aligned with the professional portfolio while loading. */
+body:has(.portfolio-loading),
+body:has(.portfolio-home) {
+  background-color: #09090b;
+}
