@@ -110,7 +110,7 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     relatedCtas: [
       {
         href: "/case-studies/e-invoice-app/handoff-engineering-alignment",
-        label: "Handoff & engineering alignment →",
+        label: "Handoff & engineering alignment\u00A0→",
       },
       {
         href: "/case-studies/e-invoice-app/design-journey",
