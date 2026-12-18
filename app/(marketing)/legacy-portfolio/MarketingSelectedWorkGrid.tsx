@@ -72,6 +72,29 @@ export function MarketingSelectedWorkGrid({
           </FadeInSection>
         </li>
       ))}
+      <li className="min-h-0">
+        <FadeInSection className="h-full" delay={0.1}>
+          <Link href="/haphy-3d" prefetch={false} className="group flex h-full flex-col">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-zinc-800">
+              <Image
+                src="/haphy-3d/room-fallback.png"
+                alt=""
+                fill
+                className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
+                sizes="(max-width: 639px) 100vw, (max-width: 1480px) 50vw, 720px"
+              />
+            </div>
+            <div className="mt-5 flex flex-1 flex-col sm:mt-6">
+              <div className="mb-3">
+                <HomeProjectCategoryBadge>Interactive experience</HomeProjectCategoryBadge>
+              </div>
+              <h3 className={`${MARKETING_SECTION_TITLE_CLASS} transition-colors group-hover:text-zinc-400`}>
+                Haphy’s Cozy Christmas Room
+              </h3>
+            </div>
+          </Link>
+        </FadeInSection>
+      </li>
     </ul>
   );
 }
