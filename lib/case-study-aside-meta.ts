@@ -105,27 +105,27 @@ const CASE_STUDY_ASIDE_META: Record<string, CaseStudyAsideMeta> = {
     ],
     primaryCta: {
       href: "/user-research-journey",
-      label: "View full research journey",
+      label: "Research journey",
     },
     relatedCtas: [
       {
         href: "/case-studies/e-invoice-app/handoff-engineering-alignment",
-        label: "Handoff & engineering alignment\u00A0→",
+        label: "Handoff & engineering alignment",
       },
       {
         href: "/case-studies/e-invoice-app/design-journey",
-        label: "Design journey →",
+        label: "Design journey",
       },
     ],
     textLinks: [
       {
         href: "https://apps.apple.com/tw/app/id1445981329",
-        label: "View on the App Store",
+        label: "App Store",
         external: true,
       },
       {
         href: E_INVOICE_FIGMA_APP_MOCKUP,
-        label: "Figma · APP mockup",
+        label: "Figma · App mockup",
         external: true,
       },
     ],
