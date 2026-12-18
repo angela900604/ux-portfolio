@@ -45,7 +45,7 @@ export function MinaHomeProjectCover() {
     >
       <video
         ref={videoRef}
-        className="h-full w-full object-contain"
+        className="h-full w-full scale-[1.01] object-cover opacity-92 transition duration-500 [transition-property:opacity,transform] will-change-transform group-hover:scale-[1.05]"
         poster={POSTER}
         muted
         loop

@@ -71,7 +71,9 @@ export function PortfolioLeftColumn() {
 
       <div className={`shrink-0 lg:pb-0 lg:pt-2 ${MOBILE_RAIL_FOOTER}`}>
         <p className="text-sm font-normal leading-snug text-zinc-400">
-          Product Designer — UI/UX &amp; Brand
+          UI/UX Designer
+          <br />
+          Marketing Designer
         </p>
 
         <div className="my-5 border-t border-zinc-800 sm:my-6" aria-hidden />

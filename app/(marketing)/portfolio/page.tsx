@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { HomeSelectedWorkSection } from "../HomeSelectedWorkSection";
 
 export const metadata: Metadata = {
-  title: "Angela Yang — Product Designer · UI/UX & Brand",
+  title: "Angela Yang — UI/UX Designer & Marketing Designer",
   description:
-    "Product Designer — UI/UX & Brand, based in Vancouver. Government, AI and brand design.",
+    "UI/UX Designer and Marketing Designer based in Vancouver.",
 };
 
 export default function HomePage() {
